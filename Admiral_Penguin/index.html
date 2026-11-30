@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penguin Sorting Academy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="scene" aria-hidden="true"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice">
+<circle cx="640" cy="120" r="46" fill="#ffe08a"/><path d="M-20 420 190 190 340 380 470 250 640 420 820 300V620H-20Z" fill="#9ccbe0"/>
+<path d="M120 300 190 190 260 300 220 290 190 330 160 290Z" fill="#fff"/><path d="M0 470C200 430 420 500 800 450V620H0Z" fill="#f6fcff"/>
+<g transform="translate(590 410)"><rect width="120" height="60" rx="6" fill="#e4572e"/><path d="M-10 4 60-30 130 4Z" fill="#b8381c"/><rect x="16" y="14" width="26" height="22" rx="4" fill="#bfe6f5"/><rect x="78" y="14" width="26" height="22" rx="4" fill="#bfe6f5"/></g></svg></div>
+<main>
+<section id="intro"><div id="introAdm"></div><h1>Penguin Sorting Academy</h1>
+<p class="lead" id="il"><b>Admiral Waddles here!</b> The colony is in a muddle. I will teach you the tricks engineers use to find and sort penguins. Every mission starts with a demo, then it is your turn.</p>
+<div class="ctl"><button class="btn go" id="start">Start training</button><button class="btn" id="idsg">Design your Admiral</button></div></section>
+<section id="hub" class="hide"><div id="world"><div id="hud"><button class="btn" id="dsg">Design your Admiral</button> <button class="btn" id="dcmp">Compare machines</button></div><div id="prompt" class="hide"></div></div><p class="note">Walk with the arrow keys or WASD, or tap the ground. Tap a building to walk to its door.</p><div class="bays hide" id="bays"></div></section>
+  <section id="lvl" class="hide">
+  <div class="top"><button class="btn" id="back">Back to station</button><h2 id="ttl"></h2></div><div id="tech"></div>
+  <div class="say"><div class="prof" id="prof"></div><div class="bubble" id="bubble" role="status" aria-live="polite"></div></div>
+  <div class="stage"><div class="belt" id="belt"></div></div>
+  <div class="pairs" id="pairs"></div>
+  <div id="manual" class="ctl hide"><button class="btn go" id="swap" disabled>Swap them</button><button class="btn no" id="keep" disabled>Keep them</button></div>
+  <div id="srch" class="ctl hide"><button class="btn no" id="nohere">It is not here</button></div>
+  <div id="dm" class="ctl hide"><button class="btn" id="skip">Skip the demo</button></div>
+  <div class="steps hide" id="code"></div>
+  <div id="ws" class="hide">
+    <div class="mpanel" id="wmp"></div>
+    <div class="ctl" id="runbar"><button class="btn go" id="wrun">Run</button><button class="btn" id="wstep">Step</button><button class="btn" id="wreset">Reset</button><button class="btn" id="whint">Hint</button>
+      <span class="spd">Speed <button class="btn" data-w="900">Slow</button><button class="btn on" data-w="450">Medium</button><button class="btn" data-w="150">Fast</button></span></div>
+    <div class="vars" id="wvars"></div>
+    <div id="blk"></div>
+  </div>
+</section>
+</main><div id="modal" class="hide"></div><div id="design" class="hide"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/msg/en.js"></script>
+<script src="js/api.js"></script>
+<script src="js/state.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/level3d.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/workshop.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/admiral.js"></script>
+<script src="js/world.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
