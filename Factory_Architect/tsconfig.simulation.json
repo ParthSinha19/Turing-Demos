@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "noEmit": true
+  },
+  "include": [
+    "src/types/factory.ts",
+    "src/factory/catalog.ts",
+    "src/factory/hardwareCatalog.ts",
+    "src/factory/missions.ts",
+    "src/factory/rules.ts",
+    "src/integration/contract.ts",
+    "src/integration/mockAdapter.ts",
+    "src/integration/LiveFactoryAdapter.ts",
+    "src/simulation/**/*.ts"
+  ],
+  "exclude": ["src/**/*.test.ts"]
+}
