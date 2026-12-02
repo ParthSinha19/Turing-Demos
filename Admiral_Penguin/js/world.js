@@ -67,15 +67,15 @@ for(var i=0;i<8;i++){var R=rnd(40+i),an=R()*6.28,d=10+R()*38;addNPC({name:NAMES[
 AD=new THREE.Group();WS.add(AD);buildAdm();AD.position.set(0,0,3);
 var sy=document.createElement("div");sy.id="npcsay";sy.className="hide";$("world").appendChild(sy);
 MM=document.createElement("canvas");MM.id="mm";MM.width=MM.height=150;MM.className="hide";$("world").appendChild(MM);
-var mb=document.createElement("button");mb.className="btn";mb.id="dmap";mb.textContent="Map";mb.onclick=function(){MMON=!MMON;MM.classList.toggle("hide",!MMON)};$("hud").appendChild(mb);
+var mb=document.createElement("button");mb.className="btn";mb.id="dmap";mb.textContent="Map";mb.onclick=function(){MMON=!MMON;MM.classList.toggle("hide",!MMON)};$("hud").appendChild(mb);var yb=document.createElement("button");yb.className="btn";yb.id="dyr";yb.textContent=yrLabel();yb.onclick=openYears;yb.setAttribute("aria-label","Change year group");$("hud").appendChild(yb);
 var rc=new THREE.Raycaster(),mv=new THREE.Vector2();RW.domElement.addEventListener("pointerdown",function(e){var r=RW.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(mv,WC);
 var h=rc.intersectObjects(WS.children,true);for(var i=0;i<h.length;i++){var o=h[i].object;if(o.userData.b!==undefined){GOAL=BD[o.userData.b];AUTO=o.userData.b;return}if(o===GR){GOAL={x:h[i].point.x,z:h[i].point.z};AUTO=-1;return}}});
 window.addEventListener("keydown",function(e){if(e.target&&e.target.tagName==="INPUT")return;var k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].indexOf(k)>-1){KEY[k]=1;GOAL=null;AUTO=-1;if(k.indexOf("arrow")===0&&!$("hub").classList.contains("hide"))e.preventDefault()}});
 window.addEventListener("keyup",function(e){KEY[e.key.toLowerCase()]=0});window.addEventListener("resize",fitW);fitW()}
 function fitW(){if(!RW)return;var c=$("world"),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;RW.setSize(w,h);WC.aspect=w/h;WC.updateProjectionMatrix()}
 function hubOn(){if(!WS&&!WF)worldInit();else if(WS)fitW();if(WF)renderMap()}
-function openAlg(ai){var a=AL[ai],ls=LV.filter(function(l){return l.a===ai}),bt=ls.map(function(l){var i=LV.indexOf(l),o=isOpen(i);return[(DONE[l.id]?"Done · ":o?"":"Locked · ")+(l.lvl==="c"?"Optional challenge: ":"")+l.t,DONE[l.id]?"":"go",function(){openLevel(i)},!o]});bt.push(["Close",""]);
-modal(a[0]+": "+a[1],algOpen(ai)?(mast(ai)?"You have mastered this machine. Choose a mission to replay.":"Choose a mission. Finish the guided programming mission to open the next machine."):"Finish the guided programming mission in "+AL[ai-1][0]+" to unlock this machine.",bt)}
+function openAlg(ai){var a=AL[ai],ls=LV.filter(function(l){return l.a===ai}),bt=ls.map(function(l){var i=LV.indexOf(l),o=isOpen(i);return[(DONE[l.id]?"Done · ":!progAllowed(l)?"Years 3+ · ":o?"":"Locked · ")+(l.lvl==="c"?"Optional challenge: ":"")+l.t,DONE[l.id]?"":"go",function(){openLevel(i)},!o]});bt.push(["Close",""]);
+modal(a[0]+": "+a[1],openMsg(ai),bt)}
 function toast(t){var s=$("npcsay");s.innerHTML=t;s.classList.remove("hide");SAYT=2600}
 function animPeng(I,fl,gait,mv,t){I.rotation.set(0,0,0);I.position.y=0;I.position.z=0;fl[0].rotation.set(0,0,.3);fl[1].rotation.set(0,0,-.3);
 if(RM)return;if(!mv){I.scale.y=1+Math.sin(t*.003)*.012;return}I.scale.y=1;var g=GAITS[gait]||GAITS.waddle,ph=t*.001*g.f,s=Math.sin(ph);

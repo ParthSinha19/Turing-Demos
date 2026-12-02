@@ -6,6 +6,7 @@
 <title>Penguin Sorting Academy</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/station.css">
 </head>
 <body>
 <div class="scene" aria-hidden="true"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice">
@@ -13,9 +14,21 @@
 <path d="M120 300 190 190 260 300 220 290 190 330 160 290Z" fill="#fff"/><path d="M0 470C200 430 420 500 800 450V620H0Z" fill="#f6fcff"/>
 <g transform="translate(590 410)"><rect width="120" height="60" rx="6" fill="#e4572e"/><path d="M-10 4 60-30 130 4Z" fill="#b8381c"/><rect x="16" y="14" width="26" height="22" rx="4" fill="#bfe6f5"/><rect x="78" y="14" width="26" height="22" rx="4" fill="#bfe6f5"/></g></svg></div>
 <main>
-<section id="intro"><div id="introAdm"></div><h1>Penguin Sorting Academy</h1>
-<p class="lead" id="il"><b>Admiral Waddles here!</b> The colony is in a muddle. I will teach you the tricks engineers use to find and sort penguins. Every mission starts with a demo, then it is your turn.</p>
-<div class="ctl"><button class="btn go" id="start">Start training</button><button class="btn" id="idsg">Design your Admiral</button></div></section>
+<section id="intro">
+  <div class="hero-text">
+    <p class="kicker">A coding adventure for Years 1 to 6</p>
+    <h1>Penguin Sorting Academy</h1>
+    <p class="lead" id="il"><b>Admiral Waddles here!</b> The colony is in a muddle. I will teach you the tricks engineers use to find and sort penguins.</p>
+    <ol class="how">
+      <li><span>1</span><b>Watch</b><small>The Admiral shows you how first.</small></li>
+      <li><span>2</span><b>Try it</b><small>Then it is your turn to solve it.</small></li>
+      <li><span>3</span><b>Program it</b><small>Teach the machines with blocks.</small></li>
+    </ol>
+    <div class="yrw"><b>Who is playing?</b><div id="yrs" class="yrs" role="group" aria-label="Year group"></div><p class="yh">You can change this any time from the station.</p></div>
+    <div class="ctl"><button class="btn go big" id="start">Start training</button><button class="btn" id="idsg">Design your Admiral</button></div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><i class="sun"></i><i class="ig a"></i><i class="ig b"></i><div id="introAdm"></div><i class="snow"></i></div>
+</section>
 <section id="hub" class="hide"><div id="world"><div id="hud"><button class="btn" id="dsg">Design your Admiral</button> <button class="btn" id="dcmp">Compare machines</button></div><div id="prompt" class="hide"></div></div><p class="note">Walk with the arrow keys or WASD, or tap the ground. Tap a building to walk to its door.</p><div class="bays hide" id="bays"></div></section>
   <section id="lvl" class="hide">
   <div class="top"><button class="btn" id="back">Back to station</button><h2 id="ttl"></h2></div><div id="tech"></div>

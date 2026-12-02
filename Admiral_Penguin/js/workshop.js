@@ -101,8 +101,14 @@ function wmp(){if(!$("wmp")||!L)return;var extra=L.init==="merge"?"<br><b>Left g
 $("wmp").innerHTML=(L.lvl==="c"?"<span class='c-badge'>Optional challenge</span> ":L.start?"<span class='c-badge'>Starter blocks are already on the workspace</span> ":"")+"<br><b>Goal:</b> "+L.goal+extra+"<br><b>You will learn:</b> "+L.obj+"<br><b>Runs:</b> "+RUN.runs+" · <b>Hints used:</b> "+RUN.hints+" of "+L.hints.length}
 function wsLoad(){var tb=tbx(L.tb);if(!WSB){WSB=Blockly.inject("blk",{toolbox:tb,renderer:"zelos",trashcan:true,zoom:{controls:true,startScale:.85},grid:{spacing:24,length:3,colour:"#cfe0e9",snap:true},move:{scrollbars:true,drag:true,wheel:true}});window.addEventListener("resize",function(){Blockly.svgResize(WSB)})}
 else WSB.updateToolbox(tb);WSB.clear();(L.vars||[]).forEach(function(v){WSB.getVariableMap().createVariable(v)});if(L.start)Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:L.start}},WSB);Blockly.svgResize(WSB);WSB.scrollCenter()}
-function startProg(){halt();steps();line(-1);mode="prog";ctl("prog");RUN.hints=0;RUN.runs=0;RUN.dirty=0;VARS={};SCOPES=[];progInit();setup(STARTIDS.slice(),START.slice(),FLAT);wsLoad();wmp();wvars();
+function startProg(){halt();steps();line(-1);mode="prog";ctl("prog");RUN.hints=0;RUN.hsel=-1;RUN.runs=0;RUN.dirty=0;VARS={};SCOPES=[];progInit();setup(STARTIDS.slice(),START.slice(),FLAT);wsLoad();wmp();wvars();whRender();
 say("<b>Your turn to program!</b> Drag blocks together, then press <b>Run</b>. Watch the blocks light up as the machine works.")}
+function whRender(){var p=$("whints");if(!p||!L||!L.hints)return;var h="<b>Hints</b> ";
+for(var k=0;k<L.hints.length;k++){var u=k<RUN.hints;h+="<button class='hb"+(u&&k===RUN.hsel?" on":"")+"' data-h='"+k+"'"+(u?"":" disabled")+">Hint "+(k+1)+(u?"":" (locked)")+"</button>"}
+h+="<div class='hbody' aria-live='polite'>"+(RUN.hsel>=0?L.hints[RUN.hsel]:"Press <b>Unlock hint</b> to get your first hint. Hints you unlock stay here, so you can read any of them again.")+"</div>";p.innerHTML=h;
+p.querySelectorAll(".hb").forEach(function(b){b.onclick=function(){RUN.hsel=+b.dataset.h;whRender()}});
+if($("whint"))$("whint").textContent=RUN.hints>=L.hints.length?"All hints unlocked":"Unlock hint "+(RUN.hints+1)}
 function wsWire(){$("wrun").onclick=wrun;$("wstep").onclick=wstep;$("wreset").onclick=function(){wsReset();say("<b>Reset.</b> The colony is back where it started. Your blocks are still here.")};
-$("whint").onclick=function(){if(RUN.hints>=L.hints.length){say("<b>No more hints.</b> You can do it!");return}say("<b>Hint "+(RUN.hints+1)+":</b> "+L.hints[RUN.hints]);RUN.hints++;wmp()};
+var hp=document.createElement("div");hp.className="mpanel";hp.id="whints";$("wmp").after(hp);
+$("whint").onclick=function(){if(RUN.hints>=L.hints.length){say("<b>That was the last hint.</b> You can do it! Tap a hint below to read it again.");return}RUN.hints++;RUN.hsel=RUN.hints-1;whRender();wmp()};
 Array.prototype.forEach.call(document.querySelectorAll("[data-w]"),function(b){b.onclick=function(){WSPD=+b.dataset.w;Array.prototype.forEach.call(document.querySelectorAll("[data-w]"),function(x){x.className="btn"+(x===b?" on":"")})}})}

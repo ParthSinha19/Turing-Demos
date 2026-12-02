@@ -8,5 +8,7 @@ var PSA_API={
   saveAdmiral:function(cfg){try{localStorage.setItem("psa_admiral",JSON.stringify(cfg))}catch(e){}},
   /* Fire-and-forget analytics/events: mission_started, mission_completed, program_run,
      program_result, program_error, admiral_saved. */
+  loadSettings:function(){try{return JSON.parse(localStorage.getItem("psa_settings")||"{}")}catch(e){return{}}},
+  saveSettings:function(s){try{localStorage.setItem("psa_settings",JSON.stringify(s))}catch(e){}},
   emit:function(name,payload){try{window.dispatchEvent(new CustomEvent("psa:"+name,{detail:payload}))}catch(e){}}
 };
