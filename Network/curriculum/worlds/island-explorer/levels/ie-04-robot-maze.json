@@ -1,0 +1,342 @@
+{
+  "id": "ie-04-robot-maze",
+  "worldId": "island-explorer",
+  "title": "Robot Maze Rescue",
+  "description": "Compare BFS and DFS in a maze containing a loop and a misleading branch.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 4,
+  "learningObjectives": [
+    "Compare BFS and DFS in a maze containing a loop and a misleading branch."
+  ],
+  "narrative": {
+    "introduction": "A delivery robot is lost. Choose a search strategy, step through the network and reach the charging dock.",
+    "completion": "Different strategies can explore the same network in different orders. Remembering visited places prevents endless loops."
+  },
+  "engineRequirements": [
+    "traversal.bfs",
+    "traversal.dfs",
+    "traversal.visited-state",
+    "traversal.step-events"
+  ],
+  "environment": {
+    "templateId": "island-world",
+    "theme": "Graph traversal",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": -1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "ie-04-robot-maze-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Loop A"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Loop B"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-c",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Loop C"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Robot Maze Rescue",
+      "storyIntroduction": "A delivery robot is lost. Choose a search strategy, step through the network and reach the charging dock.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Compare BFS and DFS in a maze containing a loop and a misleading branch.",
+    "startNodeId": "ie-04-robot-maze-start",
+    "targetNodeId": "ie-04-robot-maze-target",
+    "allowedInteractions": [
+      "choose-search-strategy",
+      "run-bfs",
+      "run-dfs",
+      "step-execution",
+      "reset-run",
+      "compare-routes"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "ie-04-robot-maze-target"
+      },
+      {
+        "id": "safe",
+        "type": "each-node-visited-at-most-once"
+      },
+      {
+        "id": "compare",
+        "type": "choice-selected",
+        "interactionId": "comparison-completed",
+        "value": true
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "ie-04-robot-maze-hint-1",
+      "order": 1,
+      "message": "There is more than one route from the start.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "ie-04-robot-maze-hint-2",
+      "order": 2,
+      "message": "Notice what happens when a path returns to a place you have seen.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "ie-04-robot-maze-hint-3",
+      "order": 3,
+      "message": "A search should remember visited places.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Different strategies can explore the same network in different orders. Remembering visited places prevents endless loops.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Different strategies can explore the same network in different orders. Remembering visited places prevents endless loops.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "algorithm-selection",
+      "graph-traversal",
+      "debugging"
+    ],
+    "criteria": [
+      {
+        "id": "ie-04-robot-maze-criterion-01",
+        "skillId": "graph-traversal",
+        "description": "Uses the selected search strategy consistently.",
+        "evidenceType": "traversal-events",
+        "weight": 0.4
+      },
+      {
+        "id": "ie-04-robot-maze-criterion-02",
+        "skillId": "debugging",
+        "description": "Avoids repeatedly exploring a visited node in a cycle.",
+        "evidenceType": "visited-state-events",
+        "weight": 0.3
+      },
+      {
+        "id": "ie-04-robot-maze-criterion-03",
+        "skillId": "algorithm-selection",
+        "description": "Identifies a difference between BFS and DFS.",
+        "evidenceType": "explanation-response",
+        "weight": 0.3
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "ie-04-robot-maze-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Loop A"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-b",
+        "position": {
+          "x": 2,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Loop B"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-c",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Loop C"
+        }
+      },
+      {
+        "id": "ie-04-robot-maze-target",
+        "position": {
+          "x": 3,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "ie-04-robot-maze-e1",
+        "source": "ie-04-robot-maze-start",
+        "target": "ie-04-robot-maze-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-04-robot-maze-e2",
+        "source": "ie-04-robot-maze-a",
+        "target": "ie-04-robot-maze-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-04-robot-maze-e3",
+        "source": "ie-04-robot-maze-b",
+        "target": "ie-04-robot-maze-start",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-04-robot-maze-e4",
+        "source": "ie-04-robot-maze-start",
+        "target": "ie-04-robot-maze-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-04-robot-maze-e5",
+        "source": "ie-04-robot-maze-c",
+        "target": "ie-04-robot-maze-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-04-robot-maze-e6",
+        "source": "ie-04-robot-maze-b",
+        "target": "ie-04-robot-maze-target",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "ie-03-school-island-mystery"
+  ]
+}

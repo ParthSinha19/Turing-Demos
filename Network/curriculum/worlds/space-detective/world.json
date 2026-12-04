@@ -1,0 +1,26 @@
+{
+  "id": "space-detective",
+  "title": "Space Detective",
+  "description": "Use beacon measurements, circles, angles and coordinates to estimate hidden positions.",
+  "learningThemes": [
+    "distance measurement",
+    "coordinates",
+    "circle intersections",
+    "trilateration",
+    "triangulation",
+    "position estimation",
+    "measurement uncertainty"
+  ],
+  "levelIds": [
+    "sd-01-find-the-signal",
+    "sd-02-three-beacons",
+    "sd-03-angle-detectives",
+    "sd-04-missing-drone",
+    "sd-05-noisy-signals",
+    "sd-06-satellite-rescue"
+  ],
+  "order": 3,
+  "unlockRequirements": [
+    "nc-06-resilient-town"
+  ]
+}

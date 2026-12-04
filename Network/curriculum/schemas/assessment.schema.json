@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AssessmentConfig",
+  "type": "object",
+  "required": [
+    "skillIds",
+    "criteria"
+  ],
+  "properties": {
+    "skillIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "skillId",
+          "description",
+          "evidenceType"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "skillId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "evidenceType": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "masteryRequirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

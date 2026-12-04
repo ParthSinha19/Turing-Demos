@@ -1,0 +1,320 @@
+{
+  "id": "ie-03-school-island-mystery",
+  "worldId": "island-explorer",
+  "title": "The School Island Mystery",
+  "description": "Explore a branching island network and backtrack when a path reaches a dead end.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 3,
+  "learningObjectives": [
+    "Explore a branching island network and backtrack when a path reaches a dead end."
+  ],
+  "narrative": {
+    "introduction": "The school radio has gone quiet. Follow one path, inspect each island and turn back when a route cannot help.",
+    "completion": "Depth-first search follows a branch deeply, then backtracks to an earlier choice."
+  },
+  "engineRequirements": [
+    "traversal.dfs",
+    "traversal.backtracking-events",
+    "traversal.step-events"
+  ],
+  "environment": {
+    "templateId": "island-world",
+    "theme": "Graph traversal",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": -1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "ie-03-school-island-mystery-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Trail A"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-dead",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 2
+        },
+        "metadata": {
+          "label": "Dead End"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Trail B"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "The School Island Mystery",
+      "storyIntroduction": "The school radio has gone quiet. Follow one path, inspect each island and turn back when a route cannot help.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Explore a branching island network and backtrack when a path reaches a dead end.",
+    "startNodeId": "ie-03-school-island-mystery-start",
+    "targetNodeId": "ie-03-school-island-mystery-target",
+    "allowedInteractions": [
+      "choose-search-strategy",
+      "run-dfs",
+      "step-execution",
+      "inspect-stack",
+      "submit-path",
+      "request-hint"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "strategy",
+        "type": "choice-selected",
+        "interactionId": "search-strategy",
+        "value": "DFS"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "ie-03-school-island-mystery-target"
+      },
+      {
+        "id": "backtrack",
+        "type": "backtracked-at-least",
+        "minimumCount": 1
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "ie-03-school-island-mystery-hint-1",
+      "order": 1,
+      "message": "Try following one path as far as it goes.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "ie-03-school-island-mystery-hint-2",
+      "order": 2,
+      "message": "The quarry is a dead end; return to the last choice.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "ie-03-school-island-mystery-hint-3",
+      "order": 3,
+      "message": "DFS remembers its path so it can backtrack.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Depth-first search follows a branch deeply, then backtracks to an earlier choice.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Depth-first search follows a branch deeply, then backtracks to an earlier choice.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "graph-traversal",
+      "debugging",
+      "sequencing"
+    ],
+    "criteria": [
+      {
+        "id": "ie-03-school-island-mystery-criterion-01",
+        "skillId": "graph-traversal",
+        "description": "Follows one branch before exploring another.",
+        "evidenceType": "traversal-events",
+        "weight": 0.4
+      },
+      {
+        "id": "ie-03-school-island-mystery-criterion-02",
+        "skillId": "debugging",
+        "description": "Recognises a dead end and returns to a useful decision point.",
+        "evidenceType": "backtracking-events",
+        "weight": 0.4
+      },
+      {
+        "id": "ie-03-school-island-mystery-criterion-03",
+        "skillId": "sequencing",
+        "description": "Reaches the radio hut using valid links.",
+        "evidenceType": "path-submission",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "ie-03-school-island-mystery-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Trail A"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-dead",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "metadata": {
+          "label": "Dead End"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Trail B"
+        }
+      },
+      {
+        "id": "ie-03-school-island-mystery-target",
+        "position": {
+          "x": 3,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "ie-03-school-island-mystery-e1",
+        "source": "ie-03-school-island-mystery-start",
+        "target": "ie-03-school-island-mystery-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-03-school-island-mystery-e2",
+        "source": "ie-03-school-island-mystery-a",
+        "target": "ie-03-school-island-mystery-dead",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-03-school-island-mystery-e3",
+        "source": "ie-03-school-island-mystery-start",
+        "target": "ie-03-school-island-mystery-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-03-school-island-mystery-e4",
+        "source": "ie-03-school-island-mystery-b",
+        "target": "ie-03-school-island-mystery-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "ie-02-pebble-bay-treasure"
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "id": "nhq-03-hidden-beacon",
+  "worldId": "navigator-hq",
+  "title": "The Hidden Beacon",
+  "description": "Estimate a hidden beacon position and identify a connected relay route.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 3,
+  "learningObjectives": [
+    "Estimate a hidden beacon position and identify a connected relay route."
+  ],
+  "narrative": {
+    "introduction": "A rescue beacon is hidden in the region. Estimate its position from three distance clues, then select the relay that can pass on the signal.",
+    "completion": "Position estimation finds where something may be; network connections show how a message can travel."
+  },
+  "engineRequirements": [
+    "geometry.distance-measurements",
+    "geometry.position-estimation",
+    "graph.reachability",
+    "traversal.path-reconstruction"
+  ],
+  "environment": {
+    "templateId": "navigation-hq",
+    "theme": "Intelligent navigation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": -1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nhq-03-hidden-beacon-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Trail A"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-dead",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 2
+        },
+        "metadata": {
+          "label": "Dead End"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Trail B"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      },
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 6.4
+        }
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 8
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 4.1
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "The Hidden Beacon",
+      "storyIntroduction": "A rescue beacon is hidden in the region. Estimate its position from three distance clues, then select the relay that can pass on the signal.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "beacon-a",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "measuredDistance": 6.4
+          },
+          {
+            "id": "beacon-b",
+            "position": {
+              "x": 8,
+              "y": 0
+            },
+            "measuredDistance": 5
+          },
+          {
+            "id": "beacon-c",
+            "position": {
+              "x": 4,
+              "y": 8
+            },
+            "measuredDistance": 4.1
+          }
+        ],
+        "targetPosition": {
+          "x": 5,
+          "y": 4
+        },
+        "tolerance": 0.6
+      }
+    }
+  },
+  "mission": {
+    "objective": "Estimate a hidden beacon position and identify a connected relay route.",
+    "startNodeId": "nhq-03-hidden-beacon-start",
+    "targetNodeId": "nhq-03-hidden-beacon-target",
+    "allowedInteractions": [
+      "inspect-measurement",
+      "place-position-marker",
+      "submit-position",
+      "select-relay",
+      "trace-route",
+      "submit-path"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 5,
+          "y": 4
+        },
+        "tolerance": 0.6
+      },
+      {
+        "id": "route",
+        "type": "reach-target",
+        "targetNodeId": "nhq-03-hidden-beacon-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nhq-03-hidden-beacon-hint-1",
+      "order": 1,
+      "message": "Use the distance circles to estimate the position.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nhq-03-hidden-beacon-hint-2",
+      "order": 2,
+      "message": "The signal is near the relay at the upper-right.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nhq-03-hidden-beacon-hint-3",
+      "order": 3,
+      "message": "Once located, follow the relay links from HQ.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Position estimation finds where something may be; network connections show how a message can travel.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Position estimation finds where something may be; network connections show how a message can travel.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "positional-estimation",
+      "connectivity-analysis",
+      "integrated-reasoning"
+    ],
+    "criteria": [
+      {
+        "id": "nhq-03-hidden-beacon-criterion-01",
+        "skillId": "positional-estimation",
+        "description": "Estimates the beacon within tolerance.",
+        "evidenceType": "position-estimate",
+        "weight": 0.4
+      },
+      {
+        "id": "nhq-03-hidden-beacon-criterion-02",
+        "skillId": "connectivity-analysis",
+        "description": "Uses relay links to reach the beacon relay.",
+        "evidenceType": "path-submission",
+        "weight": 0.4
+      },
+      {
+        "id": "nhq-03-hidden-beacon-criterion-03",
+        "skillId": "integrated-reasoning",
+        "description": "Connects the location estimate to the route.",
+        "evidenceType": "explanation-response",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nhq-03-hidden-beacon-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Trail A"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-dead",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "metadata": {
+          "label": "Dead End"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Trail B"
+        }
+      },
+      {
+        "id": "nhq-03-hidden-beacon-target",
+        "position": {
+          "x": 3,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nhq-03-hidden-beacon-e1",
+        "source": "nhq-03-hidden-beacon-start",
+        "target": "nhq-03-hidden-beacon-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-03-hidden-beacon-e2",
+        "source": "nhq-03-hidden-beacon-a",
+        "target": "nhq-03-hidden-beacon-dead",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-03-hidden-beacon-e3",
+        "source": "nhq-03-hidden-beacon-start",
+        "target": "nhq-03-hidden-beacon-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-03-hidden-beacon-e4",
+        "source": "nhq-03-hidden-beacon-b",
+        "target": "nhq-03-hidden-beacon-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "measuredDistance": 6.4
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 8,
+          "y": 0
+        },
+        "measuredDistance": 5
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 4,
+          "y": 8
+        },
+        "measuredDistance": 4.1
+      }
+    ],
+    "targetPosition": {
+      "x": 5,
+      "y": 4
+    },
+    "tolerance": 0.6
+  },
+  "unlockRequirements": [
+    "nhq-02-city-in-two-pieces"
+  ]
+}

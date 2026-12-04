@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WorldConfig",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "description",
+    "learningThemes",
+    "levelIds",
+    "order"
+  ],
+  "properties": {
+    "id": {
+      "enum": [
+        "island-explorer",
+        "network-city",
+        "space-detective",
+        "grid-city",
+        "route-masters",
+        "navigator-hq"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "learningThemes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "levelIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unlockRequirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

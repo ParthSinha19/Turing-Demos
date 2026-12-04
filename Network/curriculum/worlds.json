@@ -1,0 +1,157 @@
+[
+  {
+    "id": "island-explorer",
+    "title": "Island Explorer",
+    "description": "Explore islands and bridges to discover nodes, edges, paths, BFS, DFS, cycles and backtracking.",
+    "learningThemes": [
+      "nodes and edges",
+      "paths and reachability",
+      "visited locations",
+      "breadth-first search",
+      "depth-first search",
+      "backtracking",
+      "cycles"
+    ],
+    "levelIds": [
+      "ie-01-first-footbridge",
+      "ie-02-pebble-bay-treasure",
+      "ie-03-school-island-mystery",
+      "ie-04-robot-maze",
+      "ie-05-cave-of-loops",
+      "ie-06-two-ways-home"
+    ],
+    "order": 1
+  },
+  {
+    "id": "network-city",
+    "title": "Network City",
+    "description": "Investigate connected places, isolated locations, components and network resilience.",
+    "learningThemes": [
+      "nodes and edges",
+      "neighbours",
+      "degree",
+      "connectivity",
+      "connected components",
+      "isolated nodes",
+      "network resilience"
+    ],
+    "levelIds": [
+      "nc-01-friendship-web",
+      "nc-02-quiet-island",
+      "nc-03-internet-repair",
+      "nc-04-city-planner",
+      "nc-05-storm-damage",
+      "nc-06-resilient-town"
+    ],
+    "order": 2,
+    "unlockRequirements": [
+      "ie-06-two-ways-home"
+    ]
+  },
+  {
+    "id": "space-detective",
+    "title": "Space Detective",
+    "description": "Use beacon measurements, circles, angles and coordinates to estimate hidden positions.",
+    "learningThemes": [
+      "distance measurement",
+      "coordinates",
+      "circle intersections",
+      "trilateration",
+      "triangulation",
+      "position estimation",
+      "measurement uncertainty"
+    ],
+    "levelIds": [
+      "sd-01-find-the-signal",
+      "sd-02-three-beacons",
+      "sd-03-angle-detectives",
+      "sd-04-missing-drone",
+      "sd-05-noisy-signals",
+      "sd-06-satellite-rescue"
+    ],
+    "order": 3,
+    "unlockRequirements": [
+      "nc-06-resilient-town"
+    ]
+  },
+  {
+    "id": "grid-city",
+    "title": "Grid City",
+    "description": "Read maps, use x and y coordinates, follow directions and understand map scale.",
+    "learningThemes": [
+      "Cartesian coordinates",
+      "grid references",
+      "directions",
+      "relative position",
+      "distance",
+      "map scale",
+      "latitude and longitude introduction"
+    ],
+    "levelIds": [
+      "gc-01-meet-at-the-park",
+      "gc-02-robot-postman",
+      "gc-03-map-detective",
+      "gc-04-scale-switch",
+      "gc-05-lost-explorer",
+      "gc-06-delivery-district"
+    ],
+    "order": 4,
+    "unlockRequirements": [
+      "sd-06-satellite-rescue"
+    ]
+  },
+  {
+    "id": "route-masters",
+    "title": "Route Masters",
+    "description": "Compare weighted routes, understand distance versus time and respond to closures.",
+    "learningThemes": [
+      "weighted graphs",
+      "distance and time",
+      "route cost",
+      "shortest paths",
+      "Dijkstra’s algorithm",
+      "road closures",
+      "alternative routes",
+      "minimum spanning tree extension"
+    ],
+    "levelIds": [
+      "rm-01-shortest-isnt-fastest",
+      "rm-02-fast-parcel",
+      "rm-03-emergency-rescue",
+      "rm-04-traffic-controller",
+      "rm-05-cheapest-connection",
+      "rm-06-road-repair-challenge"
+    ],
+    "order": 5,
+    "unlockRequirements": [
+      "gc-06-delivery-district"
+    ]
+  },
+  {
+    "id": "navigator-hq",
+    "title": "Navigator HQ",
+    "description": "Combine traversal, connectivity, geometry, coordinates and route optimisation in a regional mission.",
+    "learningThemes": [
+      "integrated network modelling",
+      "graph traversal",
+      "connected components",
+      "position estimation",
+      "coordinates",
+      "weighted routes",
+      "debugging",
+      "reasoning and justification"
+    ],
+    "levelIds": [
+      "nhq-01-island-network",
+      "nhq-02-city-in-two-pieces",
+      "nhq-03-hidden-beacon",
+      "nhq-04-coordinate-courier",
+      "nhq-05-storm-route-control",
+      "nhq-06-save-the-festival"
+    ],
+    "order": 6,
+    "unlockRequirements": [
+      "rm-06-road-repair-challenge"
+    ]
+  }
+]

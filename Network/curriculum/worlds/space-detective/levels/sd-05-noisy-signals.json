@@ -1,0 +1,276 @@
+{
+  "id": "sd-05-noisy-signals",
+  "worldId": "space-detective",
+  "title": "Noisy Signals",
+  "description": "Estimate a spacecraft position when measurements are slightly imperfect.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 5,
+  "learningObjectives": [
+    "Estimate a spacecraft position when measurements are slightly imperfect."
+  ],
+  "narrative": {
+    "introduction": "Space weather has made the beacon readings a little noisy. Find a position that fits the clues reasonably well.",
+    "completion": "Real measurements can contain small errors. A useful estimate should fit the clues within an agreed tolerance."
+  },
+  "engineRequirements": [
+    "geometry.distance-measurements",
+    "geometry.position-estimation",
+    "geometry.residual-error"
+  ],
+  "environment": {
+    "templateId": "space-environment",
+    "theme": "Triangulation and trilateration",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 6,
+      "y": 0,
+      "z": 4
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 7.1
+        }
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5.7
+        }
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 6,
+          "y": 0,
+          "z": 10
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 6.3
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Noisy Signals",
+      "storyIntroduction": "Space weather has made the beacon readings a little noisy. Find a position that fits the clues reasonably well.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "beacon-a",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "measuredDistance": 7.1
+          },
+          {
+            "id": "beacon-b",
+            "position": {
+              "x": 10,
+              "y": 0
+            },
+            "measuredDistance": 5.7
+          },
+          {
+            "id": "beacon-c",
+            "position": {
+              "x": 6,
+              "y": 10
+            },
+            "measuredDistance": 6.3
+          }
+        ],
+        "targetPosition": {
+          "x": 6,
+          "y": 4
+        },
+        "tolerance": 1.0
+      },
+      "measurementDisplay": "soft-edged-circles",
+      "showResidualError": true,
+      "engineGap": "Residual-error and confidence calculations need Agent 1 confirmation."
+    }
+  },
+  "mission": {
+    "objective": "Estimate a spacecraft position when measurements are slightly imperfect.",
+    "allowedInteractions": [
+      "inspect-measurement",
+      "place-position-marker",
+      "submit-position",
+      "inspect-residual-error",
+      "compare-estimates"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "measurementDisplay": "soft-edged-circles",
+        "showResidualError": true,
+        "engineGap": "Residual-error and confidence calculations need Agent 1 confirmation."
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision."
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 6,
+          "y": 4
+        },
+        "tolerance": 1.0
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "sd-05-noisy-signals-hint-1",
+      "order": 1,
+      "message": "The circles may not meet at one perfect point.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "sd-05-noisy-signals-hint-2",
+      "order": 2,
+      "message": "Look for an area close to all measurements.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "sd-05-noisy-signals-hint-3",
+      "order": 3,
+      "message": "An estimate is acceptable when its error is inside the tolerance.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Real measurements can contain small errors. A useful estimate should fit the clues within an agreed tolerance.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Real measurements can contain small errors. A useful estimate should fit the clues within an agreed tolerance.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "measurement-reasoning",
+      "positional-estimation",
+      "decision-making"
+    ],
+    "criteria": [
+      {
+        "id": "sd-05-noisy-signals-criterion-01",
+        "skillId": "measurement-reasoning",
+        "description": "Recognises that readings are approximate.",
+        "evidenceType": "explanation-response",
+        "weight": 0.3
+      },
+      {
+        "id": "sd-05-noisy-signals-criterion-02",
+        "skillId": "positional-estimation",
+        "description": "Produces an estimate inside the tolerance.",
+        "evidenceType": "position-estimate",
+        "weight": 0.5
+      },
+      {
+        "id": "sd-05-noisy-signals-criterion-03",
+        "skillId": "decision-making",
+        "description": "Uses feedback to refine the estimate.",
+        "evidenceType": "strategy-change",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "measuredDistance": 7.1
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 10,
+          "y": 0
+        },
+        "measuredDistance": 5.7
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 6,
+          "y": 10
+        },
+        "measuredDistance": 6.3
+      }
+    ],
+    "targetPosition": {
+      "x": 6,
+      "y": 4
+    },
+    "tolerance": 1.0
+  },
+  "unlockRequirements": [
+    "sd-04-missing-drone"
+  ],
+  "extensions": [
+    {
+      "id": "sd-05-noisy-signals-stretch",
+      "title": "Explorer extra",
+      "description": "Compare two plausible estimates and explain which is better supported.",
+      "requiredForCoreCompletion": false,
+      "successConditions": [],
+      "learningPrompt": "Use residual clues to justify your choice."
+    }
+  ]
+}

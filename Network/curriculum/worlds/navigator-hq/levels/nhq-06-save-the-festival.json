@@ -1,0 +1,509 @@
+{
+  "id": "nhq-06-save-the-festival",
+  "worldId": "navigator-hq",
+  "title": "Navigator HQ: Save the Festival",
+  "description": "Estimate a missing supply beacon, check network reachability and find a minimum-time route.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 6,
+  "learningObjectives": [
+    "Estimate a missing supply beacon, check network reachability and find a minimum-time route."
+  ],
+  "narrative": {
+    "introduction": "The festival begins soon. A supply beacon is missing, one road is blocked and the delivery vehicle must reach the stage. Use every clue.",
+    "completion": "You combined position estimation, network analysis and weighted routing. A strong solution is valid, evidence-based and explained—not simply fast."
+  },
+  "engineRequirements": [
+    "geometry.distance-measurements",
+    "geometry.position-estimation",
+    "graph.connected-components",
+    "graph.reachability",
+    "navigation.dijkstra",
+    "navigation.edge-blocking",
+    "navigation.path-reconstruction",
+    "assessment.evidence-capture"
+  ],
+  "environment": {
+    "templateId": "navigation-hq",
+    "theme": "Intelligent navigation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [
+      {
+        "id": "nhq-06-save-the-festival-e2",
+        "type": "blocked-road",
+        "metadata": {
+          "sourceNodeId": "nhq-06-save-the-festival-a",
+          "targetNodeId": "nhq-06-save-the-festival-c"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "nhq-06-save-the-festival-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      },
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 6.4
+        }
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 6.4
+        }
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 9
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Navigator HQ: Save the Festival",
+      "storyIntroduction": "The festival begins soon. A supply beacon is missing, one road is blocked and the delivery vehicle must reach the stage. Use every clue.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "beacon-a",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "measuredDistance": 6.4
+          },
+          {
+            "id": "beacon-b",
+            "position": {
+              "x": 10,
+              "y": 0
+            },
+            "measuredDistance": 6.4
+          },
+          {
+            "id": "beacon-c",
+            "position": {
+              "x": 5,
+              "y": 9
+            },
+            "measuredDistance": 5
+          }
+        ],
+        "targetPosition": {
+          "x": 5,
+          "y": 4
+        },
+        "tolerance": 0.75
+      },
+      "requiresWrittenOrOralExplanation": true
+    }
+  },
+  "mission": {
+    "objective": "Estimate a missing supply beacon, check network reachability and find a minimum-time route.",
+    "startNodeId": "nhq-06-save-the-festival-start",
+    "targetNodeId": "nhq-06-save-the-festival-target",
+    "allowedInteractions": [
+      "inspect-measurement",
+      "place-position-marker",
+      "submit-position",
+      "inspect-components",
+      "check-reachability",
+      "choose-metric",
+      "run-dijkstra",
+      "submit-route",
+      "write-explanation"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "requiresWrittenOrOralExplanation": true
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision.",
+      "initialNetworkChanges": [
+        {
+          "type": "block-edge",
+          "edgeId": "nhq-06-save-the-festival-e2",
+          "reason": "A storm closes one road before the final navigation plan."
+        }
+      ]
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 5,
+          "y": 4
+        },
+        "tolerance": 0.75
+      },
+      {
+        "id": "clinic",
+        "type": "graph-reachable",
+        "fromNodeId": "nhq-06-save-the-festival-start",
+        "toNodeId": "nhq-06-save-the-festival-b"
+      },
+      {
+        "id": "metric",
+        "type": "choice-selected",
+        "interactionId": "route-metric",
+        "value": "time"
+      },
+      {
+        "id": "valid",
+        "type": "path-avoids-blocked-edges"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "nhq-06-save-the-festival-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nhq-06-save-the-festival-hint-1",
+      "order": 1,
+      "message": "There are three jobs: locate the beacon, inspect the network and plan the route.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nhq-06-save-the-festival-hint-2",
+      "order": 2,
+      "message": "Use the distance circles; the blocked road has a barrier.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nhq-06-save-the-festival-hint-3",
+      "order": 3,
+      "message": "Check the clinic remains reachable, then use time values to route to the stage.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "You combined position estimation, network analysis and weighted routing. A strong solution is valid, evidence-based and explained—not simply fast.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "You combined position estimation, network analysis and weighted routing. A strong solution is valid, evidence-based and explained—not simply fast.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "integrated-reasoning",
+      "positional-estimation",
+      "connectivity-analysis",
+      "route-optimisation",
+      "debugging",
+      "explanation-justification"
+    ],
+    "criteria": [
+      {
+        "id": "nhq-06-save-the-festival-criterion-01",
+        "skillId": "positional-estimation",
+        "description": "Estimates the supply beacon within tolerance.",
+        "evidenceType": "position-estimate",
+        "weight": 0.2
+      },
+      {
+        "id": "nhq-06-save-the-festival-criterion-02",
+        "skillId": "connectivity-analysis",
+        "description": "Checks the clinic remains reachable.",
+        "evidenceType": "reachability-check",
+        "weight": 0.15
+      },
+      {
+        "id": "nhq-06-save-the-festival-criterion-03",
+        "skillId": "route-optimisation",
+        "description": "Finds a minimum-time route avoiding the blocked road.",
+        "evidenceType": "path-submission",
+        "weight": 0.35
+      },
+      {
+        "id": "nhq-06-save-the-festival-criterion-04",
+        "skillId": "integrated-reasoning",
+        "description": "Coordinates the mission phases in a sensible order.",
+        "evidenceType": "mission-event-sequence",
+        "weight": 0.15
+      },
+      {
+        "id": "nhq-06-save-the-festival-criterion-05",
+        "skillId": "explanation-justification",
+        "description": "Explains the evidence behind the decision.",
+        "evidenceType": "explanation-response",
+        "weight": 0.15
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nhq-06-save-the-festival-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "nhq-06-save-the-festival-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nhq-06-save-the-festival-e1",
+        "source": "nhq-06-save-the-festival-start",
+        "target": "nhq-06-save-the-festival-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-06-save-the-festival-e2",
+        "source": "nhq-06-save-the-festival-a",
+        "target": "nhq-06-save-the-festival-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": true
+      },
+      {
+        "id": "nhq-06-save-the-festival-e3",
+        "source": "nhq-06-save-the-festival-start",
+        "target": "nhq-06-save-the-festival-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-06-save-the-festival-e4",
+        "source": "nhq-06-save-the-festival-b",
+        "target": "nhq-06-save-the-festival-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-06-save-the-festival-e5",
+        "source": "nhq-06-save-the-festival-c",
+        "target": "nhq-06-save-the-festival-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "measuredDistance": 6.4
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 10,
+          "y": 0
+        },
+        "measuredDistance": 6.4
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 5,
+          "y": 9
+        },
+        "measuredDistance": 5
+      }
+    ],
+    "targetPosition": {
+      "x": 5,
+      "y": 4
+    },
+    "tolerance": 0.75
+  },
+  "unlockRequirements": [
+    "nhq-05-storm-route-control"
+  ],
+  "extensions": [
+    {
+      "id": "nhq-06-save-the-festival-stretch",
+      "title": "Explorer extra",
+      "description": "Propose a second plan for a different road closure.",
+      "requiredForCoreCompletion": false,
+      "successConditions": [],
+      "learningPrompt": "Explain what would change and what evidence you would check."
+    }
+  ]
+}

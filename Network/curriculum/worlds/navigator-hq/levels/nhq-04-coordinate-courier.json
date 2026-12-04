@@ -1,0 +1,357 @@
+{
+  "id": "nhq-04-coordinate-courier",
+  "worldId": "navigator-hq",
+  "title": "Coordinate Courier",
+  "description": "Use coordinates to locate delivery points and weighted routes to plan the journey.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 4,
+  "learningObjectives": [
+    "Use coordinates to locate delivery points and weighted routes to plan the journey."
+  ],
+  "narrative": {
+    "introduction": "Festival supplies must reach the school and park. Check their map positions, then plan the journey through the road network.",
+    "completion": "Coordinates describe where places are; weighted roads describe available journeys and their costs."
+  },
+  "engineRequirements": [
+    "geometry.coordinate-grid",
+    "geometry.coordinate-validation",
+    "navigation.dijkstra",
+    "navigation.weight-metrics",
+    "graph.path-cost"
+  ],
+  "environment": {
+    "templateId": "navigation-hq",
+    "theme": "Intelligent navigation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nhq-04-coordinate-courier-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Depot"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-a",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 2
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-target",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Coordinate Courier",
+      "storyIntroduction": "Festival supplies must reach the school and park. Check their map positions, then plan the journey through the road network.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "grid",
+        "referencePoints": [],
+        "targetPosition": {
+          "x": 5,
+          "y": 0
+        },
+        "tolerance": 0
+      }
+    }
+  },
+  "mission": {
+    "objective": "Use coordinates to locate delivery points and weighted routes to plan the journey.",
+    "startNodeId": "nhq-04-coordinate-courier-start",
+    "targetNodeId": "nhq-04-coordinate-courier-target",
+    "allowedInteractions": [
+      "inspect-grid",
+      "enter-coordinate",
+      "choose-route-metric",
+      "run-dijkstra",
+      "sequence-stops",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "coordinate",
+        "type": "coordinate-match",
+        "targetPosition": {
+          "x": 5,
+          "y": 0
+        },
+        "tolerance": 0
+      },
+      {
+        "id": "stops",
+        "type": "visit-nodes-in-order",
+        "nodeIds": [
+          "nhq-04-coordinate-courier-a",
+          "nhq-04-coordinate-courier-c",
+          "nhq-04-coordinate-courier-target"
+        ]
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nhq-04-coordinate-courier-hint-1",
+      "order": 1,
+      "message": "Check each destination coordinate first.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nhq-04-coordinate-courier-hint-2",
+      "order": 2,
+      "message": "A straight line on the map may not be a road.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nhq-04-coordinate-courier-hint-3",
+      "order": 3,
+      "message": "Use time values to choose the best route.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Coordinates describe where places are; weighted roads describe available journeys and their costs.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Coordinates describe where places are; weighted roads describe available journeys and their costs.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "coordinate-literacy",
+      "route-optimisation",
+      "integrated-reasoning",
+      "sequencing"
+    ],
+    "criteria": [
+      {
+        "id": "nhq-04-coordinate-courier-criterion-01",
+        "skillId": "coordinate-literacy",
+        "description": "Reads and confirms the delivery coordinates.",
+        "evidenceType": "coordinate-entry",
+        "weight": 0.25
+      },
+      {
+        "id": "nhq-04-coordinate-courier-criterion-02",
+        "skillId": "sequencing",
+        "description": "Visits required destinations in order.",
+        "evidenceType": "visit-sequence",
+        "weight": 0.25
+      },
+      {
+        "id": "nhq-04-coordinate-courier-criterion-03",
+        "skillId": "route-optimisation",
+        "description": "Finds the best route for the time metric.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nhq-04-coordinate-courier-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Depot"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-a",
+        "position": {
+          "x": 2,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-b",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-c",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "nhq-04-coordinate-courier-target",
+        "position": {
+          "x": 5,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nhq-04-coordinate-courier-e1",
+        "source": "nhq-04-coordinate-courier-start",
+        "target": "nhq-04-coordinate-courier-a",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-04-coordinate-courier-e2",
+        "source": "nhq-04-coordinate-courier-a",
+        "target": "nhq-04-coordinate-courier-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-04-coordinate-courier-e3",
+        "source": "nhq-04-coordinate-courier-b",
+        "target": "nhq-04-coordinate-courier-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-04-coordinate-courier-e4",
+        "source": "nhq-04-coordinate-courier-c",
+        "target": "nhq-04-coordinate-courier-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-04-coordinate-courier-e5",
+        "source": "nhq-04-coordinate-courier-a",
+        "target": "nhq-04-coordinate-courier-target",
+        "weights": {
+          "distance": 3,
+          "time": 3,
+          "cost": 3
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "grid",
+    "targetPosition": {
+      "x": 5,
+      "y": 0
+    },
+    "tolerance": 0
+  },
+  "unlockRequirements": [
+    "nhq-03-hidden-beacon"
+  ]
+}

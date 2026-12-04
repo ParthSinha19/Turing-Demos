@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b2a" />
+  <title>The World Is a Network | Engine Lab</title>
+  <link rel="stylesheet" href="/prototype/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark">WN</div>
+        <div>
+          <p class="eyebrow">THE WORLD IS A NETWORK</p>
+          <h1>Engine Lab</h1>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="live-dot"></span>
+        <span>LOCAL ENGINE DEMO</span>
+        <span class="version-tag">AGENT 1 · v1.0</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-row">
+        <div>
+          <p class="eyebrow accent">GRAPH EXPLORATION / ROUTE LOGIC</p>
+          <h2>See the algorithm, <em>not just the answer.</em></h2>
+          <p class="intro-copy">Explore a connected map, step through graph searches, compare routes and test what happens when a road closes. The visual state is driven by events from the TypeScript engine.</p>
+        </div>
+        <div class="stat-strip">
+          <div><strong id="node-count">12</strong><span>LOCATIONS</span></div>
+          <div><strong id="edge-count">16</strong><span>CONNECTIONS</span></div>
+          <div><strong id="visited-count">0</strong><span>VISITED</span></div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="map-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">NETWORK MAP</p>
+              <h3>Harbour District</h3>
+            </div>
+            <div class="map-legend">
+              <span><i class="legend-dot visited"></i>Visited</span>
+              <span><i class="legend-dot frontier"></i>Frontier</span>
+              <span><i class="legend-line selected"></i>Route</span>
+              <span><i class="legend-line blocked"></i>Closed</span>
+            </div>
+          </div>
+          <div class="map-viewport">
+            <svg id="network-map" viewBox="0 0 1000 560" role="img" aria-label="Interactive network map of Harbour District">
+              <defs>
+                <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#21344a" stroke-width="0.8" opacity="0.55" />
+                </pattern>
+                <filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <rect width="1000" height="560" fill="#0d1927" />
+              <rect width="1000" height="560" fill="url(#grid)" />
+              <path class="water-shape" d="M0 420 C130 350 180 530 330 490 S570 530 690 465 S860 510 1000 445 L1000 560 L0 560Z" />
+              <path class="water-shape water-shape-two" d="M730 0 C680 100 790 130 745 220 S810 330 760 405 L850 420 C900 310 810 230 870 140 S830 55 875 0Z" />
+              <g id="edge-layer"></g>
+              <g id="node-layer"></g>
+            </svg>
+          </div>
+          <div class="map-footer">
+            <div class="map-hint"><span class="hint-symbol">↗</span><span>SELECT A CONNECTION ON THE MAP TO BLOCK OR REMOVE IT</span></div>
+            <div class="selection-readout" id="selection-readout">No connection selected</div>
+          </div>
+        </div>
+
+        <aside class="side-stack">
+          <section class="panel control-panel">
+            <div class="panel-heading compact">
+              <div><p class="eyebrow">EXECUTION CONTROL</p><h3>Run an algorithm</h3></div>
+              <span class="state-pill" id="run-status">IDLE</span>
+            </div>
+            <div class="form-grid">
+              <label>Algorithm
+                <select id="algorithm">
+                  <option value="bfs">Breadth-first search</option>
+                  <option value="dfs">Depth-first search</option>
+                  <option value="dijkstra">Dijkstra's algorithm</option>
+                </select>
+              </label>
+              <label>Optimise by
+                <select id="metric">
+                  <option value="distance">Distance</option>
+                  <option value="time">Travel time</option>
+                  <option value="cost">Cost</option>
+                </select>
+              </label>
+              <label>Start location
+                <select id="start-node"></select>
+              </label>
+              <label>Destination
+                <select id="target-node"></select>
+              </label>
+            </div>
+            <div class="control-buttons">
+              <button class="button button-primary" id="play-button"><span>▶</span> Run</button>
+              <button class="button" id="step-button">Step</button>
+              <button class="button" id="pause-button">Pause</button>
+              <button class="button button-quiet" id="reset-button">Reset</button>
+            </div>
+            <div class="speed-row">
+              <label for="speed">Playback speed</label>
+              <input id="speed" type="range" min="0.5" max="4" step="0.5" value="1" />
+              <strong id="speed-label">1×</strong>
+            </div>
+            <div class="run-summary" id="run-summary">Choose an algorithm and run the first step.</div>
+          </section>
+
+          <section class="panel network-tools">
+            <div class="panel-heading compact"><div><p class="eyebrow">NETWORK TOOLS</p><h3>Edit the map</h3></div></div>
+            <div class="tool-row">
+              <button class="button button-small" id="toggle-block-button" disabled>Block connection</button>
+              <button class="button button-small button-danger" id="remove-edge-button" disabled>Remove</button>
+            </div>
+            <div class="add-edge-form">
+              <div class="add-edge-heading">Add a connection</div>
+              <div class="add-edge-fields">
+                <label>From<select id="edge-from"></select></label>
+                <label>To<select id="edge-to"></select></label>
+                <label>Distance<input id="edge-weight" type="number" min="0.1" step="0.1" value="3" /></label>
+              </div>
+              <button class="button button-small button-full" id="add-edge-button">＋ Add connection</button>
+            </div>
+            <button class="compare-button" id="compare-button">Compare BFS and DFS <span>→</span></button>
+            <div class="compare-result" id="compare-result" hidden></div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="lower-grid">
+        <section class="panel state-panel">
+          <div class="panel-heading compact"><div><p class="eyebrow">LIVE ENGINE STATE</p><h3>What the algorithm knows</h3></div></div>
+          <div class="state-columns">
+            <div><span class="state-label">CURRENT NODE</span><strong id="current-node">—</strong></div>
+            <div><span class="state-label">FRONTIER</span><strong id="frontier-state">—</strong></div>
+            <div><span class="state-label">VISITED ORDER</span><strong id="visited-state">—</strong></div>
+            <div><span class="state-label">ROUTE / PATH</span><strong id="path-state">—</strong></div>
+          </div>
+        </section>
+        <section class="panel event-panel">
+          <div class="panel-heading compact"><div><p class="eyebrow">EVENT STREAM</p><h3>Engine events</h3></div><span class="event-count" id="event-count">0 EVENTS</span></div>
+          <ol id="event-list" class="event-list"><li class="empty-event">Events will appear as the engine runs.</li></ol>
+        </section>
+      </section>
+    </main>
+    <footer><span>THE WORLD IS A NETWORK</span><span>Framework-independent engine · SVG demonstration harness</span></footer>
+  </div>
+  <script type="module" src="/prototype/app.js"></script>
+</body>
+</html>

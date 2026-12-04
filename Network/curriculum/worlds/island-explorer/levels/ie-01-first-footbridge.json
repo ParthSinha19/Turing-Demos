@@ -1,0 +1,280 @@
+{
+  "id": "ie-01-first-footbridge",
+  "worldId": "island-explorer",
+  "title": "The First Footbridge",
+  "description": "Guide the keeper from Home Island to the treasure using only real bridges.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 1,
+  "learningObjectives": [
+    "Guide the keeper from Home Island to the treasure using only real bridges."
+  ],
+  "narrative": {
+    "introduction": "The keeper is on Home Island. The treasure is waiting on Shell Island. Which bridges could you use?",
+    "completion": "A route is a sequence of connected places."
+  },
+  "engineRequirements": [
+    "graph.create",
+    "graph.neighbours",
+    "traversal.path-reconstruction"
+  ],
+  "environment": {
+    "templateId": "island-world",
+    "theme": "Graph traversal",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "ie-01-first-footbridge-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-01-first-footbridge-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North"
+        }
+      },
+      {
+        "id": "ie-01-first-footbridge-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South"
+        }
+      },
+      {
+        "id": "ie-01-first-footbridge-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "The First Footbridge",
+      "storyIntroduction": "The keeper is on Home Island. The treasure is waiting on Shell Island. Which bridges could you use?",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Guide the keeper from Home Island to the treasure using only real bridges.",
+    "startNodeId": "ie-01-first-footbridge-start",
+    "targetNodeId": "ie-01-first-footbridge-target",
+    "allowedInteractions": [
+      "select-node",
+      "trace-route",
+      "submit-path",
+      "request-hint"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "ie-01-first-footbridge-target"
+      },
+      {
+        "id": "valid",
+        "type": "path-uses-existing-edges"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "ie-01-first-footbridge-hint-1",
+      "order": 1,
+      "message": "Look for bridges that touch Home Island.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "ie-01-first-footbridge-hint-2",
+      "order": 2,
+      "message": "Follow one bridge at a time.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "ie-01-first-footbridge-hint-3",
+      "order": 3,
+      "message": "A route needs a bridge between every pair of places.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A route is a sequence of connected places.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A route is a sequence of connected places.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "graph-modelling",
+      "spatial-reasoning",
+      "sequencing"
+    ],
+    "criteria": [
+      {
+        "id": "ie-01-first-footbridge-criterion-01",
+        "skillId": "graph-modelling",
+        "description": "Selects only locations joined by a bridge.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      },
+      {
+        "id": "ie-01-first-footbridge-criterion-02",
+        "skillId": "sequencing",
+        "description": "Submits a continuous route from start to target.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "ie-01-first-footbridge-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-01-first-footbridge-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North"
+        }
+      },
+      {
+        "id": "ie-01-first-footbridge-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South"
+        }
+      },
+      {
+        "id": "ie-01-first-footbridge-target",
+        "position": {
+          "x": 3,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "ie-01-first-footbridge-e1",
+        "source": "ie-01-first-footbridge-start",
+        "target": "ie-01-first-footbridge-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-01-first-footbridge-e2",
+        "source": "ie-01-first-footbridge-a",
+        "target": "ie-01-first-footbridge-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-01-first-footbridge-e3",
+        "source": "ie-01-first-footbridge-start",
+        "target": "ie-01-first-footbridge-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-01-first-footbridge-e4",
+        "source": "ie-01-first-footbridge-b",
+        "target": "ie-01-first-footbridge-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  }
+}

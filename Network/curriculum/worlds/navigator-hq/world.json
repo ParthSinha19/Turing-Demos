@@ -1,0 +1,27 @@
+{
+  "id": "navigator-hq",
+  "title": "Navigator HQ",
+  "description": "Combine traversal, connectivity, geometry, coordinates and route optimisation in a regional mission.",
+  "learningThemes": [
+    "integrated network modelling",
+    "graph traversal",
+    "connected components",
+    "position estimation",
+    "coordinates",
+    "weighted routes",
+    "debugging",
+    "reasoning and justification"
+  ],
+  "levelIds": [
+    "nhq-01-island-network",
+    "nhq-02-city-in-two-pieces",
+    "nhq-03-hidden-beacon",
+    "nhq-04-coordinate-courier",
+    "nhq-05-storm-route-control",
+    "nhq-06-save-the-festival"
+  ],
+  "order": 6,
+  "unlockRequirements": [
+    "rm-06-road-repair-challenge"
+  ]
+}

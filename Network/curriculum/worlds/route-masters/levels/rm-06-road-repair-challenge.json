@@ -1,0 +1,364 @@
+{
+  "id": "rm-06-road-repair-challenge",
+  "worldId": "route-masters",
+  "title": "Road Repair Challenge",
+  "description": "Repair a blocked road and find the best-time route to the station.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 6,
+  "learningObjectives": [
+    "Repair a blocked road and find the best-time route to the station."
+  ],
+  "narrative": {
+    "introduction": "A bridge has been damaged. Restore the required connection, then find the quickest journey to the station.",
+    "completion": "A good navigation decision starts by understanding the current network and the requested route metric."
+  },
+  "engineRequirements": [
+    "graph.edge-blocking",
+    "graph.mutate",
+    "navigation.dijkstra",
+    "navigation.weight-metrics",
+    "navigation.path-reconstruction"
+  ],
+  "environment": {
+    "templateId": "route-environment",
+    "theme": "Route optimisation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [
+      {
+        "id": "rm-06-road-repair-challenge-e2",
+        "type": "blocked-road",
+        "metadata": {
+          "sourceNodeId": "rm-06-road-repair-challenge-a",
+          "targetNodeId": "rm-06-road-repair-challenge-c"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "rm-06-road-repair-challenge-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Road Repair Challenge",
+      "storyIntroduction": "A bridge has been damaged. Restore the required connection, then find the quickest journey to the station.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Repair a blocked road and find the best-time route to the station.",
+    "startNodeId": "rm-06-road-repair-challenge-start",
+    "targetNodeId": "rm-06-road-repair-challenge-target",
+    "allowedInteractions": [
+      "inspect-network",
+      "unblock-edge",
+      "choose-metric",
+      "run-dijkstra",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision.",
+      "initialNetworkChanges": [
+        {
+          "type": "block-edge",
+          "edgeId": "rm-06-road-repair-challenge-e2",
+          "reason": "A bridge is closed and must be repaired before routing."
+        }
+      ]
+    },
+    "successConditions": [
+      {
+        "id": "repair",
+        "type": "edge-unblocked",
+        "edgeId": "rm-06-road-repair-challenge-e2"
+      },
+      {
+        "id": "metric",
+        "type": "choice-selected",
+        "interactionId": "route-metric",
+        "value": "time"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "rm-06-road-repair-challenge-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "rm-06-road-repair-challenge-hint-1",
+      "order": 1,
+      "message": "The bridge is blocked at the start.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "rm-06-road-repair-challenge-hint-2",
+      "order": 2,
+      "message": "Check which repair is available.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "rm-06-road-repair-challenge-hint-3",
+      "order": 3,
+      "message": "After repairing, run the route search using time.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A good navigation decision starts by understanding the current network and the requested route metric.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A good navigation decision starts by understanding the current network and the requested route metric.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "debugging",
+      "metric-selection",
+      "route-optimisation"
+    ],
+    "criteria": [
+      {
+        "id": "rm-06-road-repair-challenge-criterion-01",
+        "skillId": "debugging",
+        "description": "Restores the required road connection.",
+        "evidenceType": "graph-mutation-history",
+        "weight": 0.3
+      },
+      {
+        "id": "rm-06-road-repair-challenge-criterion-02",
+        "skillId": "metric-selection",
+        "description": "Selects time as the requested metric.",
+        "evidenceType": "interaction-choice",
+        "weight": 0.2
+      },
+      {
+        "id": "rm-06-road-repair-challenge-criterion-03",
+        "skillId": "route-optimisation",
+        "description": "Finds the lowest-time valid route.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "rm-06-road-repair-challenge-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "rm-06-road-repair-challenge-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "rm-06-road-repair-challenge-e1",
+        "source": "rm-06-road-repair-challenge-start",
+        "target": "rm-06-road-repair-challenge-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-06-road-repair-challenge-e2",
+        "source": "rm-06-road-repair-challenge-a",
+        "target": "rm-06-road-repair-challenge-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": true
+      },
+      {
+        "id": "rm-06-road-repair-challenge-e3",
+        "source": "rm-06-road-repair-challenge-start",
+        "target": "rm-06-road-repair-challenge-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-06-road-repair-challenge-e4",
+        "source": "rm-06-road-repair-challenge-b",
+        "target": "rm-06-road-repair-challenge-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-06-road-repair-challenge-e5",
+        "source": "rm-06-road-repair-challenge-c",
+        "target": "rm-06-road-repair-challenge-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "rm-05-cheapest-connection"
+  ],
+  "extensions": [
+    {
+      "id": "rm-06-road-repair-challenge-stretch",
+      "title": "Explorer extra",
+      "description": "Find another repair or route plan and compare its consequences.",
+      "requiredForCoreCompletion": false,
+      "successConditions": [],
+      "learningPrompt": "Explain the trade-off between repairing and taking an alternative route."
+    }
+  ]
+}

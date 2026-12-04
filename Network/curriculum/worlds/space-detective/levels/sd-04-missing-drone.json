@@ -1,0 +1,261 @@
+{
+  "id": "sd-04-missing-drone",
+  "worldId": "space-detective",
+  "title": "The Missing Drone",
+  "description": "Locate a missing drone using multiple beacon readings and a bounded search area.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 4,
+  "learningObjectives": [
+    "Locate a missing drone using multiple beacon readings and a bounded search area."
+  ],
+  "narrative": {
+    "introduction": "A research drone is hidden above the planet. Use the beacon readings to estimate its position.",
+    "completion": "Combining distance measurements is more reliable than guessing from a single beacon."
+  },
+  "engineRequirements": [
+    "geometry.distance-measurements",
+    "geometry.position-estimation"
+  ],
+  "environment": {
+    "templateId": "space-environment",
+    "theme": "Triangulation and trilateration",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": 4
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "beacon-west",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      },
+      {
+        "id": "beacon-east",
+        "position": {
+          "x": 6,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      },
+      {
+        "id": "beacon-north",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 8
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "The Missing Drone",
+      "storyIntroduction": "A research drone is hidden above the planet. Use the beacon readings to estimate its position.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "beacon-west",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "measuredDistance": 5
+          },
+          {
+            "id": "beacon-east",
+            "position": {
+              "x": 6,
+              "y": 0
+            },
+            "measuredDistance": 5
+          },
+          {
+            "id": "beacon-north",
+            "position": {
+              "x": 0,
+              "y": 8
+            },
+            "measuredDistance": 5
+          }
+        ],
+        "targetPosition": {
+          "x": 3,
+          "y": 4
+        },
+        "tolerance": 0.5
+      },
+      "measurementDisplay": "toggleable-circles",
+      "droneMarker": "hidden-until-submit"
+    }
+  },
+  "mission": {
+    "objective": "Locate a missing drone using multiple beacon readings and a bounded search area.",
+    "allowedInteractions": [
+      "inspect-measurement",
+      "toggle-distance-circle",
+      "place-position-marker",
+      "submit-position"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "measurementDisplay": "toggleable-circles",
+        "droneMarker": "hidden-until-submit"
+      }
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 3,
+          "y": 4
+        },
+        "tolerance": 0.5
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "sd-04-missing-drone-hint-1",
+      "order": 1,
+      "message": "Start with the beacon near the lower-left corner.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "sd-04-missing-drone-hint-2",
+      "order": 2,
+      "message": "The first two circles may leave two possible crossings.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "sd-04-missing-drone-hint-3",
+      "order": 3,
+      "message": "Use the third beacon to choose the crossing that fits all readings.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Combining distance measurements is more reliable than guessing from a single beacon.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Combining distance measurements is more reliable than guessing from a single beacon.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "positional-estimation",
+      "logical-reasoning",
+      "independent-problem-solving"
+    ],
+    "criteria": [
+      {
+        "id": "sd-04-missing-drone-criterion-01",
+        "skillId": "logical-reasoning",
+        "description": "Uses all available measurement clues.",
+        "evidenceType": "measurement-inspection",
+        "weight": 0.4
+      },
+      {
+        "id": "sd-04-missing-drone-criterion-02",
+        "skillId": "positional-estimation",
+        "description": "Estimates the drone position within tolerance.",
+        "evidenceType": "position-estimate",
+        "weight": 0.4
+      },
+      {
+        "id": "sd-04-missing-drone-criterion-03",
+        "skillId": "independent-problem-solving",
+        "description": "Makes an estimate without revealing the answer.",
+        "evidenceType": "hint-history",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "beacon-west",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "measuredDistance": 5
+      },
+      {
+        "id": "beacon-east",
+        "position": {
+          "x": 6,
+          "y": 0
+        },
+        "measuredDistance": 5
+      },
+      {
+        "id": "beacon-north",
+        "position": {
+          "x": 0,
+          "y": 8
+        },
+        "measuredDistance": 5
+      }
+    ],
+    "targetPosition": {
+      "x": 3,
+      "y": 4
+    },
+    "tolerance": 0.5
+  },
+  "unlockRequirements": [
+    "sd-03-angle-detectives"
+  ]
+}

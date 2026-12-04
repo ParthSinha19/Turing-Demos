@@ -1,0 +1,299 @@
+{
+  "id": "rm-02-fast-parcel",
+  "worldId": "route-masters",
+  "title": "Fast Parcel",
+  "description": "Find the quickest delivery route through a network with several paths.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 2,
+  "learningObjectives": [
+    "Find the quickest delivery route through a network with several paths."
+  ],
+  "narrative": {
+    "introduction": "A parcel must reach the post office before closing. Compare the time cost on each road and select the quickest route.",
+    "completion": "Dijkstra updates the best known cost to each location as it explores a weighted network."
+  },
+  "engineRequirements": [
+    "navigation.dijkstra",
+    "navigation.weight-metrics",
+    "navigation.distance-updated-events",
+    "navigation.path-reconstruction"
+  ],
+  "environment": {
+    "templateId": "route-environment",
+    "theme": "Route optimisation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "rm-02-fast-parcel-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-02-fast-parcel-a",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Busy Road"
+        }
+      },
+      {
+        "id": "rm-02-fast-parcel-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Clear Road"
+        }
+      },
+      {
+        "id": "rm-02-fast-parcel-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Fast Parcel",
+      "storyIntroduction": "A parcel must reach the post office before closing. Compare the time cost on each road and select the quickest route.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Find the quickest delivery route through a network with several paths.",
+    "startNodeId": "rm-02-fast-parcel-start",
+    "targetNodeId": "rm-02-fast-parcel-target",
+    "allowedInteractions": [
+      "choose-metric",
+      "run-dijkstra",
+      "step-execution",
+      "inspect-distance-table",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "metric",
+        "type": "choice-selected",
+        "interactionId": "route-metric",
+        "value": "time"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "rm-02-fast-parcel-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "rm-02-fast-parcel-hint-1",
+      "order": 1,
+      "message": "Read the time on each road.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "rm-02-fast-parcel-hint-2",
+      "order": 2,
+      "message": "A route with more roads can still take less time.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "rm-02-fast-parcel-hint-3",
+      "order": 3,
+      "message": "Dijkstra updates the best known total time as it explores.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Dijkstra updates the best known cost to each location as it explores a weighted network.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Dijkstra updates the best known cost to each location as it explores a weighted network.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "route-optimisation",
+      "logical-reasoning",
+      "sequencing"
+    ],
+    "criteria": [
+      {
+        "id": "rm-02-fast-parcel-criterion-01",
+        "skillId": "route-optimisation",
+        "description": "Finds the lowest-time route.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      },
+      {
+        "id": "rm-02-fast-parcel-criterion-02",
+        "skillId": "logical-reasoning",
+        "description": "Interprets a tentative-distance update.",
+        "evidenceType": "distance-update-events",
+        "weight": 0.3
+      },
+      {
+        "id": "rm-02-fast-parcel-criterion-03",
+        "skillId": "sequencing",
+        "description": "Follows the weighted search step sequence.",
+        "evidenceType": "traversal-events",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "rm-02-fast-parcel-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-02-fast-parcel-a",
+        "position": {
+          "x": 2,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Busy Road"
+        }
+      },
+      {
+        "id": "rm-02-fast-parcel-b",
+        "position": {
+          "x": 2,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Clear Road"
+        }
+      },
+      {
+        "id": "rm-02-fast-parcel-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "rm-02-fast-parcel-e1",
+        "source": "rm-02-fast-parcel-start",
+        "target": "rm-02-fast-parcel-a",
+        "weights": {
+          "distance": 2,
+          "time": 8,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-02-fast-parcel-e2",
+        "source": "rm-02-fast-parcel-a",
+        "target": "rm-02-fast-parcel-target",
+        "weights": {
+          "distance": 2,
+          "time": 8,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-02-fast-parcel-e3",
+        "source": "rm-02-fast-parcel-start",
+        "target": "rm-02-fast-parcel-b",
+        "weights": {
+          "distance": 4,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-02-fast-parcel-e4",
+        "source": "rm-02-fast-parcel-b",
+        "target": "rm-02-fast-parcel-target",
+        "weights": {
+          "distance": 4,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "rm-01-shortest-isnt-fastest"
+  ]
+}

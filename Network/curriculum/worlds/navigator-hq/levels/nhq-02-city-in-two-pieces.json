@@ -1,0 +1,300 @@
+{
+  "id": "nhq-02-city-in-two-pieces",
+  "worldId": "navigator-hq",
+  "title": "A City in Two Pieces",
+  "description": "Find disconnected regions and reconnect the city network.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 2,
+  "learningObjectives": [
+    "Find disconnected regions and reconnect the city network."
+  ],
+  "narrative": {
+    "introduction": "The city map has split into two regions. Find the groups and restore a connection so messages can travel across the city.",
+    "completion": "Connected components show which places can reach one another. A bridge between components reconnects them."
+  },
+  "engineRequirements": [
+    "graph.connected-components",
+    "graph.mutate",
+    "graph.connectivity"
+  ],
+  "environment": {
+    "templateId": "navigation-hq",
+    "theme": "Intelligent navigation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nhq-02-city-in-two-pieces-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-target",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "A City in Two Pieces",
+      "storyIntroduction": "The city map has split into two regions. Find the groups and restore a connection so messages can travel across the city.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Find disconnected regions and reconnect the city network.",
+    "startNodeId": "nhq-02-city-in-two-pieces-start",
+    "targetNodeId": "nhq-02-city-in-two-pieces-target",
+    "allowedInteractions": [
+      "inspect-components",
+      "add-edge",
+      "recalculate-components",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "connected",
+        "type": "graph-connected",
+        "nodeIds": [
+          "nhq-02-city-in-two-pieces-start",
+          "nhq-02-city-in-two-pieces-a",
+          "nhq-02-city-in-two-pieces-b",
+          "nhq-02-city-in-two-pieces-c",
+          "nhq-02-city-in-two-pieces-target"
+        ]
+      },
+      {
+        "id": "components",
+        "type": "connected-components-at-most",
+        "maximumComponents": 1
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nhq-02-city-in-two-pieces-hint-1",
+      "order": 1,
+      "message": "Colour the groups that can already reach one another.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nhq-02-city-in-two-pieces-hint-2",
+      "order": 2,
+      "message": "The school group is separate from the station group.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nhq-02-city-in-two-pieces-hint-3",
+      "order": 3,
+      "message": "Add a road with one end in each group.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Connected components show which places can reach one another. A bridge between components reconnects them.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Connected components show which places can reach one another. A bridge between components reconnects them.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "connectivity-analysis",
+      "systems-thinking",
+      "debugging"
+    ],
+    "criteria": [
+      {
+        "id": "nhq-02-city-in-two-pieces-criterion-01",
+        "skillId": "connectivity-analysis",
+        "description": "Identifies the separate components.",
+        "evidenceType": "component-state",
+        "weight": 0.4
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-criterion-02",
+        "skillId": "debugging",
+        "description": "Adds a connection that joins all required places.",
+        "evidenceType": "network-state",
+        "weight": 0.6
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nhq-02-city-in-two-pieces-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-c",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-target",
+        "position": {
+          "x": 5,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nhq-02-city-in-two-pieces-e1",
+        "source": "nhq-02-city-in-two-pieces-start",
+        "target": "nhq-02-city-in-two-pieces-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-e2",
+        "source": "nhq-02-city-in-two-pieces-start",
+        "target": "nhq-02-city-in-two-pieces-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-02-city-in-two-pieces-e3",
+        "source": "nhq-02-city-in-two-pieces-c",
+        "target": "nhq-02-city-in-two-pieces-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nhq-01-island-network"
+  ]
+}

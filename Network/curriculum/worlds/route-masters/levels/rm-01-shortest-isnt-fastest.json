@@ -1,0 +1,298 @@
+{
+  "id": "rm-01-shortest-isnt-fastest",
+  "worldId": "route-masters",
+  "title": "Shortest Isn’t Fastest",
+  "description": "Choose the fastest route when the shortest route is busy.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 1,
+  "learningObjectives": [
+    "Choose the fastest route when the shortest route is busy."
+  ],
+  "narrative": {
+    "introduction": "A courier has two roads to the shop. One is shorter but busy; the other is longer and clear. Which route gets there first?",
+    "completion": "The shortest-distance route is not always the fastest route. Always use the metric named by the mission."
+  },
+  "engineRequirements": [
+    "navigation.weight-metrics",
+    "navigation.dijkstra",
+    "navigation.path-cost"
+  ],
+  "environment": {
+    "templateId": "route-environment",
+    "theme": "Route optimisation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "rm-01-shortest-isnt-fastest-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-a",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Busy Road"
+        }
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Clear Road"
+        }
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Shortest Isn’t Fastest",
+      "storyIntroduction": "A courier has two roads to the shop. One is shorter but busy; the other is longer and clear. Which route gets there first?",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Choose the fastest route when the shortest route is busy.",
+    "startNodeId": "rm-01-shortest-isnt-fastest-start",
+    "targetNodeId": "rm-01-shortest-isnt-fastest-target",
+    "allowedInteractions": [
+      "inspect-edge-weights",
+      "choose-metric",
+      "compare-routes",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "metric",
+        "type": "choice-selected",
+        "interactionId": "route-metric",
+        "value": "time"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "rm-01-shortest-isnt-fastest-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "rm-01-shortest-isnt-fastest-hint-1",
+      "order": 1,
+      "message": "Read the labels on the roads.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "rm-01-shortest-isnt-fastest-hint-2",
+      "order": 2,
+      "message": "The busy road is shorter, but each part takes longer.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "rm-01-shortest-isnt-fastest-hint-3",
+      "order": 3,
+      "message": "The mission asks for the fastest route, so compare time values.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "The shortest-distance route is not always the fastest route. Always use the metric named by the mission.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "The shortest-distance route is not always the fastest route. Always use the metric named by the mission.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "metric-selection",
+      "route-optimisation",
+      "decision-making",
+      "explanation-justification"
+    ],
+    "criteria": [
+      {
+        "id": "rm-01-shortest-isnt-fastest-criterion-01",
+        "skillId": "metric-selection",
+        "description": "Chooses time as the optimisation measure.",
+        "evidenceType": "interaction-choice",
+        "weight": 0.4
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-criterion-02",
+        "skillId": "route-optimisation",
+        "description": "Selects the route with the lowest total time.",
+        "evidenceType": "path-submission",
+        "weight": 0.4
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-criterion-03",
+        "skillId": "explanation-justification",
+        "description": "Explains why the shorter-distance route is slower.",
+        "evidenceType": "explanation-response",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "rm-01-shortest-isnt-fastest-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-a",
+        "position": {
+          "x": 2,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Busy Road"
+        }
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-b",
+        "position": {
+          "x": 2,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Clear Road"
+        }
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "rm-01-shortest-isnt-fastest-e1",
+        "source": "rm-01-shortest-isnt-fastest-start",
+        "target": "rm-01-shortest-isnt-fastest-a",
+        "weights": {
+          "distance": 2,
+          "time": 8,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-e2",
+        "source": "rm-01-shortest-isnt-fastest-a",
+        "target": "rm-01-shortest-isnt-fastest-target",
+        "weights": {
+          "distance": 2,
+          "time": 8,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-e3",
+        "source": "rm-01-shortest-isnt-fastest-start",
+        "target": "rm-01-shortest-isnt-fastest-b",
+        "weights": {
+          "distance": 4,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-01-shortest-isnt-fastest-e4",
+        "source": "rm-01-shortest-isnt-fastest-b",
+        "target": "rm-01-shortest-isnt-fastest-target",
+        "weights": {
+          "distance": 4,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "gc-06-delivery-district"
+  ]
+}

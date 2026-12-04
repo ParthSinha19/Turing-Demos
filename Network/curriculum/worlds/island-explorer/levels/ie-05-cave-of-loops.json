@@ -1,0 +1,346 @@
+{
+  "id": "ie-05-cave-of-loops",
+  "worldId": "island-explorer",
+  "title": "Cave of Loops",
+  "description": "Explore a cave with loops and branches, find the exit and use safe backtracking.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 5,
+  "learningObjectives": [
+    "Explore a cave with loops and branches, find the exit and use safe backtracking."
+  ],
+  "narrative": {
+    "introduction": "Some tunnels reconnect. Plan your exploration so you do not repeat the same places forever.",
+    "completion": "Visited-state tracking and backtracking help manage cycles in a network."
+  },
+  "engineRequirements": [
+    "traversal.dfs",
+    "traversal.backtracking-events",
+    "traversal.visited-state"
+  ],
+  "environment": {
+    "templateId": "island-world",
+    "theme": "Graph traversal",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": -1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "ie-05-cave-of-loops-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Loop A"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Loop B"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-c",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Loop C"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Cave of Loops",
+      "storyIntroduction": "Some tunnels reconnect. Plan your exploration so you do not repeat the same places forever.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Explore a cave with loops and branches, find the exit and use safe backtracking.",
+    "startNodeId": "ie-05-cave-of-loops-start",
+    "targetNodeId": "ie-05-cave-of-loops-target",
+    "allowedInteractions": [
+      "choose-search-strategy",
+      "run-dfs",
+      "step-execution",
+      "inspect-stack",
+      "submit-path"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision."
+    },
+    "successConditions": [
+      {
+        "id": "strategy",
+        "type": "choice-selected",
+        "interactionId": "search-strategy",
+        "value": "DFS"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "ie-05-cave-of-loops-target"
+      },
+      {
+        "id": "backtrack",
+        "type": "backtracked-at-least",
+        "minimumCount": 1
+      },
+      {
+        "id": "safe",
+        "type": "each-node-visited-at-most-once"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "ie-05-cave-of-loops-hint-1",
+      "order": 1,
+      "message": "Choose a branch and explore until it cannot continue.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "ie-05-cave-of-loops-hint-2",
+      "order": 2,
+      "message": "Some chambers reconnect to places already visited.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "ie-05-cave-of-loops-hint-3",
+      "order": 3,
+      "message": "Backtrack to the most recent chamber with an unexplored tunnel.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Visited-state tracking and backtracking help manage cycles in a network.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Visited-state tracking and backtracking help manage cycles in a network.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "graph-traversal",
+      "debugging",
+      "independent-problem-solving"
+    ],
+    "criteria": [
+      {
+        "id": "ie-05-cave-of-loops-criterion-01",
+        "skillId": "graph-traversal",
+        "description": "Reaches the exit through valid tunnels.",
+        "evidenceType": "path-submission",
+        "weight": 0.3
+      },
+      {
+        "id": "ie-05-cave-of-loops-criterion-02",
+        "skillId": "debugging",
+        "description": "Handles cycles without repeatedly visiting a chamber.",
+        "evidenceType": "visited-state-events",
+        "weight": 0.4
+      },
+      {
+        "id": "ie-05-cave-of-loops-criterion-03",
+        "skillId": "independent-problem-solving",
+        "description": "Completes with no more than one hint.",
+        "evidenceType": "hint-history",
+        "weight": 0.3
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "ie-05-cave-of-loops-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Loop A"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-b",
+        "position": {
+          "x": 2,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Loop B"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-c",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Loop C"
+        }
+      },
+      {
+        "id": "ie-05-cave-of-loops-target",
+        "position": {
+          "x": 3,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "ie-05-cave-of-loops-e1",
+        "source": "ie-05-cave-of-loops-start",
+        "target": "ie-05-cave-of-loops-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-05-cave-of-loops-e2",
+        "source": "ie-05-cave-of-loops-a",
+        "target": "ie-05-cave-of-loops-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-05-cave-of-loops-e3",
+        "source": "ie-05-cave-of-loops-b",
+        "target": "ie-05-cave-of-loops-start",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-05-cave-of-loops-e4",
+        "source": "ie-05-cave-of-loops-start",
+        "target": "ie-05-cave-of-loops-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-05-cave-of-loops-e5",
+        "source": "ie-05-cave-of-loops-c",
+        "target": "ie-05-cave-of-loops-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "ie-05-cave-of-loops-e6",
+        "source": "ie-05-cave-of-loops-b",
+        "target": "ie-05-cave-of-loops-target",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "ie-04-robot-maze"
+  ]
+}

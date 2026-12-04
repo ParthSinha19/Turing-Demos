@@ -1,0 +1,254 @@
+{
+  "id": "sd-03-angle-detectives",
+  "worldId": "space-detective",
+  "title": "Angle Detectives",
+  "description": "Use direction-angle clues to understand triangulation and compare it with trilateration.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 3,
+  "learningObjectives": [
+    "Use direction-angle clues to understand triangulation and compare it with trilateration."
+  ],
+  "narrative": {
+    "introduction": "Two observatories can see the mystery probe. Follow their direction lines and find where the lines cross.",
+    "completion": "Triangulation uses angles or directions from known points. Trilateration uses distances; they are different measurement methods."
+  },
+  "engineRequirements": [
+    "geometry.coordinate-system",
+    "geometry.triangulation-angle-intersections"
+  ],
+  "environment": {
+    "templateId": "space-environment",
+    "theme": "Triangulation and trilateration",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 4
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "observatory-a",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": null
+        }
+      },
+      {
+        "id": "observatory-b",
+        "position": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": null
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Angle Detectives",
+      "storyIntroduction": "Two observatories can see the mystery probe. Follow their direction lines and find where the lines cross.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "observatory-a",
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "observatory-b",
+            "position": {
+              "x": 8,
+              "y": 0
+            }
+          }
+        ],
+        "targetPosition": {
+          "x": 4,
+          "y": 4
+        },
+        "tolerance": 0.5
+      },
+      "measurementDisplay": "angle-rays",
+      "bearingMeasurements": [
+        {
+          "originId": "observatory-a",
+          "angleDegrees": 45
+        },
+        {
+          "originId": "observatory-b",
+          "angleDegrees": 135
+        }
+      ],
+      "comparisonInset": "distance-circles-vs-angle-rays",
+      "engineGap": "Angle-based triangulation is an extension not defined by the shared engine contract."
+    }
+  },
+  "mission": {
+    "objective": "Use direction-angle clues to understand triangulation and compare it with trilateration.",
+    "allowedInteractions": [
+      "inspect-angle",
+      "show-bearing-ray",
+      "place-position-marker",
+      "compare-measurements",
+      "submit-position"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "measurementDisplay": "angle-rays",
+        "bearingMeasurements": [
+          {
+            "originId": "observatory-a",
+            "angleDegrees": 45
+          },
+          {
+            "originId": "observatory-b",
+            "angleDegrees": 135
+          }
+        ],
+        "comparisonInset": "distance-circles-vs-angle-rays",
+        "engineGap": "Angle-based triangulation is an extension not defined by the shared engine contract."
+      }
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 4,
+          "y": 4
+        },
+        "tolerance": 0.5
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "sd-03-angle-detectives-hint-1",
+      "order": 1,
+      "message": "These clues show a direction, not a distance.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "sd-03-angle-detectives-hint-2",
+      "order": 2,
+      "message": "Extend each ray from its observatory.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "sd-03-angle-detectives-hint-3",
+      "order": 3,
+      "message": "The probe is where the direction rays meet.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Triangulation uses angles or directions from known points. Trilateration uses distances; they are different measurement methods.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Triangulation uses angles or directions from known points. Trilateration uses distances; they are different measurement methods.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "measurement-reasoning",
+      "spatial-reasoning",
+      "concept-comparison",
+      "positional-estimation",
+      "explanation-justification"
+    ],
+    "criteria": [
+      {
+        "id": "sd-03-angle-detectives-criterion-01",
+        "skillId": "measurement-reasoning",
+        "description": "Uses direction rays rather than distance circles.",
+        "evidenceType": "measurement-choice",
+        "weight": 0.4
+      },
+      {
+        "id": "sd-03-angle-detectives-criterion-02",
+        "skillId": "positional-estimation",
+        "description": "Places the marker at the ray intersection.",
+        "evidenceType": "position-estimate",
+        "weight": 0.3
+      },
+      {
+        "id": "sd-03-angle-detectives-criterion-03",
+        "skillId": "explanation-justification",
+        "description": "Distinguishes triangulation from trilateration.",
+        "evidenceType": "explanation-response",
+        "weight": 0.3
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "observatory-a",
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "observatory-b",
+        "position": {
+          "x": 8,
+          "y": 0
+        }
+      }
+    ],
+    "targetPosition": {
+      "x": 4,
+      "y": 4
+    },
+    "tolerance": 0.5
+  },
+  "unlockRequirements": [
+    "sd-02-three-beacons"
+  ]
+}

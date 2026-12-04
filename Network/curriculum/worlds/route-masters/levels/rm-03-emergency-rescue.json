@@ -1,0 +1,344 @@
+{
+  "id": "rm-03-emergency-rescue",
+  "worldId": "route-masters",
+  "title": "Emergency Rescue",
+  "description": "Route an ambulance to a rescue point using the fastest available roads.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 3,
+  "learningObjectives": [
+    "Route an ambulance to a rescue point using the fastest available roads."
+  ],
+  "narrative": {
+    "introduction": "An ambulance must reach the rescue point quickly. One road is blocked. Choose the fastest safe route.",
+    "completion": "A route must be valid and optimal for the selected metric. Blocked roads cannot be used."
+  },
+  "engineRequirements": [
+    "navigation.dijkstra",
+    "navigation.edge-blocking",
+    "navigation.weight-metrics",
+    "navigation.path-reconstruction"
+  ],
+  "environment": {
+    "templateId": "route-environment",
+    "theme": "Route optimisation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [
+      {
+        "id": "rm-03-emergency-rescue-e2",
+        "type": "blocked-road",
+        "metadata": {
+          "sourceNodeId": "rm-03-emergency-rescue-a",
+          "targetNodeId": "rm-03-emergency-rescue-c"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "rm-03-emergency-rescue-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Emergency Rescue",
+      "storyIntroduction": "An ambulance must reach the rescue point quickly. One road is blocked. Choose the fastest safe route.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Route an ambulance to a rescue point using the fastest available roads.",
+    "startNodeId": "rm-03-emergency-rescue-start",
+    "targetNodeId": "rm-03-emergency-rescue-target",
+    "allowedInteractions": [
+      "inspect-road-status",
+      "choose-metric",
+      "run-dijkstra",
+      "step-execution",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "metric",
+        "type": "choice-selected",
+        "interactionId": "route-metric",
+        "value": "time"
+      },
+      {
+        "id": "valid",
+        "type": "path-avoids-blocked-edges"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "rm-03-emergency-rescue-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "rm-03-emergency-rescue-hint-1",
+      "order": 1,
+      "message": "The old bridge is marked as blocked.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "rm-03-emergency-rescue-hint-2",
+      "order": 2,
+      "message": "Compare the time costs of safe routes.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "rm-03-emergency-rescue-hint-3",
+      "order": 3,
+      "message": "Choose the route with the smallest total time.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A route must be valid and optimal for the selected metric. Blocked roads cannot be used.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A route must be valid and optimal for the selected metric. Blocked roads cannot be used.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "route-optimisation",
+      "decision-making",
+      "debugging"
+    ],
+    "criteria": [
+      {
+        "id": "rm-03-emergency-rescue-criterion-01",
+        "skillId": "debugging",
+        "description": "Avoids the blocked edge.",
+        "evidenceType": "path-submission",
+        "weight": 0.3
+      },
+      {
+        "id": "rm-03-emergency-rescue-criterion-02",
+        "skillId": "route-optimisation",
+        "description": "Selects the minimum-time route available.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      },
+      {
+        "id": "rm-03-emergency-rescue-criterion-03",
+        "skillId": "decision-making",
+        "description": "Recognises that the closure changes the choices.",
+        "evidenceType": "strategy-change",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "rm-03-emergency-rescue-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "rm-03-emergency-rescue-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "rm-03-emergency-rescue-e1",
+        "source": "rm-03-emergency-rescue-start",
+        "target": "rm-03-emergency-rescue-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-03-emergency-rescue-e2",
+        "source": "rm-03-emergency-rescue-a",
+        "target": "rm-03-emergency-rescue-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": true
+      },
+      {
+        "id": "rm-03-emergency-rescue-e3",
+        "source": "rm-03-emergency-rescue-start",
+        "target": "rm-03-emergency-rescue-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-03-emergency-rescue-e4",
+        "source": "rm-03-emergency-rescue-b",
+        "target": "rm-03-emergency-rescue-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-03-emergency-rescue-e5",
+        "source": "rm-03-emergency-rescue-c",
+        "target": "rm-03-emergency-rescue-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "rm-02-fast-parcel"
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "id": "sd-02-three-beacons",
+  "worldId": "space-detective",
+  "title": "Three Beacons",
+  "description": "Estimate a hidden spacecraft position from three distances and report its x/y coordinates.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 2,
+  "learningObjectives": [
+    "Estimate a hidden spacecraft position from three distances and report its x/y coordinates."
+  ],
+  "narrative": {
+    "introduction": "A spacecraft has stopped transmitting. Read the three beacon measurements and estimate its location on the star chart.",
+    "completion": "Three distance measurements narrow the possible location; coordinates describe the estimated position."
+  },
+  "engineRequirements": [
+    "geometry.distance-measurements",
+    "geometry.position-estimation"
+  ],
+  "environment": {
+    "templateId": "space-environment",
+    "theme": "Triangulation and trilateration",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 5,
+      "y": 0,
+      "z": 3
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5.83
+        }
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 10,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5.83
+        }
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 8
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Three Beacons",
+      "storyIntroduction": "A spacecraft has stopped transmitting. Read the three beacon measurements and estimate its location on the star chart.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "beacon-a",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "measuredDistance": 5.83
+          },
+          {
+            "id": "beacon-b",
+            "position": {
+              "x": 10,
+              "y": 0
+            },
+            "measuredDistance": 5.83
+          },
+          {
+            "id": "beacon-c",
+            "position": {
+              "x": 5,
+              "y": 8
+            },
+            "measuredDistance": 5
+          }
+        ],
+        "targetPosition": {
+          "x": 5,
+          "y": 3
+        },
+        "tolerance": 0.6
+      },
+      "measurementDisplay": "distance-circles-and-coordinate-readout",
+      "plotBounds": {
+        "minX": -1,
+        "maxX": 11,
+        "minY": -1,
+        "maxY": 9
+      }
+    }
+  },
+  "mission": {
+    "objective": "Estimate a hidden spacecraft position from three distances and report its x/y coordinates.",
+    "allowedInteractions": [
+      "inspect-measurement",
+      "show-distance-circle",
+      "place-position-marker",
+      "enter-coordinate",
+      "submit-position"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "measurementDisplay": "distance-circles-and-coordinate-readout",
+        "plotBounds": {
+          "minX": -1,
+          "maxX": 11,
+          "minY": -1,
+          "maxY": 9
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 5,
+          "y": 3
+        },
+        "tolerance": 0.6
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "sd-02-three-beacons-hint-1",
+      "order": 1,
+      "message": "Start with the beacon whose circle is easiest to place.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "sd-02-three-beacons-hint-2",
+      "order": 2,
+      "message": "Where do the first two circles cross?",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "sd-02-three-beacons-hint-3",
+      "order": 3,
+      "message": "Use the third measurement to choose the correct crossing.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Three distance measurements narrow the possible location; coordinates describe the estimated position.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Three distance measurements narrow the possible location; coordinates describe the estimated position.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "measurement-reasoning",
+      "coordinate-literacy",
+      "positional-estimation"
+    ],
+    "criteria": [
+      {
+        "id": "sd-02-three-beacons-criterion-01",
+        "skillId": "measurement-reasoning",
+        "description": "Combines all three distance clues.",
+        "evidenceType": "measurement-inspection",
+        "weight": 0.4
+      },
+      {
+        "id": "sd-02-three-beacons-criterion-02",
+        "skillId": "coordinate-literacy",
+        "description": "Reports the estimated x and y position.",
+        "evidenceType": "coordinate-entry",
+        "weight": 0.3
+      },
+      {
+        "id": "sd-02-three-beacons-criterion-03",
+        "skillId": "positional-estimation",
+        "description": "Places the estimate within tolerance.",
+        "evidenceType": "position-estimate",
+        "weight": 0.3
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "measuredDistance": 5.83
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 10,
+          "y": 0
+        },
+        "measuredDistance": 5.83
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 5,
+          "y": 8
+        },
+        "measuredDistance": 5
+      }
+    ],
+    "targetPosition": {
+      "x": 5,
+      "y": 3
+    },
+    "tolerance": 0.6
+  },
+  "unlockRequirements": [
+    "sd-01-find-the-signal"
+  ]
+}

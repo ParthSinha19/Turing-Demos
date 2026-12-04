@@ -1,0 +1,299 @@
+{
+  "id": "nc-02-quiet-island",
+  "worldId": "network-city",
+  "title": "The Quiet Island",
+  "description": "Find an isolated museum and connect it to the rest of the town.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 2,
+  "learningObjectives": [
+    "Find an isolated museum and connect it to the rest of the town."
+  ],
+  "narrative": {
+    "introduction": "The museum has lost every connection. Find the place with no links and build a new road.",
+    "completion": "An isolated node has no edges. Adding a suitable edge can connect it to the rest of the network."
+  },
+  "engineRequirements": [
+    "graph.isolated-nodes",
+    "graph.mutate",
+    "graph.connected-components"
+  ],
+  "environment": {
+    "templateId": "network-city",
+    "theme": "Node and network analysis",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nc-02-quiet-island-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-target",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "The Quiet Island",
+      "storyIntroduction": "The museum has lost every connection. Find the place with no links and build a new road.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Find an isolated museum and connect it to the rest of the town.",
+    "startNodeId": "nc-02-quiet-island-start",
+    "targetNodeId": "nc-02-quiet-island-target",
+    "allowedInteractions": [
+      "inspect-network",
+      "highlight-isolated-nodes",
+      "add-edge",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "connected",
+        "type": "graph-connected",
+        "nodeIds": [
+          "nc-02-quiet-island-start",
+          "nc-02-quiet-island-a",
+          "nc-02-quiet-island-b",
+          "nc-02-quiet-island-c",
+          "nc-02-quiet-island-target"
+        ]
+      },
+      {
+        "id": "no-isolates",
+        "type": "no-isolated-nodes"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nc-02-quiet-island-hint-1",
+      "order": 1,
+      "message": "Look for a place with no lines touching it.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nc-02-quiet-island-hint-2",
+      "order": 2,
+      "message": "The museum has no neighbour yet.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nc-02-quiet-island-hint-3",
+      "order": 3,
+      "message": "Connect it to a place already in the town network.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "An isolated node has no edges. Adding a suitable edge can connect it to the rest of the network.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "An isolated node has no edges. Adding a suitable edge can connect it to the rest of the network.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "connectivity-analysis",
+      "debugging",
+      "graph-modelling"
+    ],
+    "criteria": [
+      {
+        "id": "nc-02-quiet-island-criterion-01",
+        "skillId": "connectivity-analysis",
+        "description": "Identifies the isolated museum.",
+        "evidenceType": "isolated-node-inspection",
+        "weight": 0.4
+      },
+      {
+        "id": "nc-02-quiet-island-criterion-02",
+        "skillId": "graph-modelling",
+        "description": "Adds a valid connection to the network.",
+        "evidenceType": "network-state",
+        "weight": 0.6
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nc-02-quiet-island-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-c",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "nc-02-quiet-island-target",
+        "position": {
+          "x": 5,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nc-02-quiet-island-e1",
+        "source": "nc-02-quiet-island-start",
+        "target": "nc-02-quiet-island-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-02-quiet-island-e2",
+        "source": "nc-02-quiet-island-start",
+        "target": "nc-02-quiet-island-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-02-quiet-island-e3",
+        "source": "nc-02-quiet-island-c",
+        "target": "nc-02-quiet-island-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nc-01-friendship-web"
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "id": "nc-03-internet-repair",
+  "worldId": "network-city",
+  "title": "Internet Repair Crew",
+  "description": "Join two disconnected groups so every building can communicate.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 3,
+  "learningObjectives": [
+    "Join two disconnected groups so every building can communicate."
+  ],
+  "narrative": {
+    "introduction": "A storm has split the internet map into two groups. Connect the groups so every building can send a message again.",
+    "completion": "A connected component is a group in which every node can reach every other node."
+  },
+  "engineRequirements": [
+    "graph.connected-components",
+    "graph.mutate",
+    "graph.connectivity"
+  ],
+  "environment": {
+    "templateId": "network-city",
+    "theme": "Node and network analysis",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nc-03-internet-repair-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-target",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Internet Repair Crew",
+      "storyIntroduction": "A storm has split the internet map into two groups. Connect the groups so every building can send a message again.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Join two disconnected groups so every building can communicate.",
+    "startNodeId": "nc-03-internet-repair-start",
+    "targetNodeId": "nc-03-internet-repair-target",
+    "allowedInteractions": [
+      "inspect-components",
+      "add-edge",
+      "recalculate-components",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "one-component",
+        "type": "connected-components-at-most",
+        "maximumComponents": 1
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nc-03-internet-repair-hint-1",
+      "order": 1,
+      "message": "Find the groups where places can already reach one another.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nc-03-internet-repair-hint-2",
+      "order": 2,
+      "message": "Connect one building from each group.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nc-03-internet-repair-hint-3",
+      "order": 3,
+      "message": "Check the component count again after adding the road.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A connected component is a group in which every node can reach every other node.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A connected component is a group in which every node can reach every other node.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "connectivity-analysis",
+      "systems-thinking",
+      "debugging"
+    ],
+    "criteria": [
+      {
+        "id": "nc-03-internet-repair-criterion-01",
+        "skillId": "connectivity-analysis",
+        "description": "Recognises the two original components.",
+        "evidenceType": "component-state",
+        "weight": 0.4
+      },
+      {
+        "id": "nc-03-internet-repair-criterion-02",
+        "skillId": "debugging",
+        "description": "Adds an edge that joins the components.",
+        "evidenceType": "network-state",
+        "weight": 0.6
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nc-03-internet-repair-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-c",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "nc-03-internet-repair-target",
+        "position": {
+          "x": 5,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nc-03-internet-repair-e1",
+        "source": "nc-03-internet-repair-start",
+        "target": "nc-03-internet-repair-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-03-internet-repair-e2",
+        "source": "nc-03-internet-repair-start",
+        "target": "nc-03-internet-repair-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-03-internet-repair-e3",
+        "source": "nc-03-internet-repair-c",
+        "target": "nc-03-internet-repair-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nc-02-quiet-island"
+  ]
+}

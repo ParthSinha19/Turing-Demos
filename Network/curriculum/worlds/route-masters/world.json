@@ -1,0 +1,27 @@
+{
+  "id": "route-masters",
+  "title": "Route Masters",
+  "description": "Compare weighted routes, understand distance versus time and respond to closures.",
+  "learningThemes": [
+    "weighted graphs",
+    "distance and time",
+    "route cost",
+    "shortest paths",
+    "Dijkstra’s algorithm",
+    "road closures",
+    "alternative routes",
+    "minimum spanning tree extension"
+  ],
+  "levelIds": [
+    "rm-01-shortest-isnt-fastest",
+    "rm-02-fast-parcel",
+    "rm-03-emergency-rescue",
+    "rm-04-traffic-controller",
+    "rm-05-cheapest-connection",
+    "rm-06-road-repair-challenge"
+  ],
+  "order": 5,
+  "unlockRequirements": [
+    "gc-06-delivery-district"
+  ]
+}

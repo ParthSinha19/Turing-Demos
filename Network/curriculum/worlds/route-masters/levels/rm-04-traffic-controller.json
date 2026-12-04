@@ -1,0 +1,341 @@
+{
+  "id": "rm-04-traffic-controller",
+  "worldId": "route-masters",
+  "title": "Traffic Controller",
+  "description": "Recalculate the best route after a road closes during a journey.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 4,
+  "learningObjectives": [
+    "Recalculate the best route after a road closes during a journey."
+  ],
+  "narrative": {
+    "introduction": "A road closes while a delivery is in progress. Update the route and keep the journey moving.",
+    "completion": "When the network changes, the old best route may no longer be valid. Recalculate using the updated graph."
+  },
+  "engineRequirements": [
+    "navigation.dijkstra",
+    "navigation.edge-blocking",
+    "navigation.route-recalculation",
+    "navigation.route-recalculated-event"
+  ],
+  "environment": {
+    "templateId": "route-environment",
+    "theme": "Route optimisation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "rm-04-traffic-controller-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Traffic Controller",
+      "storyIntroduction": "A road closes while a delivery is in progress. Update the route and keep the journey moving.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Recalculate the best route after a road closes during a journey.",
+    "startNodeId": "rm-04-traffic-controller-start",
+    "targetNodeId": "rm-04-traffic-controller-target",
+    "allowedInteractions": [
+      "run-dijkstra",
+      "block-edge",
+      "recalculate-route",
+      "inspect-route-change",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "changeEvents": [
+        {
+          "changeId": "closure-1",
+          "type": "road-closure",
+          "description": "A traffic incident closes the north road after the first route is calculated."
+        }
+      ]
+    },
+    "successConditions": [
+      {
+        "id": "recalc",
+        "type": "route-recalculated-after-change",
+        "changeId": "closure-1"
+      },
+      {
+        "id": "valid",
+        "type": "path-avoids-blocked-edges"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "rm-04-traffic-controller-target"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "rm-04-traffic-controller-hint-1",
+      "order": 1,
+      "message": "The first route was calculated before the road closed.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "rm-04-traffic-controller-hint-2",
+      "order": 2,
+      "message": "Check whether your route includes the closed road.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "rm-04-traffic-controller-hint-3",
+      "order": 3,
+      "message": "Recalculate using the updated network.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "When the network changes, the old best route may no longer be valid. Recalculate using the updated graph.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "When the network changes, the old best route may no longer be valid. Recalculate using the updated graph.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "debugging",
+      "route-optimisation",
+      "systems-thinking"
+    ],
+    "criteria": [
+      {
+        "id": "rm-04-traffic-controller-criterion-01",
+        "skillId": "debugging",
+        "description": "Recognises that the previous route uses a closed road.",
+        "evidenceType": "event-inspection",
+        "weight": 0.3
+      },
+      {
+        "id": "rm-04-traffic-controller-criterion-02",
+        "skillId": "route-optimisation",
+        "description": "Finds an optimal route after the change.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      },
+      {
+        "id": "rm-04-traffic-controller-criterion-03",
+        "skillId": "systems-thinking",
+        "description": "Connects the road closure to the route change.",
+        "evidenceType": "explanation-response",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "rm-04-traffic-controller-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "rm-04-traffic-controller-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "rm-04-traffic-controller-e1",
+        "source": "rm-04-traffic-controller-start",
+        "target": "rm-04-traffic-controller-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-04-traffic-controller-e2",
+        "source": "rm-04-traffic-controller-a",
+        "target": "rm-04-traffic-controller-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-04-traffic-controller-e3",
+        "source": "rm-04-traffic-controller-start",
+        "target": "rm-04-traffic-controller-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-04-traffic-controller-e4",
+        "source": "rm-04-traffic-controller-b",
+        "target": "rm-04-traffic-controller-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-04-traffic-controller-e5",
+        "source": "rm-04-traffic-controller-c",
+        "target": "rm-04-traffic-controller-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "rm-03-emergency-rescue"
+  ]
+}

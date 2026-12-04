@@ -1,0 +1,363 @@
+{
+  "id": "gc-06-delivery-district",
+  "worldId": "grid-city",
+  "title": "Delivery District",
+  "description": "Plan a delivery sequence across a district using coordinates and road distances.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 6,
+  "learningObjectives": [
+    "Plan a delivery sequence across a district using coordinates and road distances."
+  ],
+  "narrative": {
+    "introduction": "Visit the school, bakery and clinic in order, then return to the depot.",
+    "completion": "A map gives positions, while a network gives possible connections. Delivery planning uses both."
+  },
+  "engineRequirements": [
+    "geometry.coordinate-grid",
+    "graph.neighbours",
+    "graph.path-cost",
+    "graph.reachability"
+  ],
+  "environment": {
+    "templateId": "grid-city",
+    "theme": "Coordinates and mapping",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "gc-06-delivery-district-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Depot"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-a",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 2
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-target",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Delivery District",
+      "storyIntroduction": "Visit the school, bakery and clinic in order, then return to the depot.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "grid",
+        "referencePoints": [],
+        "targetPosition": {
+          "x": 0,
+          "y": 0
+        },
+        "tolerance": 0
+      }
+    }
+  },
+  "mission": {
+    "objective": "Plan a delivery sequence across a district using coordinates and road distances.",
+    "startNodeId": "gc-06-delivery-district-start",
+    "targetNodeId": "gc-06-delivery-district-start",
+    "allowedInteractions": [
+      "inspect-grid",
+      "inspect-network",
+      "sequence-stops",
+      "trace-route",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision."
+    },
+    "successConditions": [
+      {
+        "id": "stops",
+        "type": "visit-nodes-in-order",
+        "nodeIds": [
+          "gc-06-delivery-district-a",
+          "gc-06-delivery-district-b",
+          "gc-06-delivery-district-c",
+          "gc-06-delivery-district-start"
+        ]
+      },
+      {
+        "id": "valid",
+        "type": "path-uses-existing-edges"
+      },
+      {
+        "id": "cost",
+        "type": "path-cost-at-most",
+        "metric": "distance",
+        "maximumCost": 12
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "gc-06-delivery-district-hint-1",
+      "order": 1,
+      "message": "Deliver the parcels in the order shown.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "gc-06-delivery-district-hint-2",
+      "order": 2,
+      "message": "Use map positions to understand where each place is.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "gc-06-delivery-district-hint-3",
+      "order": 3,
+      "message": "Check which roads link each stop and add their distances.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A map gives positions, while a network gives possible connections. Delivery planning uses both.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A map gives positions, while a network gives possible connections. Delivery planning uses both.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "coordinate-literacy",
+      "route-planning",
+      "sequencing",
+      "integrated-reasoning"
+    ],
+    "criteria": [
+      {
+        "id": "gc-06-delivery-district-criterion-01",
+        "skillId": "sequencing",
+        "description": "Visits delivery destinations in the required order.",
+        "evidenceType": "visit-sequence",
+        "weight": 0.3
+      },
+      {
+        "id": "gc-06-delivery-district-criterion-02",
+        "skillId": "route-planning",
+        "description": "Uses existing roads and stays within the distance limit.",
+        "evidenceType": "path-submission",
+        "weight": 0.5
+      },
+      {
+        "id": "gc-06-delivery-district-criterion-03",
+        "skillId": "integrated-reasoning",
+        "description": "Uses map position and network links appropriately.",
+        "evidenceType": "explanation-response",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "gc-06-delivery-district-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Depot"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-a",
+        "position": {
+          "x": 2,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-b",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-c",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "gc-06-delivery-district-target",
+        "position": {
+          "x": 5,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "gc-06-delivery-district-e1",
+        "source": "gc-06-delivery-district-start",
+        "target": "gc-06-delivery-district-a",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "gc-06-delivery-district-e2",
+        "source": "gc-06-delivery-district-a",
+        "target": "gc-06-delivery-district-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "gc-06-delivery-district-e3",
+        "source": "gc-06-delivery-district-b",
+        "target": "gc-06-delivery-district-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": false
+      },
+      {
+        "id": "gc-06-delivery-district-e4",
+        "source": "gc-06-delivery-district-c",
+        "target": "gc-06-delivery-district-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "gc-06-delivery-district-e5",
+        "source": "gc-06-delivery-district-a",
+        "target": "gc-06-delivery-district-target",
+        "weights": {
+          "distance": 3,
+          "time": 3,
+          "cost": 3
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "grid",
+    "targetPosition": {
+      "x": 0,
+      "y": 0
+    },
+    "tolerance": 0
+  },
+  "unlockRequirements": [
+    "gc-05-lost-explorer"
+  ],
+  "extensions": [
+    {
+      "id": "gc-06-delivery-district-stretch",
+      "title": "Explorer extra",
+      "description": "Find a different delivery order and compare its total distance.",
+      "requiredForCoreCompletion": false,
+      "successConditions": [],
+      "learningPrompt": "Explain why the chosen route is acceptable."
+    }
+  ]
+}

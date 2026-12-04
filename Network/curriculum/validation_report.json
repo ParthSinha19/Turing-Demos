@@ -1,0 +1,968 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "six_worlds",
+      "passed": true
+    },
+    {
+      "name": "thirty_six_levels",
+      "passed": true
+    },
+    {
+      "name": "unique_world_ids",
+      "passed": true
+    },
+    {
+      "name": "unique_level_ids",
+      "passed": true
+    },
+    {
+      "name": "valid_world_references",
+      "passed": true
+    },
+    {
+      "name": "all_world_level_ids_exist",
+      "passed": true
+    },
+    {
+      "name": "world_level_lists_match",
+      "passed": true
+    },
+    {
+      "name": "supported_world_templates",
+      "passed": true
+    },
+    {
+      "name": "two_levels_per_stage_per_world",
+      "passed": true
+    },
+    {
+      "name": "ie-01-first-footbridge:objectives",
+      "passed": true
+    },
+    {
+      "name": "ie-01-first-footbridge:narrative",
+      "passed": true
+    },
+    {
+      "name": "ie-01-first-footbridge:hints",
+      "passed": true
+    },
+    {
+      "name": "ie-01-first-footbridge:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "ie-01-first-footbridge:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "ie-01-first-footbridge:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "ie-02-pebble-bay-treasure:objectives",
+      "passed": true
+    },
+    {
+      "name": "ie-02-pebble-bay-treasure:narrative",
+      "passed": true
+    },
+    {
+      "name": "ie-02-pebble-bay-treasure:hints",
+      "passed": true
+    },
+    {
+      "name": "ie-02-pebble-bay-treasure:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "ie-02-pebble-bay-treasure:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "ie-02-pebble-bay-treasure:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "ie-03-school-island-mystery:objectives",
+      "passed": true
+    },
+    {
+      "name": "ie-03-school-island-mystery:narrative",
+      "passed": true
+    },
+    {
+      "name": "ie-03-school-island-mystery:hints",
+      "passed": true
+    },
+    {
+      "name": "ie-03-school-island-mystery:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "ie-03-school-island-mystery:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "ie-03-school-island-mystery:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "ie-04-robot-maze:objectives",
+      "passed": true
+    },
+    {
+      "name": "ie-04-robot-maze:narrative",
+      "passed": true
+    },
+    {
+      "name": "ie-04-robot-maze:hints",
+      "passed": true
+    },
+    {
+      "name": "ie-04-robot-maze:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "ie-04-robot-maze:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "ie-04-robot-maze:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "ie-05-cave-of-loops:objectives",
+      "passed": true
+    },
+    {
+      "name": "ie-05-cave-of-loops:narrative",
+      "passed": true
+    },
+    {
+      "name": "ie-05-cave-of-loops:hints",
+      "passed": true
+    },
+    {
+      "name": "ie-05-cave-of-loops:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "ie-05-cave-of-loops:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "ie-05-cave-of-loops:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "ie-06-two-ways-home:objectives",
+      "passed": true
+    },
+    {
+      "name": "ie-06-two-ways-home:narrative",
+      "passed": true
+    },
+    {
+      "name": "ie-06-two-ways-home:hints",
+      "passed": true
+    },
+    {
+      "name": "ie-06-two-ways-home:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "ie-06-two-ways-home:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "ie-06-two-ways-home:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nc-01-friendship-web:objectives",
+      "passed": true
+    },
+    {
+      "name": "nc-01-friendship-web:narrative",
+      "passed": true
+    },
+    {
+      "name": "nc-01-friendship-web:hints",
+      "passed": true
+    },
+    {
+      "name": "nc-01-friendship-web:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nc-01-friendship-web:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nc-01-friendship-web:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nc-02-quiet-island:objectives",
+      "passed": true
+    },
+    {
+      "name": "nc-02-quiet-island:narrative",
+      "passed": true
+    },
+    {
+      "name": "nc-02-quiet-island:hints",
+      "passed": true
+    },
+    {
+      "name": "nc-02-quiet-island:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nc-02-quiet-island:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nc-02-quiet-island:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nc-03-internet-repair:objectives",
+      "passed": true
+    },
+    {
+      "name": "nc-03-internet-repair:narrative",
+      "passed": true
+    },
+    {
+      "name": "nc-03-internet-repair:hints",
+      "passed": true
+    },
+    {
+      "name": "nc-03-internet-repair:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nc-03-internet-repair:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nc-03-internet-repair:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nc-04-city-planner:objectives",
+      "passed": true
+    },
+    {
+      "name": "nc-04-city-planner:narrative",
+      "passed": true
+    },
+    {
+      "name": "nc-04-city-planner:hints",
+      "passed": true
+    },
+    {
+      "name": "nc-04-city-planner:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nc-04-city-planner:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nc-04-city-planner:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nc-05-storm-damage:objectives",
+      "passed": true
+    },
+    {
+      "name": "nc-05-storm-damage:narrative",
+      "passed": true
+    },
+    {
+      "name": "nc-05-storm-damage:hints",
+      "passed": true
+    },
+    {
+      "name": "nc-05-storm-damage:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nc-05-storm-damage:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nc-05-storm-damage:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nc-06-resilient-town:objectives",
+      "passed": true
+    },
+    {
+      "name": "nc-06-resilient-town:narrative",
+      "passed": true
+    },
+    {
+      "name": "nc-06-resilient-town:hints",
+      "passed": true
+    },
+    {
+      "name": "nc-06-resilient-town:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nc-06-resilient-town:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nc-06-resilient-town:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "sd-01-find-the-signal:objectives",
+      "passed": true
+    },
+    {
+      "name": "sd-01-find-the-signal:narrative",
+      "passed": true
+    },
+    {
+      "name": "sd-01-find-the-signal:hints",
+      "passed": true
+    },
+    {
+      "name": "sd-01-find-the-signal:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "sd-01-find-the-signal:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "sd-01-find-the-signal:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "sd-02-three-beacons:objectives",
+      "passed": true
+    },
+    {
+      "name": "sd-02-three-beacons:narrative",
+      "passed": true
+    },
+    {
+      "name": "sd-02-three-beacons:hints",
+      "passed": true
+    },
+    {
+      "name": "sd-02-three-beacons:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "sd-02-three-beacons:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "sd-02-three-beacons:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "sd-03-angle-detectives:objectives",
+      "passed": true
+    },
+    {
+      "name": "sd-03-angle-detectives:narrative",
+      "passed": true
+    },
+    {
+      "name": "sd-03-angle-detectives:hints",
+      "passed": true
+    },
+    {
+      "name": "sd-03-angle-detectives:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "sd-03-angle-detectives:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "sd-03-angle-detectives:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "sd-04-missing-drone:objectives",
+      "passed": true
+    },
+    {
+      "name": "sd-04-missing-drone:narrative",
+      "passed": true
+    },
+    {
+      "name": "sd-04-missing-drone:hints",
+      "passed": true
+    },
+    {
+      "name": "sd-04-missing-drone:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "sd-04-missing-drone:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "sd-04-missing-drone:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "sd-05-noisy-signals:objectives",
+      "passed": true
+    },
+    {
+      "name": "sd-05-noisy-signals:narrative",
+      "passed": true
+    },
+    {
+      "name": "sd-05-noisy-signals:hints",
+      "passed": true
+    },
+    {
+      "name": "sd-05-noisy-signals:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "sd-05-noisy-signals:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "sd-05-noisy-signals:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "sd-06-satellite-rescue:objectives",
+      "passed": true
+    },
+    {
+      "name": "sd-06-satellite-rescue:narrative",
+      "passed": true
+    },
+    {
+      "name": "sd-06-satellite-rescue:hints",
+      "passed": true
+    },
+    {
+      "name": "sd-06-satellite-rescue:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "sd-06-satellite-rescue:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "sd-06-satellite-rescue:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "gc-01-meet-at-the-park:objectives",
+      "passed": true
+    },
+    {
+      "name": "gc-01-meet-at-the-park:narrative",
+      "passed": true
+    },
+    {
+      "name": "gc-01-meet-at-the-park:hints",
+      "passed": true
+    },
+    {
+      "name": "gc-01-meet-at-the-park:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "gc-01-meet-at-the-park:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "gc-01-meet-at-the-park:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "gc-02-robot-postman:objectives",
+      "passed": true
+    },
+    {
+      "name": "gc-02-robot-postman:narrative",
+      "passed": true
+    },
+    {
+      "name": "gc-02-robot-postman:hints",
+      "passed": true
+    },
+    {
+      "name": "gc-02-robot-postman:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "gc-02-robot-postman:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "gc-02-robot-postman:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "gc-03-map-detective:objectives",
+      "passed": true
+    },
+    {
+      "name": "gc-03-map-detective:narrative",
+      "passed": true
+    },
+    {
+      "name": "gc-03-map-detective:hints",
+      "passed": true
+    },
+    {
+      "name": "gc-03-map-detective:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "gc-03-map-detective:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "gc-03-map-detective:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "gc-04-scale-switch:objectives",
+      "passed": true
+    },
+    {
+      "name": "gc-04-scale-switch:narrative",
+      "passed": true
+    },
+    {
+      "name": "gc-04-scale-switch:hints",
+      "passed": true
+    },
+    {
+      "name": "gc-04-scale-switch:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "gc-04-scale-switch:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "gc-04-scale-switch:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "gc-05-lost-explorer:objectives",
+      "passed": true
+    },
+    {
+      "name": "gc-05-lost-explorer:narrative",
+      "passed": true
+    },
+    {
+      "name": "gc-05-lost-explorer:hints",
+      "passed": true
+    },
+    {
+      "name": "gc-05-lost-explorer:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "gc-05-lost-explorer:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "gc-05-lost-explorer:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "gc-06-delivery-district:objectives",
+      "passed": true
+    },
+    {
+      "name": "gc-06-delivery-district:narrative",
+      "passed": true
+    },
+    {
+      "name": "gc-06-delivery-district:hints",
+      "passed": true
+    },
+    {
+      "name": "gc-06-delivery-district:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "gc-06-delivery-district:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "gc-06-delivery-district:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "rm-01-shortest-isnt-fastest:objectives",
+      "passed": true
+    },
+    {
+      "name": "rm-01-shortest-isnt-fastest:narrative",
+      "passed": true
+    },
+    {
+      "name": "rm-01-shortest-isnt-fastest:hints",
+      "passed": true
+    },
+    {
+      "name": "rm-01-shortest-isnt-fastest:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "rm-01-shortest-isnt-fastest:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "rm-01-shortest-isnt-fastest:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "rm-02-fast-parcel:objectives",
+      "passed": true
+    },
+    {
+      "name": "rm-02-fast-parcel:narrative",
+      "passed": true
+    },
+    {
+      "name": "rm-02-fast-parcel:hints",
+      "passed": true
+    },
+    {
+      "name": "rm-02-fast-parcel:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "rm-02-fast-parcel:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "rm-02-fast-parcel:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "rm-03-emergency-rescue:objectives",
+      "passed": true
+    },
+    {
+      "name": "rm-03-emergency-rescue:narrative",
+      "passed": true
+    },
+    {
+      "name": "rm-03-emergency-rescue:hints",
+      "passed": true
+    },
+    {
+      "name": "rm-03-emergency-rescue:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "rm-03-emergency-rescue:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "rm-03-emergency-rescue:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "rm-04-traffic-controller:objectives",
+      "passed": true
+    },
+    {
+      "name": "rm-04-traffic-controller:narrative",
+      "passed": true
+    },
+    {
+      "name": "rm-04-traffic-controller:hints",
+      "passed": true
+    },
+    {
+      "name": "rm-04-traffic-controller:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "rm-04-traffic-controller:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "rm-04-traffic-controller:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "rm-05-cheapest-connection:objectives",
+      "passed": true
+    },
+    {
+      "name": "rm-05-cheapest-connection:narrative",
+      "passed": true
+    },
+    {
+      "name": "rm-05-cheapest-connection:hints",
+      "passed": true
+    },
+    {
+      "name": "rm-05-cheapest-connection:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "rm-05-cheapest-connection:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "rm-05-cheapest-connection:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "rm-06-road-repair-challenge:objectives",
+      "passed": true
+    },
+    {
+      "name": "rm-06-road-repair-challenge:narrative",
+      "passed": true
+    },
+    {
+      "name": "rm-06-road-repair-challenge:hints",
+      "passed": true
+    },
+    {
+      "name": "rm-06-road-repair-challenge:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "rm-06-road-repair-challenge:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "rm-06-road-repair-challenge:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nhq-01-island-network:objectives",
+      "passed": true
+    },
+    {
+      "name": "nhq-01-island-network:narrative",
+      "passed": true
+    },
+    {
+      "name": "nhq-01-island-network:hints",
+      "passed": true
+    },
+    {
+      "name": "nhq-01-island-network:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nhq-01-island-network:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nhq-01-island-network:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nhq-02-city-in-two-pieces:objectives",
+      "passed": true
+    },
+    {
+      "name": "nhq-02-city-in-two-pieces:narrative",
+      "passed": true
+    },
+    {
+      "name": "nhq-02-city-in-two-pieces:hints",
+      "passed": true
+    },
+    {
+      "name": "nhq-02-city-in-two-pieces:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nhq-02-city-in-two-pieces:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nhq-02-city-in-two-pieces:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nhq-03-hidden-beacon:objectives",
+      "passed": true
+    },
+    {
+      "name": "nhq-03-hidden-beacon:narrative",
+      "passed": true
+    },
+    {
+      "name": "nhq-03-hidden-beacon:hints",
+      "passed": true
+    },
+    {
+      "name": "nhq-03-hidden-beacon:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nhq-03-hidden-beacon:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nhq-03-hidden-beacon:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nhq-04-coordinate-courier:objectives",
+      "passed": true
+    },
+    {
+      "name": "nhq-04-coordinate-courier:narrative",
+      "passed": true
+    },
+    {
+      "name": "nhq-04-coordinate-courier:hints",
+      "passed": true
+    },
+    {
+      "name": "nhq-04-coordinate-courier:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nhq-04-coordinate-courier:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nhq-04-coordinate-courier:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nhq-05-storm-route-control:objectives",
+      "passed": true
+    },
+    {
+      "name": "nhq-05-storm-route-control:narrative",
+      "passed": true
+    },
+    {
+      "name": "nhq-05-storm-route-control:hints",
+      "passed": true
+    },
+    {
+      "name": "nhq-05-storm-route-control:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nhq-05-storm-route-control:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nhq-05-storm-route-control:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "nhq-06-save-the-festival:objectives",
+      "passed": true
+    },
+    {
+      "name": "nhq-06-save-the-festival:narrative",
+      "passed": true
+    },
+    {
+      "name": "nhq-06-save-the-festival:hints",
+      "passed": true
+    },
+    {
+      "name": "nhq-06-save-the-festival:both_age_groups",
+      "passed": true
+    },
+    {
+      "name": "nhq-06-save-the-festival:assessment_mapping",
+      "passed": true
+    },
+    {
+      "name": "nhq-06-save-the-festival:success_conditions",
+      "passed": true
+    },
+    {
+      "name": "all_graph_and_condition_references",
+      "passed": true
+    },
+    {
+      "name": "progression_chain",
+      "passed": true
+    },
+    {
+      "name": "json_schema_validation",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "worlds": 6,
+    "levels": 36,
+    "levelsPerWorld": {
+      "island-explorer": 6,
+      "network-city": 6,
+      "space-detective": 6,
+      "grid-city": 6,
+      "route-masters": 6,
+      "navigator-hq": 6
+    },
+    "difficultyDistribution": {
+      "discover": 12,
+      "experiment": 12,
+      "master": 12
+    },
+    "conditionTypes": [
+      "backtracked-at-least",
+      "choice-selected",
+      "connected-components-at-most",
+      "coordinate-match",
+      "each-node-visited-at-most-once",
+      "edge-unblocked",
+      "graph-connected",
+      "graph-reachable",
+      "network-connected-after-block",
+      "network-cost-at-most",
+      "no-isolated-nodes",
+      "node-degree-at-least",
+      "numeric-value-within-tolerance",
+      "path-avoids-blocked-edges",
+      "path-cost-at-most",
+      "path-is-optimal-for-metric",
+      "path-is-unweighted-shortest",
+      "path-uses-existing-edges",
+      "position-within-tolerance",
+      "reach-target",
+      "route-recalculated-after-change",
+      "visit-nodes-in-order"
+    ],
+    "uniqueSkills": 24
+  },
+  "schemaValidation": {
+    "available": true,
+    "valid": true,
+    "levelErrors": [],
+    "worldErrors": [],
+    "assessmentErrors": []
+  }
+}

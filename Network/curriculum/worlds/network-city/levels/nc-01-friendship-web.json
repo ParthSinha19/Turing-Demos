@@ -1,0 +1,295 @@
+{
+  "id": "nc-01-friendship-web",
+  "worldId": "network-city",
+  "title": "Friendship Web",
+  "description": "Find who has the most direct connections in a simple friendship network.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 1,
+  "learningObjectives": [
+    "Find who has the most direct connections in a simple friendship network."
+  ],
+  "narrative": {
+    "introduction": "The school club wants a helper who knows lots of people. Count each person’s direct links.",
+    "completion": "A node’s degree is the number of edges connected directly to it."
+  },
+  "engineRequirements": [
+    "graph.degree",
+    "graph.neighbours"
+  ],
+  "environment": {
+    "templateId": "network-city",
+    "theme": "Node and network analysis",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": 1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nc-01-friendship-web-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Town Hall"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Market"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-c",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Library"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Friendship Web",
+      "storyIntroduction": "The school club wants a helper who knows lots of people. Count each person’s direct links.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Find who has the most direct connections in a simple friendship network.",
+    "startNodeId": "nc-01-friendship-web-start",
+    "targetNodeId": "nc-01-friendship-web-target",
+    "allowedInteractions": [
+      "select-node",
+      "inspect-neighbours",
+      "count-connections",
+      "submit-choice"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "degree",
+        "type": "node-degree-at-least",
+        "nodeId": "nc-01-friendship-web-start",
+        "minimumDegree": 3
+      },
+      {
+        "id": "choice",
+        "type": "choice-selected",
+        "interactionId": "most-direct-connections",
+        "value": "start"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nc-01-friendship-web-hint-1",
+      "order": 1,
+      "message": "Look at one person at a time.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nc-01-friendship-web-hint-2",
+      "order": 2,
+      "message": "Count lines that touch the person, not people two steps away.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nc-01-friendship-web-hint-3",
+      "order": 3,
+      "message": "Degree means the number of direct links.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A node’s degree is the number of edges connected directly to it.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A node’s degree is the number of edges connected directly to it.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "graph-understanding",
+      "pattern-recognition",
+      "logical-reasoning"
+    ],
+    "criteria": [
+      {
+        "id": "nc-01-friendship-web-criterion-01",
+        "skillId": "graph-understanding",
+        "description": "Identifies direct neighbours.",
+        "evidenceType": "neighbour-inspection",
+        "weight": 0.5
+      },
+      {
+        "id": "nc-01-friendship-web-criterion-02",
+        "skillId": "logical-reasoning",
+        "description": "Uses direct-link counts to identify the highest degree.",
+        "evidenceType": "interaction-choice",
+        "weight": 0.5
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nc-01-friendship-web-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Town Hall"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-b",
+        "position": {
+          "x": 2,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Market"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-c",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "nc-01-friendship-web-target",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Library"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nc-01-friendship-web-e1",
+        "source": "nc-01-friendship-web-start",
+        "target": "nc-01-friendship-web-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-01-friendship-web-e2",
+        "source": "nc-01-friendship-web-start",
+        "target": "nc-01-friendship-web-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-01-friendship-web-e3",
+        "source": "nc-01-friendship-web-start",
+        "target": "nc-01-friendship-web-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "ie-06-two-ways-home"
+  ]
+}

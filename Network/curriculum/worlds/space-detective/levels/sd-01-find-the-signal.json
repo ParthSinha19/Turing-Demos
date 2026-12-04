@@ -1,0 +1,264 @@
+{
+  "id": "sd-01-find-the-signal",
+  "worldId": "space-detective",
+  "title": "Find the Signal",
+  "description": "Estimate a lost signal position using three beacon distances.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 1,
+  "learningObjectives": [
+    "Estimate a lost signal position using three beacon distances."
+  ],
+  "narrative": {
+    "introduction": "Three space beacons have measured the distance to a mystery signal. Place your marker where the distance clues meet.",
+    "completion": "Trilateration estimates a position using distances from known points; each distance creates a circle of possible positions."
+  },
+  "engineRequirements": [
+    "geometry.distance-measurements",
+    "geometry.position-estimation"
+  ],
+  "environment": {
+    "templateId": "space-environment",
+    "theme": "Triangulation and trilateration",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 3
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 5
+        }
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 7
+        },
+        "metadata": {
+          "kind": "geometry-reference",
+          "measuredDistance": 4
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Find the Signal",
+      "storyIntroduction": "Three space beacons have measured the distance to a mystery signal. Place your marker where the distance clues meet.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": {
+        "coordinateSystem": "cartesian-2d",
+        "referencePoints": [
+          {
+            "id": "beacon-a",
+            "position": {
+              "x": 0,
+              "y": 0
+            },
+            "measuredDistance": 5
+          },
+          {
+            "id": "beacon-b",
+            "position": {
+              "x": 8,
+              "y": 0
+            },
+            "measuredDistance": 5
+          },
+          {
+            "id": "beacon-c",
+            "position": {
+              "x": 4,
+              "y": 7
+            },
+            "measuredDistance": 4
+          }
+        ],
+        "targetPosition": {
+          "x": 4,
+          "y": 3
+        },
+        "tolerance": 0.5
+      },
+      "measurementDisplay": "distance-circles",
+      "plotBounds": {
+        "minX": -1,
+        "maxX": 9,
+        "minY": -2,
+        "maxY": 8
+      }
+    }
+  },
+  "mission": {
+    "objective": "Estimate a lost signal position using three beacon distances.",
+    "allowedInteractions": [
+      "select-beacon",
+      "show-distance-circle",
+      "place-position-marker",
+      "submit-position"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "measurementDisplay": "distance-circles",
+        "plotBounds": {
+          "minX": -1,
+          "maxX": 9,
+          "minY": -2,
+          "maxY": 8
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "position",
+        "type": "position-within-tolerance",
+        "targetPosition": {
+          "x": 4,
+          "y": 3
+        },
+        "tolerance": 0.5
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "sd-01-find-the-signal-hint-1",
+      "order": 1,
+      "message": "Each beacon gives a distance, not a direction.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "sd-01-find-the-signal-hint-2",
+      "order": 2,
+      "message": "Imagine a circle around each beacon.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "sd-01-find-the-signal-hint-3",
+      "order": 3,
+      "message": "Look for the place where all three circles meet.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Trilateration estimates a position using distances from known points; each distance creates a circle of possible positions.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Trilateration estimates a position using distances from known points; each distance creates a circle of possible positions.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "measurement-reasoning",
+      "positional-estimation",
+      "spatial-reasoning"
+    ],
+    "criteria": [
+      {
+        "id": "sd-01-find-the-signal-criterion-01",
+        "skillId": "measurement-reasoning",
+        "description": "Interprets each beacon reading as a distance.",
+        "evidenceType": "measurement-inspection",
+        "weight": 0.4
+      },
+      {
+        "id": "sd-01-find-the-signal-criterion-02",
+        "skillId": "positional-estimation",
+        "description": "Places the marker within the target tolerance.",
+        "evidenceType": "position-estimate",
+        "weight": 0.6
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "geometry": {
+    "coordinateSystem": "cartesian-2d",
+    "referencePoints": [
+      {
+        "id": "beacon-a",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "measuredDistance": 5
+      },
+      {
+        "id": "beacon-b",
+        "position": {
+          "x": 8,
+          "y": 0
+        },
+        "measuredDistance": 5
+      },
+      {
+        "id": "beacon-c",
+        "position": {
+          "x": 4,
+          "y": 7
+        },
+        "measuredDistance": 4
+      }
+    ],
+    "targetPosition": {
+      "x": 4,
+      "y": 3
+    },
+    "tolerance": 0.5
+  },
+  "unlockRequirements": [
+    "nc-06-resilient-town"
+  ]
+}

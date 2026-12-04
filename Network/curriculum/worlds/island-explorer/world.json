@@ -1,0 +1,23 @@
+{
+  "id": "island-explorer",
+  "title": "Island Explorer",
+  "description": "Explore islands and bridges to discover nodes, edges, paths, BFS, DFS, cycles and backtracking.",
+  "learningThemes": [
+    "nodes and edges",
+    "paths and reachability",
+    "visited locations",
+    "breadth-first search",
+    "depth-first search",
+    "backtracking",
+    "cycles"
+  ],
+  "levelIds": [
+    "ie-01-first-footbridge",
+    "ie-02-pebble-bay-treasure",
+    "ie-03-school-island-mystery",
+    "ie-04-robot-maze",
+    "ie-05-cave-of-loops",
+    "ie-06-two-ways-home"
+  ],
+  "order": 1
+}

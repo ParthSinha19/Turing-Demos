@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build:engine
+      - run: npm run build:curriculum
+      - run: npm run build:integration
+      - run: npm run test:engine
+      - run: npm run test:curriculum
+      - run: npm run test:integration
+      - run: npm --prefix frontend run test -- --maxWorkers=2
+      - run: npm --prefix frontend run build

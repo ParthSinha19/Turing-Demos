@@ -1,0 +1,345 @@
+{
+  "id": "nc-05-storm-damage",
+  "worldId": "network-city",
+  "title": "Storm Damage",
+  "description": "Restore reachability between emergency services after a road is damaged.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 5,
+  "learningObjectives": [
+    "Restore reachability between emergency services after a road is damaged."
+  ],
+  "narrative": {
+    "introduction": "A storm has damaged a key road. The clinic, fire station and shelter must still be able to reach one another.",
+    "completion": "Alternative connections help a network keep working when one edge fails."
+  },
+  "engineRequirements": [
+    "graph.mutate",
+    "graph.connected-components",
+    "graph.reachability",
+    "graph.edge-blocking"
+  ],
+  "environment": {
+    "templateId": "network-city",
+    "theme": "Node and network analysis",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [
+      {
+        "id": "nc-05-storm-damage-e2",
+        "type": "blocked-road",
+        "metadata": {
+          "sourceNodeId": "nc-05-storm-damage-a",
+          "targetNodeId": "nc-05-storm-damage-c"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "nc-05-storm-damage-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Hub"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "East"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Storm Damage",
+      "storyIntroduction": "A storm has damaged a key road. The clinic, fire station and shelter must still be able to reach one another.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Restore reachability between emergency services after a road is damaged.",
+    "startNodeId": "nc-05-storm-damage-start",
+    "targetNodeId": "nc-05-storm-damage-target",
+    "allowedInteractions": [
+      "block-edge",
+      "inspect-components",
+      "add-edge",
+      "check-reachability",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision.",
+      "initialNetworkChanges": [
+        {
+          "type": "block-edge",
+          "edgeId": "nc-05-storm-damage-e2",
+          "reason": "Storm damage has closed the north road before the mission begins."
+        }
+      ]
+    },
+    "successConditions": [
+      {
+        "id": "connected",
+        "type": "graph-connected",
+        "nodeIds": [
+          "nc-05-storm-damage-start",
+          "nc-05-storm-damage-a",
+          "nc-05-storm-damage-target"
+        ]
+      },
+      {
+        "id": "no-isolates",
+        "type": "no-isolated-nodes"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nc-05-storm-damage-hint-1",
+      "order": 1,
+      "message": "Check whether another route exists.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nc-05-storm-damage-hint-2",
+      "order": 2,
+      "message": "The depot may provide another way to the shelter.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nc-05-storm-damage-hint-3",
+      "order": 3,
+      "message": "Reconnect all required emergency locations.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Alternative connections help a network keep working when one edge fails.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Alternative connections help a network keep working when one edge fails.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "systems-thinking",
+      "connectivity-analysis",
+      "debugging"
+    ],
+    "criteria": [
+      {
+        "id": "nc-05-storm-damage-criterion-01",
+        "skillId": "connectivity-analysis",
+        "description": "Identifies which emergency locations became disconnected.",
+        "evidenceType": "component-state",
+        "weight": 0.3
+      },
+      {
+        "id": "nc-05-storm-damage-criterion-02",
+        "skillId": "debugging",
+        "description": "Restores reachability using valid connections.",
+        "evidenceType": "network-state",
+        "weight": 0.5
+      },
+      {
+        "id": "nc-05-storm-damage-criterion-03",
+        "skillId": "systems-thinking",
+        "description": "Avoids unnecessary changes to working parts.",
+        "evidenceType": "graph-mutation-history",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nc-05-storm-damage-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Hub"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "East"
+        }
+      },
+      {
+        "id": "nc-05-storm-damage-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nc-05-storm-damage-e1",
+        "source": "nc-05-storm-damage-start",
+        "target": "nc-05-storm-damage-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-05-storm-damage-e2",
+        "source": "nc-05-storm-damage-a",
+        "target": "nc-05-storm-damage-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": true
+      },
+      {
+        "id": "nc-05-storm-damage-e3",
+        "source": "nc-05-storm-damage-c",
+        "target": "nc-05-storm-damage-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-05-storm-damage-e4",
+        "source": "nc-05-storm-damage-start",
+        "target": "nc-05-storm-damage-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-05-storm-damage-e5",
+        "source": "nc-05-storm-damage-b",
+        "target": "nc-05-storm-damage-target",
+        "weights": {
+          "distance": 3,
+          "time": 3,
+          "cost": 3
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nc-04-city-planner"
+  ]
+}

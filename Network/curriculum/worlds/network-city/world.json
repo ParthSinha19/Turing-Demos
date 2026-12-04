@@ -1,0 +1,26 @@
+{
+  "id": "network-city",
+  "title": "Network City",
+  "description": "Investigate connected places, isolated locations, components and network resilience.",
+  "learningThemes": [
+    "nodes and edges",
+    "neighbours",
+    "degree",
+    "connectivity",
+    "connected components",
+    "isolated nodes",
+    "network resilience"
+  ],
+  "levelIds": [
+    "nc-01-friendship-web",
+    "nc-02-quiet-island",
+    "nc-03-internet-repair",
+    "nc-04-city-planner",
+    "nc-05-storm-damage",
+    "nc-06-resilient-town"
+  ],
+  "order": 2,
+  "unlockRequirements": [
+    "ie-06-two-ways-home"
+  ]
+}

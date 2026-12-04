@@ -1,0 +1,310 @@
+{
+  "id": "nc-04-city-planner",
+  "worldId": "network-city",
+  "title": "City Planner: The New Library",
+  "description": "Connect a new library to the town and give it at least two direct neighbours.",
+  "difficulty": "experiment",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 4,
+  "learningObjectives": [
+    "Connect a new library to the town and give it at least two direct neighbours."
+  ],
+  "narrative": {
+    "introduction": "The city is opening a new library. Choose its road connections and inspect how its neighbours and degree change.",
+    "completion": "Adding a node creates a place; adding edges determines its direct connections."
+  },
+  "engineRequirements": [
+    "graph.mutate",
+    "graph.degree",
+    "graph.neighbours",
+    "graph.connectivity"
+  ],
+  "environment": {
+    "templateId": "network-city",
+    "theme": "Node and network analysis",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": 1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nc-04-city-planner-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Town Hall"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-b",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Market"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-c",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Library"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "City Planner: The New Library",
+      "storyIntroduction": "The city is opening a new library. Choose its road connections and inspect how its neighbours and degree change.",
+      "sceneMood": "curious and exploratory",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Connect a new library to the town and give it at least two direct neighbours.",
+    "startNodeId": "nc-04-city-planner-start",
+    "targetNodeId": "nc-04-city-planner-target",
+    "allowedInteractions": [
+      "add-node",
+      "add-edge",
+      "inspect-degree",
+      "inspect-neighbours",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 6,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "connected",
+        "type": "graph-connected",
+        "nodeIds": [
+          "nc-04-city-planner-start",
+          "nc-04-city-planner-a",
+          "nc-04-city-planner-b",
+          "nc-04-city-planner-c",
+          "nc-04-city-planner-target"
+        ]
+      },
+      {
+        "id": "degree",
+        "type": "node-degree-at-least",
+        "nodeId": "nc-04-city-planner-target",
+        "minimumDegree": 2
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nc-04-city-planner-hint-1",
+      "order": 1,
+      "message": "The library needs roads to other places.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nc-04-city-planner-hint-2",
+      "order": 2,
+      "message": "Connect it to Town Square.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nc-04-city-planner-hint-3",
+      "order": 3,
+      "message": "Add one more road so the library has two direct neighbours.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Adding a node creates a place; adding edges determines its direct connections.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Adding a node creates a place; adding edges determines its direct connections.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "graph-modelling",
+      "connectivity-analysis",
+      "decision-making"
+    ],
+    "criteria": [
+      {
+        "id": "nc-04-city-planner-criterion-01",
+        "skillId": "graph-modelling",
+        "description": "Adds the new library as a distinct node.",
+        "evidenceType": "network-state",
+        "weight": 0.3
+      },
+      {
+        "id": "nc-04-city-planner-criterion-02",
+        "skillId": "connectivity-analysis",
+        "description": "Connects the library to at least two neighbours.",
+        "evidenceType": "network-state",
+        "weight": 0.5
+      },
+      {
+        "id": "nc-04-city-planner-criterion-03",
+        "skillId": "decision-making",
+        "description": "Identifies its direct neighbours.",
+        "evidenceType": "neighbour-inspection",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nc-04-city-planner-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Town Hall"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-b",
+        "position": {
+          "x": 2,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Market"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-c",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Park"
+        }
+      },
+      {
+        "id": "nc-04-city-planner-target",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Library"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nc-04-city-planner-e1",
+        "source": "nc-04-city-planner-start",
+        "target": "nc-04-city-planner-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-04-city-planner-e2",
+        "source": "nc-04-city-planner-start",
+        "target": "nc-04-city-planner-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-04-city-planner-e3",
+        "source": "nc-04-city-planner-start",
+        "target": "nc-04-city-planner-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nc-03-internet-repair"
+  ]
+}

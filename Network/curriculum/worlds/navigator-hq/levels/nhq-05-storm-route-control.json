@@ -1,0 +1,361 @@
+{
+  "id": "nhq-05-storm-route-control",
+  "worldId": "navigator-hq",
+  "title": "Storm Route Control",
+  "description": "Check connectivity after storm damage and recalculate a safe route.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 5,
+  "learningObjectives": [
+    "Check connectivity after storm damage and recalculate a safe route."
+  ],
+  "narrative": {
+    "introduction": "A storm has closed roads near the festival. Check which areas remain connected, then route the rescue vehicle to the festival.",
+    "completion": "Connectivity checks and route optimisation answer different questions; navigation must respond to network changes."
+  },
+  "engineRequirements": [
+    "graph.edge-blocking",
+    "graph.connected-components",
+    "graph.reachability",
+    "navigation.dijkstra",
+    "navigation.path-reconstruction"
+  ],
+  "environment": {
+    "templateId": "navigation-hq",
+    "theme": "Intelligent navigation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [
+      {
+        "id": "nhq-05-storm-route-control-e2",
+        "type": "blocked-road",
+        "metadata": {
+          "sourceNodeId": "nhq-05-storm-route-control-a",
+          "targetNodeId": "nhq-05-storm-route-control-c"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "nhq-05-storm-route-control-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Storm Route Control",
+      "storyIntroduction": "A storm has closed roads near the festival. Check which areas remain connected, then route the rescue vehicle to the festival.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Check connectivity after storm damage and recalculate a safe route.",
+    "startNodeId": "nhq-05-storm-route-control-start",
+    "targetNodeId": "nhq-05-storm-route-control-target",
+    "allowedInteractions": [
+      "block-edge",
+      "inspect-components",
+      "check-reachability",
+      "run-dijkstra",
+      "submit-route"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision.",
+      "initialNetworkChanges": [
+        {
+          "type": "block-edge",
+          "edgeId": "nhq-05-storm-route-control-e2",
+          "reason": "Storm damage closes the direct north-east road."
+        }
+      ]
+    },
+    "successConditions": [
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "nhq-05-storm-route-control-target"
+      },
+      {
+        "id": "valid",
+        "type": "path-avoids-blocked-edges"
+      },
+      {
+        "id": "optimal",
+        "type": "path-is-optimal-for-metric",
+        "metric": "time"
+      },
+      {
+        "id": "clinic",
+        "type": "graph-reachable",
+        "fromNodeId": "nhq-05-storm-route-control-start",
+        "toNodeId": "nhq-05-storm-route-control-b"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nhq-05-storm-route-control-hint-1",
+      "order": 1,
+      "message": "The north-east road is blocked.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nhq-05-storm-route-control-hint-2",
+      "order": 2,
+      "message": "The south and west roads provide another way.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nhq-05-storm-route-control-hint-3",
+      "order": 3,
+      "message": "Confirm that the clinic remains reachable, then find the fastest route.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Connectivity checks and route optimisation answer different questions; navigation must respond to network changes.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Connectivity checks and route optimisation answer different questions; navigation must respond to network changes.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "connectivity-analysis",
+      "debugging",
+      "route-optimisation",
+      "systems-thinking"
+    ],
+    "criteria": [
+      {
+        "id": "nhq-05-storm-route-control-criterion-01",
+        "skillId": "connectivity-analysis",
+        "description": "Checks reachability to the clinic after closures.",
+        "evidenceType": "reachability-check",
+        "weight": 0.25
+      },
+      {
+        "id": "nhq-05-storm-route-control-criterion-02",
+        "skillId": "debugging",
+        "description": "Avoids blocked edges.",
+        "evidenceType": "path-submission",
+        "weight": 0.25
+      },
+      {
+        "id": "nhq-05-storm-route-control-criterion-03",
+        "skillId": "route-optimisation",
+        "description": "Finds the minimum-time route to the festival.",
+        "evidenceType": "path-submission",
+        "weight": 0.4
+      },
+      {
+        "id": "nhq-05-storm-route-control-criterion-04",
+        "skillId": "systems-thinking",
+        "description": "Uses network state to inform the decision.",
+        "evidenceType": "explanation-response",
+        "weight": 0.1
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nhq-05-storm-route-control-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North Road"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South Road"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Junction"
+        }
+      },
+      {
+        "id": "nhq-05-storm-route-control-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Destination"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nhq-05-storm-route-control-e1",
+        "source": "nhq-05-storm-route-control-start",
+        "target": "nhq-05-storm-route-control-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-05-storm-route-control-e2",
+        "source": "nhq-05-storm-route-control-a",
+        "target": "nhq-05-storm-route-control-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": true
+      },
+      {
+        "id": "nhq-05-storm-route-control-e3",
+        "source": "nhq-05-storm-route-control-start",
+        "target": "nhq-05-storm-route-control-b",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-05-storm-route-control-e4",
+        "source": "nhq-05-storm-route-control-b",
+        "target": "nhq-05-storm-route-control-c",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-05-storm-route-control-e5",
+        "source": "nhq-05-storm-route-control-c",
+        "target": "nhq-05-storm-route-control-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nhq-04-coordinate-courier"
+  ]
+}

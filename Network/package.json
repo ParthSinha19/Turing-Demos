@@ -1,0 +1,29 @@
+{
+  "name": "the-world-is-a-network",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "engine",
+    "curriculum",
+    "integration",
+    "frontend"
+  ],
+  "scripts": {
+    "build:engine": "tsc -p engine/tsconfig.json",
+    "build:curriculum": "tsc -p curriculum/tsconfig.json",
+    "build:integration": "tsc -p integration/tsconfig.json",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:engine && npm run build:curriculum && npm run build:integration && npm run build:frontend",
+    "test:engine": "tsc -p engine/tsconfig.json && node --test engine/tests/*.test.mjs",
+    "test:integration": "tsc -p engine/tsconfig.json && tsc -p curriculum/tsconfig.json && tsc -p integration/tsconfig.json && node --test integration/tests/*.test.mjs",
+    "test:curriculum": "tsc -p curriculum/tsconfig.json && python tools/validate_curriculum.py",
+    "test:frontend": "npm --prefix frontend run test -- --maxWorkers=2",
+    "test": "npm run test:engine && npm run test:curriculum && npm run test:integration && npm run test:frontend",
+    "dev": "npm run build:engine && npm run build:curriculum && npm run build:integration && npm --prefix frontend run dev",
+    "preview": "npm --prefix frontend run preview"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+}

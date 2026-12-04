@@ -1,0 +1,355 @@
+{
+  "id": "nc-06-resilient-town",
+  "worldId": "network-city",
+  "title": "Build a Resilient Town",
+  "description": "Design a connected network that survives a specified road closure.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 6,
+  "learningObjectives": [
+    "Design a connected network that survives a specified road closure."
+  ],
+  "narrative": {
+    "introduction": "Build extra connections, then test what happens when one important road closes.",
+    "completion": "A network can be connected before a failure but disconnected afterwards. Resilience means alternative routes remain."
+  },
+  "engineRequirements": [
+    "graph.mutate",
+    "graph.connected-components",
+    "graph.edge-blocking",
+    "graph.reachability"
+  ],
+  "environment": {
+    "templateId": "network-city",
+    "theme": "Node and network analysis",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [
+      {
+        "id": "nc-06-resilient-town-e2",
+        "type": "blocked-road",
+        "metadata": {
+          "sourceNodeId": "nc-06-resilient-town-a",
+          "targetNodeId": "nc-06-resilient-town-c"
+        }
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "nc-06-resilient-town-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Hub"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "North"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "South"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-c",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "East"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-target",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Build a Resilient Town",
+      "storyIntroduction": "Build extra connections, then test what happens when one important road closes.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Design a connected network that survives a specified road closure.",
+    "startNodeId": "nc-06-resilient-town-start",
+    "targetNodeId": "nc-06-resilient-town-target",
+    "allowedInteractions": [
+      "add-edge",
+      "block-edge",
+      "inspect-components",
+      "test-resilience",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision.",
+      "resilienceTest": {
+        "blockedEdgeId": "nc-06-resilient-town-e2",
+        "purpose": "The network should remain connected after this single road is closed."
+      }
+    },
+    "successConditions": [
+      {
+        "id": "connected",
+        "type": "graph-connected",
+        "nodeIds": [
+          "nc-06-resilient-town-start",
+          "nc-06-resilient-town-a",
+          "nc-06-resilient-town-b",
+          "nc-06-resilient-town-c",
+          "nc-06-resilient-town-target"
+        ]
+      },
+      {
+        "id": "survives",
+        "type": "network-connected-after-block",
+        "blockedEdgeId": "nc-06-resilient-town-e2"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nc-06-resilient-town-hint-1",
+      "order": 1,
+      "message": "A single chain can split when one road closes.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nc-06-resilient-town-hint-2",
+      "order": 2,
+      "message": "Look for another connection between the two sides.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nc-06-resilient-town-hint-3",
+      "order": 3,
+      "message": "Test the network after the specified road is blocked.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "A network can be connected before a failure but disconnected afterwards. Resilience means alternative routes remain.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "A network can be connected before a failure but disconnected afterwards. Resilience means alternative routes remain.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "systems-thinking",
+      "connectivity-analysis",
+      "network-resilience"
+    ],
+    "criteria": [
+      {
+        "id": "nc-06-resilient-town-criterion-01",
+        "skillId": "connectivity-analysis",
+        "description": "Builds a connected network before the test.",
+        "evidenceType": "network-state",
+        "weight": 0.3
+      },
+      {
+        "id": "nc-06-resilient-town-criterion-02",
+        "skillId": "network-resilience",
+        "description": "Keeps essential places connected after the road closes.",
+        "evidenceType": "simulation-state",
+        "weight": 0.5
+      },
+      {
+        "id": "nc-06-resilient-town-criterion-03",
+        "skillId": "systems-thinking",
+        "description": "Uses an intentional design with limited hints.",
+        "evidenceType": "hint-history",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nc-06-resilient-town-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Hub"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "North"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "South"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-c",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "metadata": {
+          "label": "East"
+        }
+      },
+      {
+        "id": "nc-06-resilient-town-target",
+        "position": {
+          "x": 4,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nc-06-resilient-town-e1",
+        "source": "nc-06-resilient-town-start",
+        "target": "nc-06-resilient-town-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-06-resilient-town-e2",
+        "source": "nc-06-resilient-town-a",
+        "target": "nc-06-resilient-town-c",
+        "weights": {
+          "distance": 2,
+          "time": 2,
+          "cost": 2
+        },
+        "blocked": true
+      },
+      {
+        "id": "nc-06-resilient-town-e3",
+        "source": "nc-06-resilient-town-c",
+        "target": "nc-06-resilient-town-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-06-resilient-town-e4",
+        "source": "nc-06-resilient-town-start",
+        "target": "nc-06-resilient-town-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nc-06-resilient-town-e5",
+        "source": "nc-06-resilient-town-b",
+        "target": "nc-06-resilient-town-target",
+        "weights": {
+          "distance": 3,
+          "time": 3,
+          "cost": 3
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "nc-05-storm-damage"
+  ],
+  "extensions": [
+    {
+      "id": "nc-06-resilient-town-stretch",
+      "title": "Explorer extra",
+      "description": "Can you suggest a second road that would make the town even more resilient?",
+      "requiredForCoreCompletion": false,
+      "successConditions": [],
+      "learningPrompt": "Add a backup connection and test the network again."
+    }
+  ]
+}

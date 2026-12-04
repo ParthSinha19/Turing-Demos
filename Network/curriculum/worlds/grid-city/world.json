@@ -1,0 +1,26 @@
+{
+  "id": "grid-city",
+  "title": "Grid City",
+  "description": "Read maps, use x and y coordinates, follow directions and understand map scale.",
+  "learningThemes": [
+    "Cartesian coordinates",
+    "grid references",
+    "directions",
+    "relative position",
+    "distance",
+    "map scale",
+    "latitude and longitude introduction"
+  ],
+  "levelIds": [
+    "gc-01-meet-at-the-park",
+    "gc-02-robot-postman",
+    "gc-03-map-detective",
+    "gc-04-scale-switch",
+    "gc-05-lost-explorer",
+    "gc-06-delivery-district"
+  ],
+  "order": 4,
+  "unlockRequirements": [
+    "sd-06-satellite-rescue"
+  ]
+}

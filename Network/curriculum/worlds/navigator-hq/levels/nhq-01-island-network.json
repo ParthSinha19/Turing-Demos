@@ -1,0 +1,319 @@
+{
+  "id": "nhq-01-island-network",
+  "worldId": "navigator-hq",
+  "title": "The Island Network",
+  "description": "Use a search strategy to carry supplies across a regional network.",
+  "difficulty": "discover",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 1,
+  "learningObjectives": [
+    "Use a search strategy to carry supplies across a regional network."
+  ],
+  "narrative": {
+    "introduction": "A supply boat must reach the rescue island. Inspect the links, choose a search strategy and guide the boat.",
+    "completion": "Navigation starts by understanding the places and the connections between them."
+  },
+  "engineRequirements": [
+    "graph.create",
+    "graph.neighbours",
+    "traversal.bfs",
+    "traversal.step-events"
+  ],
+  "environment": {
+    "templateId": "navigation-hq",
+    "theme": "Intelligent navigation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 3,
+      "y": 0,
+      "z": -1
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "nhq-01-island-network-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Trail A"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-dead",
+        "position": {
+          "x": 2,
+          "y": 0,
+          "z": 2
+        },
+        "metadata": {
+          "label": "Dead End"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Trail B"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-target",
+        "position": {
+          "x": 3,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "The Island Network",
+      "storyIntroduction": "A supply boat must reach the rescue island. Inspect the links, choose a search strategy and guide the boat.",
+      "sceneMood": "welcoming and high-contrast",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null
+    }
+  },
+  "mission": {
+    "objective": "Use a search strategy to carry supplies across a regional network.",
+    "startNodeId": "nhq-01-island-network-start",
+    "targetNodeId": "nhq-01-island-network-target",
+    "allowedInteractions": [
+      "inspect-network",
+      "choose-search-strategy",
+      "run-bfs",
+      "step-execution",
+      "submit-path"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 4,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      }
+    },
+    "successConditions": [
+      {
+        "id": "strategy",
+        "type": "choice-selected",
+        "interactionId": "search-strategy",
+        "value": "BFS"
+      },
+      {
+        "id": "reach",
+        "type": "reach-target",
+        "targetNodeId": "nhq-01-island-network-target"
+      },
+      {
+        "id": "valid",
+        "type": "path-uses-existing-edges"
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "nhq-01-island-network-hint-1",
+      "order": 1,
+      "message": "Identify places directly connected to HQ.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "nhq-01-island-network-hint-2",
+      "order": 2,
+      "message": "Follow the links one step at a time.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "nhq-01-island-network-hint-3",
+      "order": 3,
+      "message": "BFS helps find the fewest links in an unweighted network.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "Navigation starts by understanding the places and the connections between them.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "Navigation starts by understanding the places and the connections between them.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "graph-modelling",
+      "algorithm-selection",
+      "integrated-reasoning"
+    ],
+    "criteria": [
+      {
+        "id": "nhq-01-island-network-criterion-01",
+        "skillId": "graph-modelling",
+        "description": "Identifies valid links between places.",
+        "evidenceType": "network-inspection",
+        "weight": 0.3
+      },
+      {
+        "id": "nhq-01-island-network-criterion-02",
+        "skillId": "algorithm-selection",
+        "description": "Uses BFS for a fewest-link objective.",
+        "evidenceType": "interaction-choice",
+        "weight": 0.3
+      },
+      {
+        "id": "nhq-01-island-network-criterion-03",
+        "skillId": "integrated-reasoning",
+        "description": "Finds a valid route to the rescue island.",
+        "evidenceType": "path-submission",
+        "weight": 0.4
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "nhq-01-island-network-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Start"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Trail A"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-dead",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "metadata": {
+          "label": "Dead End"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Trail B"
+        }
+      },
+      {
+        "id": "nhq-01-island-network-target",
+        "position": {
+          "x": 3,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "nhq-01-island-network-e1",
+        "source": "nhq-01-island-network-start",
+        "target": "nhq-01-island-network-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-01-island-network-e2",
+        "source": "nhq-01-island-network-a",
+        "target": "nhq-01-island-network-dead",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-01-island-network-e3",
+        "source": "nhq-01-island-network-start",
+        "target": "nhq-01-island-network-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "nhq-01-island-network-e4",
+        "source": "nhq-01-island-network-b",
+        "target": "nhq-01-island-network-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "rm-06-road-repair-challenge"
+  ]
+}

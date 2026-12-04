@@ -1,0 +1,334 @@
+{
+  "id": "rm-05-cheapest-connection",
+  "worldId": "route-masters",
+  "title": "Cheapest Connection",
+  "description": "Connect every building to a supply network without exceeding the construction budget.",
+  "difficulty": "master",
+  "ageGroups": [
+    "year-3-4",
+    "year-5-6"
+  ],
+  "order": 5,
+  "learningObjectives": [
+    "Connect every building to a supply network without exceeding the construction budget."
+  ],
+  "narrative": {
+    "introduction": "A new neighbourhood needs a low-cost cable network. Choose links so every building can communicate while staying within budget.",
+    "completion": "The aim is to connect every location within a total cost limit. A minimum spanning tree is an optional extension."
+  },
+  "engineRequirements": [
+    "graph.mutate",
+    "graph.connected-components",
+    "graph.network-cost-aggregation"
+  ],
+  "environment": {
+    "templateId": "route-environment",
+    "theme": "Route optimisation",
+    "spawnPosition": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "targetPosition": {
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    "obstacles": [],
+    "landmarks": [
+      {
+        "id": "rm-05-cheapest-connection-start",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-a",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-b",
+        "position": {
+          "x": 1,
+          "y": 0,
+          "z": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-c",
+        "position": {
+          "x": 4,
+          "y": 0,
+          "z": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-target",
+        "position": {
+          "x": 5,
+          "y": 0,
+          "z": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "visualMetadata": {
+      "levelTitle": "Cheapest Connection",
+      "storyIntroduction": "A new neighbourhood needs a low-cost cable network. Choose links so every building can communicate while staying within budget.",
+      "sceneMood": "focused and adventurous",
+      "interactionPromptStyle": "short-child-friendly",
+      "logicalCoordinates": "Graph Vector2 positions are mapped by the frontend; do not use them directly as Three.js positions.",
+      "geometryOverlay": null,
+      "budget": 9,
+      "optionalChallenge": {
+        "title": "Minimum Spanning Tree",
+        "engineCapability": "graph.minimum-spanning-tree",
+        "status": "extension-not-required-for-core-level"
+      }
+    }
+  },
+  "mission": {
+    "objective": "Connect every building to a supply network without exceeding the construction budget.",
+    "startNodeId": "rm-05-cheapest-connection-start",
+    "targetNodeId": "rm-05-cheapest-connection-target",
+    "allowedInteractions": [
+      "inspect-edge-costs",
+      "select-edges-to-build",
+      "inspect-components",
+      "submit-network"
+    ],
+    "constraints": {
+      "conditionLogic": "all",
+      "estimatedDurationMinutes": 8,
+      "reflectionPrompt": "What clue helped you decide? Explain how you checked your answer.",
+      "ageAdaptations": {
+        "year-3-4": {
+          "interactionMode": "visual-guided",
+          "scaffold": "Use picture cues, smaller visible steps and spoken instructions. Keep the same core success condition.",
+          "optionalSupport": "Offer a worked example on a separate practice map."
+        },
+        "year-5-6": {
+          "interactionMode": "independent-with-optional-visual-code",
+          "scaffold": "Show the relevant state (queue, stack, coordinates or route costs) and let pupils choose when to reveal it.",
+          "optionalSupport": "Invite pupils to compare strategies or justify an alternative solution."
+        }
+      },
+      "curriculumExtensions": {
+        "budget": 9,
+        "optionalChallenge": {
+          "title": "Minimum Spanning Tree",
+          "engineCapability": "graph.minimum-spanning-tree",
+          "status": "extension-not-required-for-core-level"
+        }
+      },
+      "masteryEmphasis": "Complete independently, use evidence and explain one important decision."
+    },
+    "successConditions": [
+      {
+        "id": "connected",
+        "type": "graph-connected",
+        "nodeIds": [
+          "rm-05-cheapest-connection-start",
+          "rm-05-cheapest-connection-a",
+          "rm-05-cheapest-connection-b",
+          "rm-05-cheapest-connection-c",
+          "rm-05-cheapest-connection-target"
+        ]
+      },
+      {
+        "id": "budget",
+        "type": "network-cost-at-most",
+        "metric": "cost",
+        "maximumCost": 9
+      }
+    ],
+    "failureConditions": []
+  },
+  "hints": [
+    {
+      "id": "rm-05-cheapest-connection-hint-1",
+      "order": 1,
+      "message": "Every building must be part of the same network.",
+      "trigger": "on-first-stall"
+    },
+    {
+      "id": "rm-05-cheapest-connection-hint-2",
+      "order": 2,
+      "message": "Compare cost labels before choosing links.",
+      "trigger": "after-repeated-unsuccessful-attempts"
+    },
+    {
+      "id": "rm-05-cheapest-connection-hint-3",
+      "order": 3,
+      "message": "You need enough links to connect every building, but not every link.",
+      "trigger": "on-request"
+    }
+  ],
+  "feedback": {
+    "successMessage": "The aim is to connect every location within a total cost limit. A minimum spanning tree is an optional extension.",
+    "failureMessages": [
+      "That choice does not meet the mission goal yet. Look at the map or clues and try a different plan."
+    ],
+    "explanation": "The aim is to connect every location within a total cost limit. A minimum spanning tree is an optional extension.",
+    "retryMessage": "Your next attempt can use what you noticed. Try changing one part of your plan."
+  },
+  "assessment": {
+    "skillIds": [
+      "systems-thinking",
+      "decision-making",
+      "route-optimisation",
+      "explanation-justification"
+    ],
+    "criteria": [
+      {
+        "id": "rm-05-cheapest-connection-criterion-01",
+        "skillId": "systems-thinking",
+        "description": "Connects every required building into one network.",
+        "evidenceType": "network-state",
+        "weight": 0.4
+      },
+      {
+        "id": "rm-05-cheapest-connection-criterion-02",
+        "skillId": "decision-making",
+        "description": "Keeps total construction cost within budget.",
+        "evidenceType": "network-cost",
+        "weight": 0.4
+      },
+      {
+        "id": "rm-05-cheapest-connection-criterion-03",
+        "skillId": "explanation-justification",
+        "description": "Explains why not every available link is needed.",
+        "evidenceType": "explanation-response",
+        "weight": 0.2
+      }
+    ],
+    "masteryRequirements": [
+      "core-success-conditions-met",
+      "evidence-for-at-least-one-core-skill",
+      "independent-completion-for-independent-mastery"
+    ]
+  },
+  "graph": {
+    "directed": false,
+    "nodes": [
+      {
+        "id": "rm-05-cheapest-connection-start",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Group A"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-a",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "metadata": {
+          "label": "School"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-b",
+        "position": {
+          "x": 1,
+          "y": -1
+        },
+        "metadata": {
+          "label": "Clinic"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-c",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "metadata": {
+          "label": "Group B"
+        }
+      },
+      {
+        "id": "rm-05-cheapest-connection-target",
+        "position": {
+          "x": 5,
+          "y": 0
+        },
+        "metadata": {
+          "label": "Target"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "rm-05-cheapest-connection-e1",
+        "source": "rm-05-cheapest-connection-start",
+        "target": "rm-05-cheapest-connection-a",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-05-cheapest-connection-e2",
+        "source": "rm-05-cheapest-connection-start",
+        "target": "rm-05-cheapest-connection-b",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      },
+      {
+        "id": "rm-05-cheapest-connection-e3",
+        "source": "rm-05-cheapest-connection-c",
+        "target": "rm-05-cheapest-connection-target",
+        "weights": {
+          "distance": 1,
+          "time": 1,
+          "cost": 1
+        },
+        "blocked": false
+      }
+    ]
+  },
+  "unlockRequirements": [
+    "rm-04-traffic-controller"
+  ],
+  "extensions": [
+    {
+      "id": "rm-05-cheapest-connection-stretch",
+      "title": "Explorer extra",
+      "description": "Explore the optional Minimum Spanning Tree challenge.",
+      "requiredForCoreCompletion": false,
+      "successConditions": [],
+      "learningPrompt": "Connect every district at the lowest total connection cost, if the engine extension is available."
+    }
+  ]
+}
