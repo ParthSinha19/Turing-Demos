@@ -1,0 +1,35 @@
+const STORM = ['PA-TH', 'PO-SC', 'GA-LI', 'TR-ST', 'CC-ST', 'LI-ST', 'HO-SK', 'WA-SK', 'RE-BU'];
+export const chapter7 = {
+  id: 7, title: 'The Intelligence Core', subtitle: 'A*, choosing algorithms, citywide restoration', district: 'core', icon: '🧠', restores: 'core',
+  intro: 'CIVIC\'s core is almost awake. Use everything you have learned.',
+  levels: [
+    { id: 'c7l1', title: 'A smarter search (A*)', speaker: 'pixel',
+      briefing: ['Beep! Dijkstra explores in every direction, even away from the goal. That wastes time.', 'What if we add a **guess**: the straight-line distance to the destination?'],
+      discover: { h: 'A* search', body: ['A* ranks places by **cost so far + guess to the goal**.', 'The guess (a **heuristic**) never overestimates, so A* still finds the cheapest route.', 'It explores fewer places than Dijkstra. Compare the counts afterwards.'], concept: 'astar' },
+      algo: 'astar', cfg: { start: 'DE', goal: 'CC' }, predict: 4, showWeights: true,
+      play: { task: 'decide', algo: 'astar', text: 'Choose the place with the lowest **distance + guess**.',
+        blocks: { check: { type: 'astar' }, solution: 'astar', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'setDist', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Build A*: the cheapest route, exploring fewer places than Dijkstra.',
+          hints: ['It is Dijkstra with a different kind of priority queue.', 'Choose "priority queue (distance + guess)".'] } },
+      challenge: { cfg: { start: 'SC', goal: 'FE' }, text: 'Run A* from {start} to {goal}.' },
+      reflect: { why: 'A good guess steers the search towards the goal. If the guess never overestimates, A* is still guaranteed to find the cheapest route.', takeaways: ['A* = cost so far + guess.', 'Heuristics must not overestimate.', 'Fewer places explored than Dijkstra.'] } },
+    { id: 'c7l2', title: 'The Citywide Restoration Challenge', speaker: 'maya', final: true,
+      briefing: ['This is it. A giant storm has cut the city into pieces and CIVIC is offline.', 'Diagnose the damage, repair roads on a budget, get the emergency vehicle through, and prove you know **which algorithm to use and why**.'],
+      discover: { h: 'Four stages', body: ['1. **Diagnose**: how many separate groups remain?', '2. **Reconnect**: rebuild the cheapest set of roads (Kruskal).', '3. **Route**: send help along the cheapest path (build it with blocks in Programmer and Engineer modes).', '4. **Choose**: pick the right algorithm for each city problem and explain why.'], concept: 'final' },
+      algo: null, cfg: { start: 'PO', goal: 'FS', blocked: STORM },
+      stages: {
+        storm: STORM,
+        route: { start: 'PO', goal: 'FS' },
+        routeCheck: { type: 'dijkstra' }, solution: 'dijkstra', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'setDist', 'whileFrontier', 'forEachRoad', 'if', 'stop', 'define', 'call'],
+        routeText: 'Repairs are done. Build a program that finds the **cheapest route** from {start} to {goal} on the repaired city.',
+        hints: ['Which algorithm finds the cheapest route when roads have weights?', 'Priority queue, distance 0 at the start, relax each road.', 'Check "current is the goal" after taking from the frontier.'],
+        scenarios: [
+          { text: 'A school bus wants the route with the **fewest roads**. Every road is about the same length.', answer: 'bfs', reason: 'A queue explores in rings, so the first arrival uses the fewest roads.', wrong: ['It sorts roads by cost.', 'It always follows one path to the end.'] },
+          { text: 'A courier wants the **cheapest** route. Roads have different travel times.', answer: 'dijkstra', reason: 'A priority queue always explores the lowest total cost first.', wrong: ['A stack backtracks from dead ends.', 'It ignores weights and counts roads.'] },
+          { text: 'The council must **connect all six villages with the least cable**.', answer: 'mst', reason: 'A minimum spanning tree connects everything at lowest total cost with no loops.', wrong: ['It finds one cheapest path between two places.', 'It counts roads between two places.'] },
+          { text: 'A drone knows the **straight-line direction** to the hospital and needs the cheapest route fast.', answer: 'astar', reason: 'Adding a guess to the cost steers the search towards the goal, so fewer places are explored.', wrong: ['It spreads out equally in all directions.', 'It picks a random road at each junction.'] },
+          { text: 'Is the Ferry Dock **reachable at all** after the storm? Cost does not matter.', answer: 'search', reason: 'Any search (BFS or DFS) that spreads from the start reveals everything connected to it.', wrong: ['Only Dijkstra can say that.', 'You must build a minimum spanning tree first.'] },
+        ] },
+      reflect: { why: 'Choosing an algorithm means asking: what do I care about? Fewest roads (BFS), cheapest cost (Dijkstra), cheapest cost with a good guess (A*), reachability (BFS/DFS), or cheapest connection of everything (MST).', takeaways: ['Match the algorithm to the question.', 'Weights change the answer.', 'You restored CIVIC!'] },
+      challenge: null },
+  ],
+};

@@ -1,0 +1,23 @@
+export const chapter2 = {
+  id: 2, title: 'The Emergency Network', subtitle: 'Breadth-First Search and queues', district: 'residential', icon: '🚒', restores: 'residential',
+  intro: 'Fire trucks need the route with the fewest turns. Fast.',
+  levels: [
+    { id: 'c2l1', title: 'Fire at the Ferry!', speaker: 'maya',
+      briefing: ['Alarm! A boat is on fire at the Ferry Dock and the fire truck at the Fire Station has no route.', 'We need the path with the **fewest roads**. Let me show you a method that never misses it.'],
+      discover: { h: 'Breadth-First Search', body: ['Explore like ripples in a pond: everything 1 road away, then 2 roads away, then 3.', 'A **queue** keeps the order: places join at the back and are taken from the front. First in, first out.', 'Try the queue below.'], concept: 'queue' },
+      algo: 'bfs', cfg: { start: 'FS', goal: 'FE' }, predict: 4,
+      play: { task: 'decide', algo: 'bfs', text: 'You are the queue! Choose which place BFS visits **next**.',
+        blocks: { check: { type: 'bfs' }, solution: 'bfs', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Build BFS: find the route with the fewest roads from {start} to {goal}.',
+          hints: ['Start: make a queue, mark the start as visited, add it.', 'Repeat while the frontier is not empty: take the next place.', 'If it is the goal, stop. Otherwise, for each road: if n is new, mark it, remember its parent and add it.'] } },
+      challenge: { cfg: { start: 'DE', goal: 'ST' }, text: 'New emergency! Reach {goal} from {start} using the fewest roads.' },
+      reflect: { why: 'The queue makes sure close places are explored before far ones. So the first time BFS reaches the goal, it has used the fewest possible roads.', takeaways: ['BFS uses a queue.', 'BFS finds paths with the fewest roads.', 'Visit everything 1 away before 2 away.'] } },
+    { id: 'c2l2', title: 'Road closed!', speaker: 'maya',
+      briefing: ['A burst water pipe has closed a road. Our usual route is gone!', 'The good news: BFS does not care. Blocked roads are simply not edges any more.'],
+      discover: { h: 'Graphs change', body: ['A blocked road is removed from the graph for now.', 'BFS explores whatever roads remain and still finds the fewest-road detour.', 'If no route exists at all, BFS runs out of places and tells us so.'], concept: 'blocked' },
+      algo: 'bfs', cfg: { start: 'FS', goal: 'FE', blocked: ['TH-LI'] }, predict: 4,
+      play: { task: 'route', goal: 'fewest', text: 'Drive the truck: click places one by one to build a route with the **fewest roads**.',
+        blocks: { check: { type: 'bfs' }, solution: 'bfs', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Run your BFS program on the changed city.', hints: ['Your earlier BFS program should still work.', 'Make sure you record parents so the route can be traced.'] } },
+      challenge: { cfg: { start: 'TH', goal: 'CC', blocked: ['LI-ST'] }, text: 'Another closure. Find the fewest-road route from {start} to {goal}.' },
+      reflect: { why: 'BFS works on any graph. Remove an edge and the same algorithm finds the new best route.', takeaways: ['Blocked roads are removed edges.', 'Same algorithm, new graph.'] } },
+  ],
+};

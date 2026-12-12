@@ -1,0 +1,23 @@
+export const chapter3 = {
+  id: 3, title: 'The Missing Delivery Robot', subtitle: 'Depth-First Search, stacks and backtracking', district: 'industrial', icon: '🤖', restores: 'industrial',
+  intro: 'Bolt the delivery robot is lost somewhere in the city. Search every winding lane.',
+  levels: [
+    { id: 'c3l1', title: 'Dive deep', speaker: 'pixel',
+      briefing: ['Bolt the delivery robot has gone quiet. It was last seen at {goal}.', 'Let\'s send a search robot down each street as far as it goes, and come back only when it hits a dead end.'],
+      discover: { h: 'Depth-First Search', body: ['Go as deep as you can down one road. At a dead end, **backtrack** to the last choice.', 'A **stack** remembers where to come back to: last in, first out.', 'Try the stack below, then compare it with the queue.'], concept: 'stack' },
+      algo: 'dfs', cfg: { start: 'PA', goal: 'RE' }, predict: 4,
+      play: { task: 'decide', algo: 'dfs', text: 'You are the stack! Choose where the robot goes **next**.',
+        blocks: { check: { type: 'dfs' }, solution: 'dfs', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Build DFS to search from {start} until you find {goal}.',
+          hints: ['DFS needs a stack, not a queue.', 'Take a place, and only if it is not visited yet, mark it.', 'Then for each road: if n is new, remember the parent and add n.'] } },
+      challenge: { cfg: { start: 'SC', goal: 'SH' }, text: 'Another sighting! Search from {start} for {goal}.' },
+      reflect: { why: 'A stack always returns to the most recent unfinished choice, so DFS follows one path to the end before trying another. It finds a route, but not always the shortest.', takeaways: ['DFS uses a stack.', 'Backtracking means going back to the last choice.', 'DFS finds a path, not necessarily the shortest.'] } },
+    { id: 'c3l2', title: 'Dead ends', speaker: 'maya',
+      briefing: ['Bolt moved! Now it\'s near the {goal}.', 'This time watch how the search robot backtracks when a lane runs out.'],
+      discover: { h: 'Backtracking', body: ['A dead end is a place with no unvisited neighbours.', 'The robot returns to the most recent place that still has unexplored roads.', 'DFS is great for "is it reachable?" and exploring everything. BFS is better for fewest roads.'], concept: 'stack' },
+      algo: 'dfs', cfg: { start: 'TH', goal: 'DE' }, predict: 4,
+      play: { task: 'decide', algo: 'dfs', text: 'Keep acting as the stack. Watch for backtracking.',
+        blocks: { check: { type: 'dfs' }, solution: 'dfs', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Build DFS again. This time, fewer blocks are provided.', hints: ['Stack, not queue.', 'Mark a place when you take it from the stack.'] } },
+      challenge: { cfg: { start: 'GA', goal: 'HU' }, text: 'Search from {start} to {goal}.' },
+      reflect: { why: 'DFS explores a branch completely before trying the next. Its stack is the trail of choices it can return to.', takeaways: ['Stack = trail of choices.', 'Dead end → backtrack.', 'BFS = fewest roads. DFS = go deep.'] } },
+  ],
+};

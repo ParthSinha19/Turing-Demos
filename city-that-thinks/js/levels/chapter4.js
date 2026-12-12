@@ -1,0 +1,23 @@
+export const chapter4 = {
+  id: 4, title: 'The Transport Crisis', subtitle: 'Weighted graphs and Dijkstra', district: 'transport', icon: '🚆', restores: 'transport',
+  intro: 'Roads have lengths now. The fewest roads is not always the quickest trip.',
+  levels: [
+    { id: 'c4l1', title: 'Fewest roads is not cheapest', speaker: 'maya',
+      briefing: ['The transport network is jammed. Every road now has a **weight**: the minutes it takes.', 'Delivery truck from {start} to {goal}: BFS gives the fewest roads, but is it the fastest?'],
+      discover: { h: 'Weights and Dijkstra', body: ['A **weight** is the cost of using a road: time, distance or money.', '**Dijkstra\'s algorithm** always explores the place with the **lowest total cost so far**.', 'A **priority queue** hands you the cheapest item first. Try it below.'], concept: 'pq' },
+      algo: 'dijkstra', cfg: { start: 'DE', goal: 'CC' }, predict: 4, showWeights: true,
+      play: { task: 'decide', algo: 'dijkstra', text: 'Choose the place with the **lowest total cost** to explore next.',
+        blocks: { check: { type: 'dijkstra' }, solution: 'dijkstra', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'setDist', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Build Dijkstra: find the cheapest route from {start} to {goal}.',
+          hints: ['Use a priority queue, so the cheapest place comes out first.', 'Set the start distance to 0.', 'For each road: if distance(current) + road < distance(n), update n\'s distance, parent and add it.'] } },
+      challenge: { cfg: { start: 'SC', goal: 'FE' }, text: 'Find the cheapest route from {start} to {goal}.' },
+      reflect: { why: 'Dijkstra settles places in order of total cost. Because all costs are positive, once a place is taken from the priority queue its cost cannot be beaten.', takeaways: ['Weights are road costs.', 'Dijkstra uses a priority queue.', 'Cheapest is not the same as fewest roads.'] } },
+    { id: 'c4l2', title: 'Bridge out', speaker: 'maya',
+      briefing: ['The Skybridge link is down and Central Station lost its main road.', 'Recompute the cheapest route around the closure.'],
+      discover: { h: 'Relaxing roads', body: ['When we find a cheaper way to a place, we **update** its distance. This is called **relaxing** the road.', 'Dijkstra keeps doing that until the goal is settled.'], concept: 'weights' },
+      algo: 'dijkstra', cfg: { start: 'DE', goal: 'CC', blocked: ['LI-ST'] }, predict: 4, showWeights: true,
+      play: { task: 'route', goal: 'cheapest', text: 'Click places to drive the cheapest route. Add up the costs!',
+        blocks: { check: { type: 'dijkstra' }, solution: 'dijkstra', palette: ['makeFrontier', 'markVisited', 'add', 'take', 'setParent', 'setDist', 'whileFrontier', 'forEachRoad', 'if', 'stop'], text: 'Run Dijkstra on the damaged city.', hints: ['Same algorithm, different graph.'] } },
+      challenge: { cfg: { start: 'HU', goal: 'BU', blocked: ['HO-SK'] }, text: 'Cheapest route from {start} to {goal}, avoiding the closure.' },
+      reflect: { why: 'Relaxing means "found a cheaper way, so update". Repeating that in cost order gives the cheapest route to every place.', takeaways: ['Relax = update to a cheaper cost.', 'Closed roads are ignored.'] } },
+  ],
+};
