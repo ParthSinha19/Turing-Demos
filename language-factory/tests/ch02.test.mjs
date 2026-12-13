@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import * as d from '../js/content/levels/ch02/data.js';
+import * as levels from '../js/content/levels/ch02/l01.js';
+import * as l2 from '../js/content/levels/ch02/l02.js';
+import * as l3 from '../js/content/levels/ch02/l03.js';
+import * as l4 from '../js/content/levels/ch02/l04.js';
+import * as l5 from '../js/content/levels/ch02/l05.js';
+import * as l6 from '../js/content/levels/ch02/l06.js';
+import * as l7 from '../js/content/levels/ch02/l07.js';
+import * as l8 from '../js/content/levels/ch02/l08.js';
+import * as l9 from '../js/content/levels/ch02/l09.js';
+import * as l10 from '../js/content/levels/ch02/l10.js';
+import { cosine } from '../js/engine/tensor.js';
+const modules=[levels,l2,l3,l4,l5,l6,l7,l8,l9,l10];
+for(const [i,m] of modules.entries()){assert.equal(m.default.id,`ch02-l${String(i+1).padStart(2,'0')}`);assert.equal(typeof m.default.mount,'function');assert.equal(typeof m.judge,'function');}
+assert.ok(d.judgeMap({cat:'animals',dog:'animals',car:'things',table:'things'}));assert.ok(!d.judgeMap({cat:'things',dog:'animals',car:'things',table:'things'}));
+assert.ok(l2.judge({a:'cat',b:'dog'}));assert.ok(!l2.judge({a:'cat',b:'car'}));
+assert.ok(l3.judge({vector:d.EMBEDDINGS.dog.slice()}));assert.ok(!l3.judge({vector:d.EMBEDDINGS.cat.slice()}));
+assert.ok(l4.judge({vector:d.EMBEDDINGS.rabbit.slice(),id:6}));assert.ok(!l4.judge({vector:d.EMBEDDINGS.dog.slice(),id:6}));
+assert.ok(l5.judge({a:'cat',b:'dog'}));assert.ok(!l5.judge({a:'cat',b:'car'}));
+assert.ok(l6.judge({word:'moonmelon',known:false}));assert.ok(!l6.judge({word:'cat',known:true}));
+const repaired=d.makeSwappedTable();[repaired.cat,repaired.car]=[repaired.car,repaired.cat];assert.ok(l7.judge({table:repaired}));assert.ok(!l7.judge({table:d.makeSwappedTable()}));
+const distinct=d.collapsedTable();assert.ok(!l8.judge({table:distinct}));distinct.cat=d.EMBEDDINGS.cat.slice();distinct.car=d.EMBEDDINGS.car.slice();assert.ok(l8.judge({table:distinct}));
+assert.ok(l9.judge({table:d.EMBEDDINGS}));assert.ok(!l9.judge({table:d.collapsedTable()}));
+assert.ok(l10.judge({table:repaired,id:5,near:'cat'}));assert.ok(!l10.judge({table:repaired,id:4,near:'cat'}));
+assert.ok(cosine(d.EMBEDDINGS.cat,d.EMBEDDINGS.dog)>cosine(d.EMBEDDINGS.cat,d.EMBEDDINGS.car));
+console.log('Chapter 2: all 10 level judges and designed embedding neighbours passed');

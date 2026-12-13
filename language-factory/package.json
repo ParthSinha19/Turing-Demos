@@ -1,0 +1,6 @@
+{
+  "type": "module",
+  "scripts": {
+    "test": "node tests/engine.test.mjs && node tests/progression.test.mjs && node tests/ch01.test.mjs && node tests/ch02.test.mjs && node tests/ch03.test.mjs && node tests/ch04.test.mjs && node tests/ch05.test.mjs && node tests/ch06.test.mjs && node tests/ch07.test.mjs && node tests/ch08.test.mjs && node tests/ch09.test.mjs && node tests/ch10.test.mjs && node tests/content.test.mjs && node tests/scroll-layout.test.mjs"
+  }
+}

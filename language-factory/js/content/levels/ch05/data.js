@@ -1,0 +1,20 @@
+import { multiHeadAttention } from '../../../engine/transformer.js';
+import { zeros } from '../../../engine/tensor.js';
+export const TOKENS=['The','cat','chased','mouse'];
+export const X=[[1,0,0,0],[1,1,0,0],[0,1,1,0],[0,0,1,1]];
+const I=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+export const PARAMS={heads:2,Wq:I,Wk:I,Wv:I,Wo:[[.5,0,0,.5],[0,1,0,0],[0,0,1,0],[.5,0,0,.5]]};
+export const RESULT=multiHeadAttention(PARAMS,X,X);
+const DUPLICATE_PROJECTION=[[1,0,1,0],[0,1,0,1],[0,0,0,0],[0,0,0,0]];
+export const DUPLICATE_PARAMS={heads:2,Wq:DUPLICATE_PROJECTION,Wk:DUPLICATE_PROJECTION,Wv:DUPLICATE_PROJECTION,Wo:[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]};
+export const DUPLICATE_RESULT=multiHeadAttention(DUPLICATE_PARAMS,X,X);
+export const judgeRoles=s=>s?.head0==='subject'&&s?.head1==='object';
+export const judgeRun=r=>Array.isArray(r?.heads)&&r.heads.length===2&&r.heads.every(h=>h.weights.every(row=>Math.abs(row.reduce((a,b)=>a+b,0)-1)<1e-8));
+export const judgeConcat=c=>Array.isArray(c)&&c.length===X.length&&c.every(r=>r.length===4&&r.every(Number.isFinite));
+export const judgeProjection=(out,concat)=>Array.isArray(out)&&out.length===concat.length&&out.every(r=>r.length===4)&&out.some((r,i)=>r.some((v,j)=>Math.abs(v-concat[i][j])>1e-6));
+export const judgeHeadCount=h=>[1,2,4].includes(Number(h))&&4%Number(h)===0&&4/Number(h)===4/Number(h);
+export const judgeAwake=disabled=>Array.isArray(disabled)&&disabled.length===0;
+export const judgeDistinctHeads=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.some((v,i)=>Math.abs(v-b[i])>1e-6);
+export const judgeTeam=s=>s?.subjectHead===0&&s?.objectHead===1&&s?.covered===true;
+export const judgeMastery=s=>judgeRoles(s)&&s?.ran===true&&s?.joined===true&&s?.projected===true;
+export function runHeads(opts={}){return multiHeadAttention(PARAMS,X,X,opts);}

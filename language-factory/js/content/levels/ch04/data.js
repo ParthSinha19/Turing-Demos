@@ -1,0 +1,20 @@
+import { scaledDotProductAttention, attentionWithOverrides } from '../../../engine/transformer.js';
+import { dot, softmax } from '../../../engine/tensor.js';
+export const TOKENS=['The','cat','drank','the','milk','because','it','was','thirsty'];
+export const Q=TOKENS.map((_,i)=>i===6?[1,0]:[0,0]);
+export const K=TOKENS.map((_,i)=>i===1?[3,0]:i===8?[2.5,0]:i===4?[.2,0]:[0,0]);
+export const V=TOKENS.map((_,i)=>i===1?[1,0]:i===4?[0,1]:i===8?[.25,.1]:[0,0]);
+export const ATTENTION=scaledDotProductAttention(Q,K,V);
+export const TEMPERATURE=.7;
+export const TARGET_WEIGHTS=ATTENTION.weights[6];
+export const judgeReference=(word)=>word==='cat';
+export const judgeLinks=(links)=>Array.isArray(links)&&links.some(x=>x[0]==='it'&&x[1]==='cat')&&links.some(x=>x[0]==='drank'&&x[1]==='milk');
+export const judgeRoles=(s)=>s?.query==='question'&&s?.key==='label'&&s?.value==='content';
+export const judgeScore=(q,k,scaled)=>Array.isArray(q)&&Array.isArray(k)&&dot(q,k)===3&&Math.abs(scaled-3/Math.SQRT2)<1e-8;
+export const judgeWeights=(weights)=>Array.isArray(weights)&&Math.abs(weights.reduce((a,b)=>a+b,0)-1)<1e-8&&weights[1]>weights[8];
+export const judgeBlend=(weights,output)=>Array.isArray(weights)&&weights.length===V.length&&Math.abs(weights.reduce((a,b)=>a+b,0)-1)<1e-8&&Array.isArray(output)&&output.length===V[0].length&&output.every((value,j)=>Number.isFinite(value)&&Math.abs(value-weights.reduce((sum,w,i)=>sum+w*V[i][j],0))<1e-8)&&weights[1]>weights[8];
+export const judgeRepairUniform=(q,k)=>{const a=scaledDotProductAttention(q,k,V).weights[6];return Math.max(...a)-Math.min(...a)>.05;};
+export const judgeScaling=(factor)=>Math.abs(factor-1/Math.SQRT2)<.001;
+export const judgePattern=(weights)=>Array.isArray(weights)&&weights.length===TOKENS.length&&weights.every(x=>x>=0)&&Math.abs(weights.reduce((a,b)=>a+b,0)-1)<1e-8&&weights[1]>.45&&weights[8]>.2;
+export const judgeMastery=(s)=>s?.predicted==='cat'&&s?.faultFixed===true&&Math.abs((s?.weights||[]).reduce((a,b)=>a+b,0)-1)<1e-8;
+export function attentionAtTemperature(t){return attentionWithOverrides(Q,K,V,{temperature:t});}

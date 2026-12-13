@@ -1,0 +1,4 @@
+import { mountChapter5 } from './shared.js';
+import * as data from './data.js';
+export const judge=(s)=>Array.isArray(s.roles)&&s.roles.includes("subject")&&s.roles.includes("object");
+export default { id:'ch05-l01', title:'Two Pairs of Eyes', briefing:{story:'The sentence has two relationships. One head can look for the subject while another looks for the object.',goal:'Find the two jobs the head team needs to cover.',why:'A single attention head learns one pattern at a time. Multiple heads can learn different patterns.',term:'Multi-head attention runs several attention heads in parallel.',mood:'think'}, hints:['Compare what each head contributes rather than looking only at the final output.','Try running the real engine and inspect each head before joining them.'], mount(ctx){mountChapter5(ctx,1);} };

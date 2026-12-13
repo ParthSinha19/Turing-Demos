@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Language Factory</title>
+  <meta name="description" content="Build a factory that turns language into meaning, and learn how a Transformer works while you do it.">
+  <meta name="theme-color" content="#141a3a">
+  <!-- Optional friendly fonts; the game looks fine without them (system rounded fonts are the fallback). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+</head>
+<body class="depth-discover">
+  <canvas id="world" aria-label="The factory. Use the chapter buttons at the bottom to choose a department." role="img"></canvas>
+  <div id="app">
+    <header id="hud"></header>
+    <main id="screen"></main>
+  </div>
+  <div id="tooltip" role="tooltip"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <noscript><div style="position:fixed;inset:0;background:#141a3a;color:#fff;padding:2rem;font:1.4rem sans-serif">The Language Factory needs JavaScript. Please turn it on and reload.</div></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
