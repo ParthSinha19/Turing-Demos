@@ -1,0 +1,63 @@
+.curriculum-screen { max-width: 1080px; }
+.curriculum-progress { margin-top: 20px; padding: 19px 22px; }
+.curriculum-progress-copy { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+.curriculum-progress-copy div { display: grid; gap: 3px; }
+.curriculum-progress-copy span { color: var(--ink-soft); font-size: 0.9rem; }
+.curriculum-progress-copy > strong { color: #277e6d; font-family: 'Baloo 2', sans-serif; font-size: 1.4rem; }
+.curriculum-progress-track { height: 12px; overflow: hidden; border-radius: 999px; background: #e8f0eb; }
+.curriculum-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #70c6a4, #efca68); transition: width 0.35s ease; }
+.year-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
+.year-tab {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1.5px solid #dce9e2;
+  border-radius: 17px;
+  background: #fff;
+  color: #4c6961;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(37, 74, 65, 0.04);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.year-tab:hover { transform: translateY(-2px); border-color: #b7d7c6; }
+.year-tab.active { border-color: #91cdb0; background: #e5f4eb; color: #206f5d; box-shadow: inset 0 0 0 1px #c4e4d2, 0 7px 15px rgba(37, 110, 88, 0.07); }
+.year-tab strong { font-family: 'Baloo 2', sans-serif; font-size: 1.35rem; line-height: 1.1; }
+.year-tab span { font-size: 0.87rem; font-weight: 800; }
+.year-tab small { color: #82968d; font-size: 0.72rem; font-weight: 800; }
+.year-tab.active small { color: #488773; }
+.year-intro { display: flex; align-items: center; margin-bottom: 18px; border-color: #d9e9df; background: linear-gradient(115deg, #fff, #edf7f0); }
+.year-intro h3 { margin: 5px 0; color: #245d50; font-size: 1.55rem; }
+.year-intro p { margin: 0; color: var(--ink-soft); line-height: 1.55; }
+.lesson-list { display: grid; gap: 15px; }
+.lesson-card { padding: 22px; border: 1px solid #e0ebe5; border-radius: 20px; background: #fff; box-shadow: var(--shadow-soft); }
+.lesson-card.completed { border-color: #a9d9bb; background: linear-gradient(120deg, #fff, #f7fcf8); }
+.lesson-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.lesson-number { display: inline-flex; align-items: center; color: #398b73; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+.lesson-card h3 { margin: 3px 0 0; color: #234c45; font-size: 1.4rem; line-height: 1.2; }
+.lesson-status { flex: 0 0 auto; padding: 6px 11px; border: 1px solid #e2eae5; border-radius: 999px; background: #f4f7f5; color: #71837d; font-size: 0.75rem; font-weight: 900; }
+.lesson-status.done { border-color: #c4e6d0; background: #e6f6ec; color: #237452; }
+.lesson-objective { margin: 12px 0 17px; color: #35554d; font-weight: 900; line-height: 1.45; }
+.lesson-section { margin-top: 12px; padding-left: 13px; border-left: 3px solid #d6eadf; }
+.lesson-section strong, .lesson-assessment > strong, .lesson-puzzle > strong { color: #267460; font-family: 'Baloo 2', sans-serif; font-size: 1.04rem; }
+.lesson-section p { margin: 4px 0 0; color: var(--ink-soft); line-height: 1.6; }
+.lesson-assessment, .lesson-puzzle { margin-top: 18px; padding: 17px; border: 1px solid #e1ece4; border-radius: 16px; background: #f5faf6; }
+.lesson-assessment > p, .lesson-puzzle > p { margin: 7px 0 12px; color: #34534c; font-weight: 900; line-height: 1.45; }
+.lesson-answer-options { display: grid; gap: 8px; }
+.lesson-answer { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border: 1.5px solid #e0ebe4; border-radius: 12px; background: #fff; color: #4c6860; cursor: pointer; transition: border-color 0.14s ease, background 0.14s ease; }
+.lesson-answer:hover { border-color: #b7d9c5; }
+.lesson-answer.selected { border-color: #8cc9a6; background: #eaf6ee; color: #2a6d58; }
+.lesson-answer input { margin-top: 3px; }
+.lesson-assessment-actions, .lesson-puzzle-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
+.lesson-feedback { margin: 10px 0 0; font-weight: 900; line-height: 1.45; }
+.lesson-feedback.correct, .lesson-success { color: #218158; }
+.lesson-feedback.incorrect { color: #b65b42; }
+.lesson-hint { margin: 9px 0 0; color: #788c84; font-size: 0.86rem; line-height: 1.45; }
+.lesson-mini-board { display: grid; grid-template-columns: repeat(3, 54px); gap: 6px; }
+.lesson-mini-cell { width: 54px; height: 54px; border: 1.5px solid #d9e8df; border-radius: 12px; background: #fff; color: var(--ink); font-size: 1.4rem; font-weight: 900; box-shadow: 0 3px 0 #e1ece5; }
+.lesson-mini-cell:disabled { cursor: default; opacity: 0.85; }
+.lesson-mini-cell.mark-x { color: var(--x-color-dark); }
+.lesson-mini-cell.mark-o { color: var(--o-color-dark); }
+.lesson-mini-cell.selected { border-color: #83c49e; background: #e6f5eb; }
+.lesson-success { font-size: 0.9rem; font-weight: 900; }
+@media (max-width: 700px) { .year-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lesson-card { padding: 17px; } .lesson-card-heading { align-items: flex-start; } }
+@media (max-width: 420px) { .year-tab { padding: 11px; } .curriculum-progress { padding: 15px; } .lesson-status { white-space: normal; } }

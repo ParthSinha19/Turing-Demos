@@ -1,0 +1,60 @@
+.board-stage {
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px 30px;
+  perspective: 1000px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  width: min(410px, 88vw);
+  aspect-ratio: 1;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,0.55);
+  border-radius: 27px;
+  background: linear-gradient(145deg, #286c65, #1d514f);
+  box-shadow: 0 15px 0 #d5e4dc, 0 24px 42px rgba(29, 81, 79, 0.18), inset 0 1px 0 rgba(255,255,255,0.28);
+  transform: rotateX(5deg);
+  transform-style: preserve-3d;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border: 1px solid #e1eee7;
+  border-radius: 17px;
+  background: linear-gradient(150deg, #ffffff, #eff7f2);
+  color: var(--ink);
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  font-weight: 900;
+  box-shadow: 0 5px 0 #c5ddd0, 0 8px 15px rgba(18, 58, 54, 0.12);
+  transform: translateZ(8px);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.cell.empty:not(:disabled):hover {
+  transform: translateZ(13px) translateY(-3px);
+  background: #f7fff9;
+  box-shadow: 0 8px 0 #c5ddd0, 0 13px 18px rgba(18, 58, 54, 0.15);
+}
+.cell.filled { cursor: default; }
+.cell .mark { animation: markPop 0.28s cubic-bezier(.2,1.35,.5,1); line-height: 1; }
+.cell .mark.x { color: var(--x-color); text-shadow: 0 3px 0 #f7d4cd; }
+.cell .mark.o { color: var(--o-color); text-shadow: 0 3px 0 #c9e2f1; }
+@keyframes markPop { from { transform: scale(0.2) rotate(-18deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.cell.winning { background: linear-gradient(150deg, #e8fff1, #b8ebcf); border-color: #9bd9b8; animation: winningPulse 0.65s ease-in-out infinite alternate; }
+@keyframes winningPulse { from { transform: translateZ(8px) scale(1); } to { transform: translateZ(14px) scale(1.035); } }
+.board-banner {
+  min-height: 1.6em;
+  margin: 20px 0 4px;
+  color: #28685e;
+  text-align: center;
+  font-family: 'Baloo 2', sans-serif;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-weight: 800;
+}
+.confetti-layer { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+.confetti-piece { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 3px; animation: confettiFall linear forwards; }
+@keyframes confettiFall { to { transform: translateY(105vh) rotate(540deg); opacity: 0.9; } }
+@media (max-width: 480px) { .board { gap: 8px; padding: 10px; border-radius: 22px; } .cell { border-radius: 13px; } }
