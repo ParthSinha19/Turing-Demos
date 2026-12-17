@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'" />
+  <title>Programmer Worker Sandbox Tests</title>
+</head>
+<body>
+  <pre id="results">Running Worker sandbox checks…</pre>
+  <script type="module">
+    import { testProgrammerCode } from '../../src/utils/botFactory.js';
+    const results = [];
+    const context = {
+      matchId: 'sandbox-test', round: 2, bestOf: 3,
+      ownHistory: ['rock'], opponentHistory: ['scissors'], history: [],
+      ownStats: { wins: 1, losses: 0, draws: 0 },
+      opponentStats: { wins: 0, losses: 1, draws: 0 },
+      playerId: 'test-bot', opponentId: 'test-opponent', random: () => 0.25
+    };
+    async function check(name, test) {
+      try { await test(); results.push(`PASS: ${name}`); }
+      catch (error) { results.push(`FAIL: ${name} — ${error.message}`); }
+    }
+    await check('executes valid code and preserves decision metadata', async () => {
+      const decision = await testProgrammerCode("return { move: 'paper', predictedOpponentMove: 'rock', explanation: 'Counters Rock' };", context);
+      if (decision.move !== 'paper' || decision.predictedOpponentMove !== 'rock' || decision.explanation !== 'Counters Rock') throw new Error(JSON.stringify(decision));
+    });
+    await check('exposes no DOM, page or network globals', async () => {
+      const decision = await testProgrammerCode("return [typeof document, typeof window, typeof fetch, typeof self, typeof globalThis].join(',');", context);
+      if (decision.move !== 'undefined,undefined,undefined,undefined,undefined') throw new Error(decision.move);
+    });
+    await check('rejects an illegal move', async () => {
+      let rejected = false;
+      try { await testProgrammerCode("return 'lizard';", context); }
+      catch (error) { rejected = /rock, paper or scissors/.test(error.message); }
+      if (!rejected) throw new Error('Illegal move was not rejected.');
+    });
+    await check('terminates a non-stopping decision', async () => {
+      let rejected = false;
+      try { await testProgrammerCode('while (true) {}', context); }
+      catch (error) { rejected = /took too long/.test(error.message); }
+      if (!rejected) throw new Error('Non-stopping code was not terminated.');
+    });
+    document.getElementById('results').textContent = results.join('\n');
+    document.body.dataset.status = results.some((line) => line.startsWith('FAIL')) ? 'failed' : 'passed';
+  </script>
+</body>
+</html>

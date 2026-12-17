@@ -1,0 +1,379 @@
+{
+  "id": "rps-bot-creator-years-3-6",
+  "title": "Rock-Paper-Scissors: Build a Game Bot",
+  "audience": {
+    "keyStages": ["KS2"],
+    "years": [3, 4, 5, 6],
+    "ageRange": "7-11",
+    "recommendedUse": "Six missions that can be taught as a short unit or expanded into a project sequence."
+  },
+  "designPrinciples": [
+    "Children learn by playing, changing one rule and testing the result.",
+    "Every mission produces a bot or an improvement to an existing bot.",
+    "Randomness is introduced before prediction and statistics.",
+    "Predictions are treated as estimates, not guarantees.",
+    "Children compare evidence rather than being told that one strategy is always best."
+  ],
+  "progression": [
+    { "mission": 1, "concepts": ["rules", "choices", "outcomes", "fair tests"] },
+    { "mission": 2, "concepts": ["algorithms", "randomness", "probability language"] },
+    { "mission": 3, "concepts": ["conditions", "if/then", "counter-strategies", "priority"] },
+    { "mission": 4, "concepts": ["data collection", "tally marks", "frequency", "patterns"] },
+    { "mission": 5, "concepts": ["prediction", "evidence", "prediction accuracy", "uncertainty"] },
+    { "mission": 6, "concepts": ["repeated trials", "rates", "comparison", "iteration"] }
+  ],
+  "missions": [
+    {
+      "id": "mission-1-meet-the-game",
+      "number": 1,
+      "title": "Meet the Game",
+      "durationMinutes": 45,
+      "bigQuestion": "How can three simple choices make a game?",
+      "learningObjectives": [
+        "Name the three moves and explain which move beats each other move.",
+        "Identify a win, a loss and a draw.",
+        "Explain why both players need to make a choice before the result is known.",
+        "Record a short sequence of rounds accurately."
+      ],
+      "childExplanation": "Rock, Paper and Scissors follow a small set of rules. Rock beats Scissors, Scissors beats Paper, and Paper beats Rock. When both players choose the same move, nobody wins that round. A game bot follows instructions to choose a move for itself.",
+      "keyVocabulary": [
+        { "term": "Move", "meaning": "One choice: rock, paper or scissors." },
+        { "term": "Round", "meaning": "One turn in which both players choose." },
+        { "term": "Draw", "meaning": "A round where both players choose the same move." },
+        { "term": "Rule", "meaning": "An instruction that explains what happens." },
+        { "term": "Bot", "meaning": "A program that follows instructions to make choices." }
+      ],
+      "practicalActivities": [
+        "Play several human-versus-human rounds and say the rule that decided each result.",
+        "Sort move cards into three groups: beats rock, beats paper and beats scissors.",
+        "Use a tally sheet to record wins, losses and draws across ten rounds.",
+        "Replay a recorded match and check that every result follows the rules."
+      ],
+      "botBuildingChallenges": [
+        { "title": "Rule Referee", "task": "Given two moves, identify the winner or draw without playing the round.", "acceptance": "Correctly identifies all nine possible move pairings." },
+        { "title": "First Bot Match", "task": "Set up a match between two players and record the score after each round.", "acceptance": "The score and match winner agree with the recorded round results." }
+      ],
+      "hints": [
+        "Remember the circle: Rock beats Scissors, Scissors beats Paper, Paper beats Rock.",
+        "If both moves are the same, record a draw rather than a win."
+      ],
+      "feedback": {
+        "correct": "You used the game rules to explain the result.",
+        "tryAgain": "Look at the two moves again. Which move beats the other one?",
+        "reflection": "Could someone predict the next move just by knowing the rules? Why or why not?"
+      },
+      "successCriteria": [
+        "I can explain all three winning relationships.",
+        "I can recognise a draw.",
+        "I can record a match without mixing up the score."
+      ],
+      "extensionTasks": [
+        "Investigate whether a longer match always has a different winner from a shorter match.",
+        "Explain why knowing the rules does not tell you what another player will choose."
+      ],
+      "yearAdaptations": {
+        "3": "Use move cards, spoken explanations and a short five-round match.",
+        "4": "Record ten rounds with tally marks and explain the score changes.",
+        "5": "Compare two match lengths and explain how draws affect the result.",
+        "6": "Design test cases for every possible move pairing and justify the expected result."
+      },
+      "assessmentEvidence": ["Completed move-outcome reference", "Ten-round score sheet", "One spoken or written explanation"]
+    },
+    {
+      "id": "mission-2-your-first-bot",
+      "number": 2,
+      "title": "Your First Bot",
+      "durationMinutes": 50,
+      "bigQuestion": "Can a bot make a fair choice without being told which move to pick?",
+      "learningObjectives": [
+        "Describe an algorithm as a set of steps or instructions.",
+        "Build a bot that selects from all three moves.",
+        "Explain randomness as a choice that is not deliberately following a fixed pattern.",
+        "Use probability language such as likely, unlikely and equally likely."
+      ],
+      "childExplanation": "A random bot does not always choose the same move. It uses a random choice from rock, paper and scissors. If each choice has the same chance, each move is equally likely in one turn. That does not mean the bot must use each move exactly the same number of times in a short game.",
+      "keyVocabulary": [
+        { "term": "Algorithm", "meaning": "A set of instructions for completing a task." },
+        { "term": "Random", "meaning": "A choice that is not following a planned sequence." },
+        { "term": "Probability", "meaning": "How likely something is to happen." },
+        { "term": "Trial", "meaning": "One attempt in an experiment." }
+      ],
+      "practicalActivities": [
+        "Act out a random-choice algorithm by drawing one of three equally sized move cards from a bag.",
+        "Build a Random Explorer bot using the random component.",
+        "Run 10, then 30, then 100 bot moves and make a tally of each move.",
+        "Compare the tallies and discuss why random results can look uneven."
+      ],
+      "botBuildingChallenges": [
+        { "title": "Random Explorer", "task": "Create a bot that can choose rock, paper or scissors at random.", "acceptance": "All three moves can be selected and no fixed repeating order is programmed." },
+        { "title": "Fair Choice Check", "task": "Collect at least 30 choices and compare the three move counts.", "acceptance": "The learner records the evidence and does not assume a small difference proves the bot is broken." }
+      ],
+      "hints": [
+        "The random component should be able to return any one of the three moves.",
+        "A random bot can choose rock twice in a row. Random does not mean taking turns equally.",
+        "More trials can give a clearer picture, but they do not promise perfectly equal counts."
+      ],
+      "feedback": {
+        "correct": "Your bot can make all three choices without a fixed sequence.",
+        "tryAgain": "Check that your bot has not been set to one fixed move.",
+        "reflection": "Why might 10 random moves look less balanced than 100 random moves?"
+      },
+      "successCriteria": [
+        "I can describe the steps my random bot follows.",
+        "I can explain why one move may appear more often in a short test.",
+        "I can compare observed results with an expectation without calling randomness a mistake."
+      ],
+      "extensionTasks": [
+        "Change the weights so one move is more likely, then compare it with an equal-choice bot.",
+        "Estimate how many times each move might appear in 60 equally likely choices.",
+        "Discuss why a random bot can still lose several rounds in a row."
+      ],
+      "yearAdaptations": {
+        "3": "Use a physical spinner or cards and describe the result as a chance choice.",
+        "4": "Make tally charts for 30 or more choices and compare the counts.",
+        "5": "Explore equal weights and unequal weights; explain the difference between chance and certainty.",
+        "6": "Estimate expected counts for a larger set of trials and discuss normal variation in observed results."
+      },
+      "assessmentEvidence": ["Random bot configuration", "Move frequency tally", "Short explanation of randomness"]
+    },
+    {
+      "id": "mission-3-become-a-strategist",
+      "number": 3,
+      "title": "Become a Strategist",
+      "durationMinutes": 55,
+      "bigQuestion": "Can a bot use an IF rule to respond to an opponent?",
+      "learningObjectives": [
+        "Use a condition to make a decision.",
+        "Explain an IF/THEN rule in everyday language.",
+        "Build a bot that responds to an opponent's previous move.",
+        "Explain how priority and weight can affect which recommendation is selected."
+      ],
+      "childExplanation": "A condition is a question the bot checks. For example: IF the opponent's last move was Rock, THEN choose Paper. The bot can check several rules. When more than one strategy gives an answer, priority and weight help decide which advice matters most.",
+      "keyVocabulary": [
+        { "term": "Condition", "meaning": "A question that can be true or false." },
+        { "term": "IF/THEN", "meaning": "A decision rule: if something happens, then do something." },
+        { "term": "Counter-move", "meaning": "A move that beats another move." },
+        { "term": "Priority", "meaning": "How important one rule is compared with another." },
+        { "term": "Weight", "meaning": "A value that changes how strongly a component influences a decision." }
+      ],
+      "practicalActivities": [
+        "Write three IF/THEN cards: if Rock, choose Paper; if Paper, choose Scissors; if Scissors, choose Rock.",
+        "Play against a partner who reveals their previous move before the next round.",
+        "Build a Quick Counter bot with the opponent-history component.",
+        "Add a fixed-preference component and change its priority or weight to see how the bot's decisions change."
+      ],
+      "botBuildingChallenges": [
+        { "title": "Quick Counter", "task": "Create one rule for each possible previous opponent move.", "acceptance": "The bot chooses the move that beats the last observed opponent move." },
+        { "title": "Strategy Mix", "task": "Combine a fixed preference with a history rule and tune their priorities.", "acceptance": "The learner can explain which component has more influence and why." }
+      ],
+      "hints": [
+        "Paper beats Rock, so Paper is the response to a previous Rock.",
+        "The opponent's history contains only earlier moves, not the move they are choosing now.",
+        "A high-priority rule is not automatically clever; test whether it helps against different opponents."
+      ],
+      "feedback": {
+        "correct": "Your condition matched the opponent's history and selected the correct counter-move.",
+        "tryAgain": "Check the IF part first, then check which move beats the opponent's move.",
+        "reflection": "Would this strategy work well against an opponent who changes their move every round?"
+      },
+      "successCriteria": [
+        "I can write and test an IF/THEN rule.",
+        "I can build a bot that responds to a previous move.",
+        "I can explain how two strategy components influence a final choice."
+      ],
+      "extensionTasks": [
+        "Add a rule for when the opponent repeats the same move twice.",
+        "Create a rule order and test what happens when two conditions could match.",
+        "Find an opponent that makes the Quick Counter strategy unreliable."
+      ],
+      "yearAdaptations": {
+        "3": "Use visual rule cards with one condition and one response at a time.",
+        "4": "Build all three counter-move rules and test them with a partner.",
+        "5": "Combine conditions and compare which rule takes priority.",
+        "6": "Use multiple components with different weights and explain the effect using test evidence."
+      },
+      "assessmentEvidence": ["Three-rule bot", "Strategy component configuration", "Explanation of one successful and one unsuccessful test"]
+    },
+    {
+      "id": "mission-4-spot-the-pattern",
+      "number": 4,
+      "title": "Spot the Pattern",
+      "durationMinutes": 55,
+      "bigQuestion": "What can an opponent's previous moves tell us?",
+      "learningObjectives": [
+        "Collect and organise move-history data.",
+        "Count how often each move appears.",
+        "Identify a repeated sequence and a most frequent move.",
+        "Explain the difference between a pattern in past data and a guarantee about the next move."
+      ],
+      "childExplanation": "A bot can look back at earlier moves. It can count how many times the opponent used Rock, Paper and Scissors. It can also look for a sequence that happened before. These clues may help the bot make a prediction, but people can always change what they do next.",
+      "keyVocabulary": [
+        { "term": "History", "meaning": "A record of choices made earlier." },
+        { "term": "Frequency", "meaning": "How often something appears." },
+        { "term": "Pattern", "meaning": "A sequence or feature that repeats." },
+        { "term": "Data", "meaning": "Information that has been collected." },
+        { "term": "Evidence", "meaning": "Information used to support an idea." }
+      ],
+      "practicalActivities": [
+        "Play 15 rounds against a partner and record every opponent move in order.",
+        "Create a frequency table and identify the most common move.",
+        "Look for a repeated two-move sequence and note what happened next when it appeared before.",
+        "Build a Frequency Scout or Pattern Spotter bot and compare its prediction with the next move."
+      ],
+      "botBuildingChallenges": [
+        { "title": "Frequency Scout", "task": "Build a bot that counts recent opponent moves and counters the most frequent move.", "acceptance": "The bot uses a configurable history window and reports a predicted move." },
+        { "title": "Pattern Spotter", "task": "Build a bot that looks for a repeated two-move sequence and counters its recorded continuation.", "acceptance": "The bot only uses a pattern when it has enough history; otherwise it falls back safely." }
+      ],
+      "hints": [
+        "Use a tally for each move before deciding which is most frequent.",
+        "Keep the order of moves when looking for a pattern; a frequency table does not show order.",
+        "If two moves are equally common, there may not be one clear most frequent move."
+      ],
+      "feedback": {
+        "correct": "You used earlier moves as evidence and explained what your data can and cannot tell you.",
+        "tryAgain": "Check the counts carefully. For a pattern, also check the order of the moves.",
+        "reflection": "Can a pattern disappear if the opponent notices that you have spotted it?"
+      },
+      "successCriteria": [
+        "I can build a frequency table from move history.",
+        "I can identify a repeated sequence.",
+        "I can explain why past behaviour does not prove what happens next."
+      ],
+      "extensionTasks": [
+        "Compare the most frequent move across the full history and the most recent five rounds.",
+        "Test whether a longer pattern is more useful or simply harder to find.",
+        "Design an opponent that deliberately changes its pattern after several rounds."
+      ],
+      "yearAdaptations": {
+        "3": "Use coloured counters and tally marks to count move frequency.",
+        "4": "Make a frequency table and explain which move appears most often.",
+        "5": "Compare full-history counts with a recent window and find repeated sequences.",
+        "6": "Discuss sample size, ties, changing patterns and why frequency is evidence rather than certainty."
+      },
+      "assessmentEvidence": ["Ordered move-history record", "Frequency table", "Bot prediction and explanation"]
+    },
+    {
+      "id": "mission-5-predict-the-opponent",
+      "number": 5,
+      "title": "Predict the Opponent",
+      "durationMinutes": 60,
+      "bigQuestion": "How can a bot make a prediction and check whether it was right?",
+      "learningObjectives": [
+        "Use move history to make a prediction about a next move.",
+        "Choose a counter-move based on the prediction.",
+        "Measure prediction accuracy across repeated rounds.",
+        "Explain why a prediction can be reasonable and still be wrong."
+      ],
+      "childExplanation": "A prediction is an educated guess based on clues. Your bot might notice that an opponent often chooses Scissors after Rock. It can predict Scissors and choose Rock to beat it. The prediction will not always be right, so the bot should keep checking its results and be ready to change its strategy.",
+      "keyVocabulary": [
+        { "term": "Prediction", "meaning": "A guess about what may happen, based on available clues." },
+        { "term": "Accuracy", "meaning": "How often predictions match what actually happens." },
+        { "term": "Counter-strategy", "meaning": "A plan that responds to an expected opponent move." },
+        { "term": "Uncertainty", "meaning": "Not knowing for certain what will happen." }
+      ],
+      "practicalActivities": [
+        "Study a sequence where the opponent repeats a move after a particular previous move.",
+        "Before each next move is revealed, write down the bot's prediction.",
+        "Count correct predictions and total predictions, then calculate the accuracy rate.",
+        "Change the bot's prediction component or history window and run a second test."
+      ],
+      "botBuildingChallenges": [
+        { "title": "Next-Move Predictor", "task": "Use previous opponent moves to estimate the next move and return both a prediction and a counter-move.", "acceptance": "Each decision includes the selected move and, when enough evidence exists, a predicted opponent move." },
+        { "title": "Improve the Evidence", "task": "Compare a whole-history prediction with a recent-window prediction.", "acceptance": "The learner reports both prediction rates and explains which test conditions may have affected them." }
+      ],
+      "hints": [
+        "Look at what happened after the opponent's previous move in earlier rounds.",
+        "To counter a predicted Rock, choose Paper; to counter Paper, choose Scissors; to counter Scissors, choose Rock.",
+        "Prediction accuracy is correct predictions divided by all predictions. Do not count rounds where no prediction was made."
+      ],
+      "feedback": {
+        "correct": "Your bot made a prediction, chose a counter-move and checked the prediction against the result.",
+        "tryAgain": "Separate the prediction from the move that beats the prediction.",
+        "reflection": "What should your bot do when there is not enough history to make a useful prediction?"
+      },
+      "successCriteria": [
+        "I can explain the evidence behind a prediction.",
+        "I can choose the correct counter-move for a predicted move.",
+        "I can calculate and interpret prediction accuracy.",
+        "I can describe a limitation of my prediction method."
+      ],
+      "extensionTasks": [
+        "Add a fallback strategy for when the prediction confidence is low or there is little history.",
+        "Compare a frequency predictor with a previous-move transition predictor.",
+        "Create an opponent that deliberately changes its behaviour after three rounds."
+      ],
+      "yearAdaptations": {
+        "3": "Make predictions using a short visible sequence and mark each one right or wrong.",
+        "4": "Count correct and incorrect predictions and compare two small tests.",
+        "5": "Calculate prediction accuracy as a fraction or percentage and discuss the number of predictions.",
+        "6": "Compare prediction methods, evaluate a recent-history window and explain the effect of a changing opponent."
+      },
+      "assessmentEvidence": ["Prediction log", "Accuracy calculation", "Before-and-after bot comparison"]
+    },
+    {
+      "id": "mission-6-bot-championship",
+      "number": 6,
+      "title": "Bot Championship",
+      "durationMinutes": 70,
+      "bigQuestion": "Which strategy works best against which opponent, and how do we know?",
+      "learningObjectives": [
+        "Run repeated matches against different baseline opponents.",
+        "Compare win, loss and draw rates.",
+        "Interpret move frequencies and prediction accuracy.",
+        "Make one evidence-based change and test a new bot version.",
+        "Explain why no bot strategy is guaranteed to win against every opponent."
+      ],
+      "childExplanation": "A championship is an experiment as well as a competition. A bot might beat one opponent but struggle against another. Run several matches, look at the results and decide what to improve. Save the old version before making a change so you can compare fairly.",
+      "keyVocabulary": [
+        { "term": "Simulation", "meaning": "Running many games automatically to test an idea." },
+        { "term": "Win rate", "meaning": "The share of matches won." },
+        { "term": "Baseline", "meaning": "A simple reference strategy used for comparison." },
+        { "term": "Version", "meaning": "A saved state of a bot so changes can be compared." },
+        { "term": "Iteration", "meaning": "A cycle of testing, learning and improving." }
+      ],
+      "practicalActivities": [
+        "Choose a bot and test it against Random, Cycle, Last-Move Counter and Frequency opponents.",
+        "Run at least 20 matches per opponent and record wins, losses and draws.",
+        "Compare move frequency and prediction accuracy where available.",
+        "Save Version 1, change one strategy component, save Version 2 and repeat the same tests.",
+        "Present the evidence and explain which opponent was easiest or hardest to beat."
+      ],
+      "botBuildingChallenges": [
+        { "title": "Championship Entry", "task": "Build a bot using at least two different strategy components.", "acceptance": "The bot can play a complete match and its configuration is saved as a version." },
+        { "title": "Evidence-Based Upgrade", "task": "Choose one weakness from the simulation report and change one part of the bot.", "acceptance": "The new version is tested against the same opponents using the same number of matches." },
+        { "title": "Strategy Report", "task": "Explain which opponents the bot performed well against and what you would try next.", "acceptance": "The report includes match rates and at least one limitation of the experiment." }
+      ],
+      "hints": [
+        "Compare the same number of matches for each bot to make the test fairer.",
+        "Change one strategy at a time so you can see what caused a difference.",
+        "A high win rate in a small number of matches may be due to chance.",
+        "A bot that wins against one opponent may lose against a different style of opponent."
+      ],
+      "feedback": {
+        "correct": "You tested your idea fairly, compared the evidence and made a justified improvement.",
+        "tryAgain": "Check that both versions faced the same opponents for the same number of matches.",
+        "reflection": "What new opponent would you design to challenge your bot's strongest strategy?"
+      },
+      "successCriteria": [
+        "I can run simulations against more than one baseline bot.",
+        "I can compare win, loss and draw rates.",
+        "I can use move frequencies or prediction accuracy to explain a result.",
+        "I can compare two saved versions and explain a change.",
+        "I can describe why a test result does not prove a strategy is always best."
+      ],
+      "extensionTasks": [
+        "Build a round-robin tournament with three or more student bots.",
+        "Explore how changing the number of matches affects confidence in a comparison.",
+        "Create a bot that detects when an opponent changes behaviour and adapts its strategy.",
+        "Write a short strategy guide explaining which bot is suited to which opponent."
+      ],
+      "yearAdaptations": {
+        "3": "Take part in a small class tournament and compare simple win/loss totals.",
+        "4": "Run repeated tests against two opponents and present the results in a chart.",
+        "5": "Compare rates and move frequencies across several opponents; save two versions.",
+        "6": "Design a fair evaluation, compare multiple versions, interpret prediction accuracy and discuss sample size and limitations."
+      },
+      "assessmentEvidence": ["Simulation report", "Two saved bot versions", "Comparison table or chart", "Short championship presentation"]
+    }
+  ]
+}

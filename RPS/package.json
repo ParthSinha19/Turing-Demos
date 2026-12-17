@@ -1,0 +1,36 @@
+
+{
+  "name": "rps-bot-creator-studio",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An integrated Rock-Paper-Scissors bot creation and KS2 learning application.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "test:engine": "node --test tests/game.test.js tests/bots.test.js tests/simulation.test.js",
+    "test:sandbox": "node --test tests/programmer-sandbox.test.js",
+    "test:curriculum": "node --test tests/curriculum.test.js"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@react-three/fiber": "^8.17.10",
+    "framer-motion": "^11.2.10",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "vite": "^5.4.21"
+  }
+}
