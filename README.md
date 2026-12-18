@@ -1,63 +1,159 @@
-# AI & Machine Learning Labs
+# Turing Demos
 
-**Learn AI by building it, training it, and breaking it.**
+**Explore. Experiment. Build. Understand.**
 
-A collection of interactive, browser-based AI and machine learning projects designed to make complex concepts accessible through hands-on experimentation. Built for classroom activities, educational demonstrations, and students exploring how intelligent systems work.
+Turing Demos is a collection of interactive, browser-based educational projects designed to make computer science, artificial intelligence and emerging technologies accessible through hands-on learning.
+
+The repository brings together interactive labs, simulations, games and visual experiments that encourage students to explore how technology works by building, testing and experimenting with their own ideas.
+
+Designed for classroom activities, guided demonstrations and independent exploration, these projects turn abstract computing concepts into practical learning experiences.
 
 ## Projects
 
-### 1. Chatbot Lab
+The repository is organised into individual project folders, each focusing on a particular area of computing and technology.
 
-**Build Your Own Chatbot | Ages 9–11**
+### 1. AI & Machine Learning Labs
 
-Create and customise a chatbot, teach it new information, and explore how conversational AI responds to different prompts.
+Explore artificial intelligence and machine learning through interactive experiments.
 
-* Runs in the browser using Transformers.js.
-* Uses a lightweight language model running on the student's device.
-* Includes interactive challenges, an AI detective activity, and reflection exercises.
+- **Chatbot Lab** – Build and customise a chatbot.
+- **Image Recognition & Regression Lab** – Train models and explore predictions.
+- **Recommendation Lab** – Understand how algorithms learn user preferences.
 
-[View Chatbot Lab](./Chatbot/)
+### 2. Programming & Computational Thinking
 
-### 2. Image Recognition and Regression Lab
+Learn programming concepts through interactive challenges, visual experiments and logic-based activities.
 
-**Train Your Own AI | Hands-on Machine Learning**
+- Explore programming fundamentals and logical reasoning.
+- Understand algorithms through practical demonstrations.
+- Experiment with conditions, sequences, loops and problem-solving.
 
-Explore image recognition and basic predictive modelling through interactive experiments. Train models using images of hands and fists, then experiment with a simple predictor to discover how data influences decisions.
+### 3. Algorithms & Data Structures
 
-* Experiment with training data and model predictions.
-* Explore image recognition and regression concepts.
-* Understand independent variables, target variables, and the importance of data quality.
+Discover how algorithms process information and solve problems.
 
-[View Image Recognition and Regression Lab](./Image_Recognition_and_Regression/)
+- Explore searching and sorting algorithms.
+- Understand graph traversal and pathfinding.
+- Visualise how different algorithms approach the same problem.
 
-### 3. Recommendation Lab
+### 4. Robotics & Simulations
 
-**Can an Algorithm Learn Your Taste? | Ages 13–16**
+Explore robotics and engineering through interactive virtual environments.
 
-Build a personalised movie feed by rating films and watching a content-based recommendation algorithm adapt to your preferences.
+- Experiment with robotic systems and movement.
+- Understand sensors, components and automation.
+- Build, test and investigate simulated machines.
 
-* Discover taste vectors and Euclidean distance.
-* Add movies and compare recommendations with classmates.
-* Explore personalisation, similarity, and the limitations of recommendation systems.
+### 5. Games & Interactive Projects
 
-[View Recommendation Lab](./Recommender_System/)
+Learn through games, interactive challenges and creative digital experiences.
+
+- Explore game logic and decision-making.
+- Experiment with rules, strategies and game engines.
+- Understand how intelligent agents interact with their environments.
+
+*Additional projects and learning experiences will be added as the collection grows.*
 
 ## Learning Philosophy
 
-These projects encourage students to learn by experimenting rather than simply observing. Students can modify data, challenge predictions, and see how their choices influence the results.
+Turing Demos is built around one central idea:
 
-The goal is not to build perfect models, but to understand **how AI works, why it makes mistakes, and how humans can use it responsibly.**
+**Students learn technology best when they can interact with it, question it and experiment with it.**
+
+Rather than simply presenting finished concepts, our projects encourage students to:
+
+- **Build:** Create systems, models and interactive experiences.
+- **Experiment:** Change inputs, parameters and underlying rules.
+- **Investigate:** Observe how systems behave and why.
+- **Challenge:** Test assumptions, identify limitations and investigate failures.
+- **Reflect:** Connect practical experiences to the underlying computer science concepts.
+
+The objective is not just to teach students how to use technology, but to help them understand how it works.
+
+## Technology
+
+Projects use a range of modern web technologies, depending on their individual requirements.
+
+Common technologies include:
+
+- HTML5 and CSS3
+- JavaScript
+- Three.js for interactive 3D environments
+- Transformers.js for browser-based AI experiments
+- Machine learning libraries and visualisation tools
+- Vite for development and project builds
+
+Most projects are designed to run directly in a modern web browser.
 
 ## Getting Started
 
-Each project has its own folder containing the relevant source files and documentation. Open the corresponding folder and follow its `README.md` for setup instructions and further details.
+### Explore the projects
 
-Most activities run directly in a modern web browser, with minimal setup required.
+1. Clone or download this repository.
+2. Open the project folder you want to explore.
+3. Read its individual `README.md` for instructions.
+4. Follow the setup instructions provided by that project.
 
-## Important Note
+### Running locally
 
-These projects are educational demonstrations, not production-grade AI systems. Some models and visualisations deliberately simplify real-world techniques to make underlying concepts easier to understand.
+For projects using Vite:
 
----
+```bash
+npm install
+npm run dev
+```
 
-*Built for curious minds. Driven by experimentation.*
+The development server will provide a local URL to open in your browser.
+
+**Note:** Not every project requires Node.js or a local development server. Refer to the individual project documentation for specific requirements.
+
+## Repository Structure
+
+```text
+Turing-Demos/
+│
+├── AI_Machine_Learning/
+│   ├── Chatbot/
+│   ├── Image_Recognition_and_Regression/
+│   └── Recommender_System/
+│
+├── Algorithms/
+│
+├── Programming/
+│
+├── Robotics/
+│
+├── Games/
+│
+└── README.md
+```
+
+*The structure above illustrates the intended organisation; individual folders may evolve as projects are developed.*
+
+## Educational Use
+
+These projects are developed primarily for educational purposes, including:
+
+- Primary and secondary school computing lessons.
+- Interactive classroom demonstrations.
+- Guided workshops and extracurricular activities.
+- Independent student exploration.
+- Introducing advanced computing concepts through simplified experiments.
+
+Some projects deliberately simplify real-world systems to make complex ideas easier to understand. They are educational demonstrations rather than production-grade software.
+
+## Contributing & Development
+
+Turing Demos is an evolving collection of educational experiments.
+
+Projects may be developed independently, with their own technologies, documentation and learning objectives. Each project should ideally include its own README with setup instructions, learning outcomes and guidance for use.
+
+## The Bigger Picture
+
+Technology should not be something students simply consume.
+
+It should be something they can question, investigate, create and understand.
+
+**Built for curious minds. Driven by experimentation.**
+
+*Part of the Turing Education learning ecosystem.*
