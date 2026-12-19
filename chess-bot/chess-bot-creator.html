@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chess Bot Creator — Build, Play and Test Your Own Chess Bots</title>
+<meta name="description" content="Learn chess and the basics of AI by building your own chess bots. Made for UK Years 3-6.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0c">
+<style>html{background:#0b0f0c;color:#f1f7ee}body{margin:0}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+<link rel="preload" href="vendor/fonts/lexend-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/chess.min.js"></script>
+<script src="backend/js/engine-adapter.js"></script>
+<script src="backend/js/bot-api.js"></script>
+<script src="backend/js/bots.js"></script>
+<script src="backend/js/block-interpreter.js"></script>
+<script src="backend/js/workshop-adapter.js"></script>
+<script src="backend/js/python-client.js"></script>
+<script src="backend/js/simulation.js"></script>
+<script src="backend/js/browser-entry.js"></script>
+<script src="vendor/board3d.bundle.js"></script>
+<script src="js/ui-kit.js"></script>
+<script src="js/board-view.js"></script>
+<script src="js/tutorial.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <header class="topbar">
+    <a class="logo" href="#welcome" aria-label="Chess Bot Creator, home"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14M7 21l1-5M17 21l-1-5M6 8V4h2v2h2V4h4v2h2V4h2v4l-2 3v5H8v-5z"/></svg></span><span>Chess Bot<br>Creator</span></a>
+    <div class="tools">
+      <button type="button" class="tool-btn" data-action="view" aria-label="Switch board view"></button>
+      <button type="button" class="tool-btn" data-action="sound" aria-label="Mute sound" aria-pressed="false"></button>
+      <button type="button" class="tool-btn" data-action="help" aria-label="Show the tutorial"></button>
+    </div>
+  </header>
+  <nav class="dock" aria-label="Main">
+    <a class="logo" href="#welcome" aria-label="Chess Bot Creator, home"><span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14M7 21l1-5M17 21l-1-5M6 8V4h2v2h2V4h4v2h2V4h2v4l-2 3v5H8v-5z"/></svg></span><span>Chess Bot<br>Creator</span></a>
+    <div id="nav"></div>
+    <div class="dock-tools">
+      <button type="button" class="tool-btn" data-action="view" aria-label="Switch board view"></button>
+      <button type="button" class="tool-btn" data-action="sound" aria-label="Mute sound" aria-pressed="false"></button>
+      <button type="button" class="tool-btn" data-action="help" aria-label="Show the tutorial"></button>
+    </div>
+  </nav>
+
+<main id="main" tabindex="-1">
+
+  <!-- ============================== HOME ============================== -->
+  <section class="view" id="view-welcome" aria-labelledby="homeTitle">
+    <div class="home-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Years 3–6 · Chess + AI</span>
+        <h1 id="homeTitle">Build a chess robot. <span class="hl">Teach it to think.</span></h1>
+        <p class="lead">Learn chess, make your own bot, then watch it play against other bots.</p>
+        <div class="cta">
+          <button type="button" class="btn btn-primary btn-lg" onclick="startTutorial()"><span data-ic="play"></span> Start the tutorial</button>
+          <button type="button" class="btn btn-lg" onclick="go('arena')"><span data-ic="pawn"></span> Play chess</button>
+        </div>
+        <p style="margin-top:14px"><button type="button" class="link-btn" onclick="watchDemo()">Or watch two bots play →</button></p>
+      </div>
+      <div class="hero-stage" id="heroStage">
+        <div class="hero-bubble say"><div class="say-bubble" style="border-radius:18px 18px 6px 18px"><span class="say-name">Rookie</span>Hi! I'm Rookie. I can't wait to learn from you!</div></div>
+      </div>
+    </div>
+
+    <div class="next-card" id="nextCard"></div>
+
+    <div class="tiles">
+      <button type="button" class="tile" onclick="go('arena')"><span class="ti"><span data-ic="pawn"></span></span><h3>Play</h3><p>Play chess yourself, or watch two bots battle.</p></button>
+      <button type="button" class="tile" onclick="go('workshop')"><span class="ti"><span data-ic="wrench"></span></span><h3>Build</h3><p>Create a bot with easy settings, blocks or Python.</p></button>
+      <button type="button" class="tile" onclick="go('lab')"><span class="ti"><span data-ic="flask"></span></span><h3>Lab</h3><p>Test your bot and see how it thinks.</p></button>
+      <button type="button" class="tile" onclick="go('tournament')"><span class="ti"><span data-ic="trophy"></span></span><h3>Tournament</h3><p>Bots play each other. Crown a champion!</p></button>
+    </div>
+  </section>
+
+  <!-- ============================== ARENA ============================== -->
+  <section class="view" id="view-arena" aria-labelledby="arenaTitle">
+    <div class="view-head"><div><h2 id="arenaTitle">Chess Arena</h2><p>Tap a piece, then tap a green dot. Drag the board to spin it.</p></div></div>
+    <div class="arena">
+      <div class="arena-board">
+        <div class="player-bar" id="barTop"></div>
+        <div class="board-frame">
+          <div id="boardHost" class="board-host"><div id="board" class="bv-flat"></div></div>
+          <div class="board-tools">
+            <button type="button" class="tool-btn" onclick="flipBoard()" aria-label="Flip the board"><span data-ic="flip"></span></button>
+            <button type="button" class="tool-btn" onclick="resetBoardView()" aria-label="Reset the camera" id="camBtn"><span data-ic="cube"></span></button>
+          </div>
+          <div class="promo" id="promoBox" hidden role="dialog" aria-label="Choose a piece"><div class="promo-card"><b>Your pawn made it! Pick a piece:</b><div class="promo-row" id="promoRow"></div></div></div>
+          <div class="result" id="resultBox" hidden role="dialog" aria-live="polite"></div>
+        </div>
+        <div class="player-bar" id="barBottom"></div>
+      </div>
+
+      <aside class="side" aria-label="Game controls">
+        <div class="turn-card" id="turnCard"><span class="turn-dot" id="turnDot"></span><div><div class="status" id="statusLine">White to move</div></div></div>
+
+        <div>
+          <p class="panel-title">Play against</p>
+          <div class="opp-grid" id="oppGrid"></div>
+          <select id="opponentSelect" class="sr-only" aria-label="Opponent" onchange="newGame()" tabindex="-1">
+            <option value="human">Human vs Human</option>
+            <option value="random">Human vs Random Bot</option>
+            <option value="strategic">Human vs Strategic Bot</option>
+            <option value="minimax">Human vs Minimax Bot</option>
+            <option value="myBot">Human vs My Bot</option>
+            <option value="botVsBot">Watch Bot vs Bot</option>
+          </select>
+        </div>
+
+        <div id="botBattleControls" class="bot-battle" style="display:none">
+          <div class="field-row" style="margin-top:0">
+            <label>White bot <select id="whiteBotSelect"><option value="myBot">My Bot</option><option value="strategic">Strategic Bot</option><option value="random">Random Bot</option><option value="minimax">Minimax Bot</option></select></label>
+            <label>Black bot <select id="blackBotSelect"><option value="strategic">Strategic Bot</option><option value="myBot">My Bot</option><option value="random">Random Bot</option><option value="minimax">Minimax Bot</option></select></label>
+          </div>
+          <button type="button" class="btn small btn-primary" onclick="runArenaBotBattle()"><span data-ic="play"></span> Run bot match</button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary wide" onclick="newGame()"><span data-ic="refresh"></span> New game</button>
+          <button type="button" class="btn" onclick="undoMove()"><span data-ic="undo"></span> Undo</button>
+          <button type="button" class="btn btn-warn" onclick="showHint()"><span data-ic="bulb"></span> Hint</button>
+          <button type="button" class="btn btn-ghost wide" onclick="replayLastGame()"><span data-ic="play"></span> Replay game</button>
+        </div>
+
+        <div class="say"><div class="say-av rookie-bob" id="sayAv"></div><div class="say-bubble"><span class="say-name">Rookie says</span><div class="reasoning" id="reasoningBox" aria-live="polite" style="color:var(--ink)">Tap a piece to see where it can go. Green dots are safe moves. Red rings are captures.</div></div></div>
+
+        <div><p class="panel-title">Moves</p><div class="moves" id="moveHistory">No moves yet.</div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================= WORKSHOP ============================= -->
+  <section class="view" id="view-workshop" aria-labelledby="workTitle">
+    <div class="view-head"><div><h2 id="workTitle">Bot Workshop</h2><p>Pick how you want to build, then teach your bot what to do.</p></div></div>
+    <div class="workshop">
+      <div>
+        <div class="mode-tabs" role="tablist" aria-label="Bot creation modes">
+          <div class="tab active" role="tab" aria-selected="true" tabindex="0" data-mode="assisted" onclick="setMode('assisted')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setMode('assisted')}"><span class="t1"><span data-ic="sparkles"></span> Assisted <span class="lvl">Start here</span></span><span class="t2">Pick from simple choices. Hints included!</span></div>
+          <div class="tab" role="tab" aria-selected="false" tabindex="0" data-mode="barebones" onclick="setMode('barebones')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setMode('barebones')}"><span class="t1"><span data-ic="blocks"></span> Blocks <span class="lvl">BARE-BONES</span></span><span class="t2">Snap strategy blocks and IF rules together.</span></div>
+          <div class="tab" role="tab" aria-selected="false" tabindex="0" data-mode="programmer" onclick="setMode('programmer')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setMode('programmer')}"><span class="t1"><span data-ic="code"></span> Programmer <span class="lvl">Python</span></span><span class="t2">Write real Python code for your bot's brain.</span></div>
+        </div>
+
+        <div id="modeAssisted">
+          <div class="step" style="margin-top:0">
+            <div class="step-head"><span class="step-num">1</span><h3>When your bot can capture something…</h3></div>
+            <div class="components">
+              <div class="chip" role="button" tabindex="0" data-choice="captureRule:capture-best" onclick="toggleChip(this,'assisted','capture-best')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip(this,'assisted','capture-best')}"><span class="ci"><span data-ic="sword"></span></span>Capture the best piece<small>Always take the most valuable piece.</small></div>
+              <div class="chip" role="button" tabindex="0" data-choice="captureRule:capture-safe" onclick="toggleChip(this,'assisted','capture-safe')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip(this,'assisted','capture-safe')}"><span class="ci"><span data-ic="shield"></span></span>Only capture if safe<small>Don't lose a piece in return.</small></div>
+              <div class="chip" role="button" tabindex="0" data-choice="captureRule:avoid-capture" onclick="toggleChip(this,'assisted','avoid-capture')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip(this,'assisted','avoid-capture')}"><span class="ci"><span data-ic="x"></span></span>Avoid captures<small>Play peacefully.</small></div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="step-num">2</span><h3>If there is nothing to capture…</h3></div>
+            <div class="components">
+              <div class="chip" role="button" tabindex="0" data-choice="fallbackRule:center" onclick="toggleChip(this,'assisted','center')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip(this,'assisted','center')}"><span class="ci"><span data-ic="target"></span></span>Move toward the centre<small>The middle of the board is powerful.</small></div>
+              <div class="chip" role="button" tabindex="0" data-choice="fallbackRule:develop" onclick="toggleChip(this,'assisted','develop')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip(this,'assisted','develop')}"><span class="ci"><span data-ic="sparkles"></span></span>Develop knights and bishops<small>Get your pieces out to play.</small></div>
+              <div class="chip" role="button" tabindex="0" data-choice="fallbackRule:random" onclick="toggleChip(this,'assisted','random')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChip(this,'assisted','random')}"><span class="ci"><span data-ic="dice"></span></span>Pick randomly<small>Any legal move. Surprise!</small></div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="step-num">3</span><h3>Safety settings</h3></div>
+            <div class="toggles">
+              <label class="switch"><input id="settingProtectValuable" type="checkbox" checked onchange="updateAssistedToggle('protectValuablePieces',this.checked)"><span class="track"></span><span>Protect valuable pieces</span></label>
+              <label class="switch"><input id="settingAvoidAttacked" type="checkbox" checked onchange="updateAssistedToggle('avoidAttackedSquares',this.checked)"><span class="track"></span><span>Avoid attacked squares</span></label>
+              <label class="switch"><input id="settingProtectKing" type="checkbox" checked onchange="updateAssistedToggle('protectKing',this.checked)"><span class="track"></span><span>Protect the king</span></label>
+            </div>
+            <div class="hint-box"><span data-ic="bulb"></span><span>Good bots usually capture safely, then develop their pieces!</span></div>
+          </div>
+        </div>
+
+        <div id="modeBarebones" style="display:none">
+          <div class="step" style="margin-top:0">
+            <div class="step-head"><span class="step-num">1</span><h3>Pick strategy blocks</h3></div>
+            <p class="reasoning" style="margin-bottom:12px">Tap a block or drag it into your workspace. Your bot tries them in order.</p>
+            <div class="components">
+              <div class="chip" draggable="true" ondragstart="drag(event)" data-label="Capture best piece" onclick="addStrategyChip(this.dataset.label)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addStrategyChip(this.dataset.label)}" role="button" tabindex="0" id="c1"><span class="ci"><span data-ic="sword"></span></span>Capture best piece</div>
+              <div class="chip" draggable="true" ondragstart="drag(event)" data-label="Capture safely" onclick="addStrategyChip(this.dataset.label)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addStrategyChip(this.dataset.label)}" role="button" tabindex="0" id="c2"><span class="ci"><span data-ic="shield"></span></span>Capture safely</div>
+              <div class="chip" draggable="true" ondragstart="drag(event)" data-label="Move to center" onclick="addStrategyChip(this.dataset.label)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addStrategyChip(this.dataset.label)}" role="button" tabindex="0" id="c3"><span class="ci"><span data-ic="target"></span></span>Move to centre</div>
+              <div class="chip" draggable="true" ondragstart="drag(event)" data-label="Develop pieces" onclick="addStrategyChip(this.dataset.label)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addStrategyChip(this.dataset.label)}" role="button" tabindex="0" id="c4"><span class="ci"><span data-ic="sparkles"></span></span>Develop pieces</div>
+              <div class="chip" draggable="true" ondragstart="drag(event)" data-label="Prefer low-risk moves" onclick="addStrategyChip(this.dataset.label)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addStrategyChip(this.dataset.label)}" role="button" tabindex="0" id="c5"><span class="ci"><span data-ic="shield"></span></span>Prefer low-risk moves</div>
+              <div class="chip" draggable="true" ondragstart="drag(event)" data-label="Protect king" onclick="addStrategyChip(this.dataset.label)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addStrategyChip(this.dataset.label)}" role="button" tabindex="0" id="c6"><span class="ci"><span data-ic="crown"></span></span>Protect king</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="step-num">2</span><h3>Your workspace</h3></div>
+            <div class="workspace" id="dropzone" ondrop="drop(event)" ondragover="dragOver(event)" ondragleave="dragLeave(event)">Drop strategy blocks here, in the order your bot should try them.</div>
+          </div>
+          <section class="rule-builder" aria-labelledby="ruleBuilderTitle">
+            <h4 id="ruleBuilderTitle">Build an IF rule</h4>
+            <p>Say what your bot should check, then what it should prefer.</p>
+            <div class="sentence">
+              <span class="kw">IF</span>
+              <label><span class="sr-only">First fact</span><select id="ruleConditionA">
+                <option value="pieceUnderThreat">my piece is under threat</option>
+                <option value="moveIsCapture">this move captures</option>
+                <option value="moveIsSafe">this move is safe</option>
+                <option value="destinationProtected">the destination is protected</option>
+                <option value="destinationAttacked">the destination is attacked</option>
+                <option value="givesCheck">this move gives check</option>
+                <option value="pieceIsPawn">the moving piece is a pawn</option>
+                <option value="pieceIsKnight">the moving piece is a knight</option>
+                <option value="moveToCentre">the move heads toward the centre</option>
+                <option value="materialAhead">my side is ahead in material</option>
+              </select></label>
+              <label><span class="sr-only">Logic</span><select id="ruleLogic" onchange="onRuleLogicChange()" style="min-width:100px"><option value="and">AND</option><option value="or">OR</option><option value="not">NOT</option></select></label>
+              <label><span class="sr-only">Second fact</span><select id="ruleConditionB">
+                <option value="moveIsSafe">this move is safe</option>
+                <option value="moveIsCapture">this move captures</option>
+                <option value="pieceUnderThreat">my piece is under threat</option>
+                <option value="destinationProtected">the destination is protected</option>
+                <option value="destinationAttacked">the destination is attacked</option>
+                <option value="givesCheck">this move gives check</option>
+                <option value="pieceIsPawn">the moving piece is a pawn</option>
+                <option value="pieceIsKnight">the moving piece is a knight</option>
+                <option value="moveToCentre">the move heads toward the centre</option>
+                <option value="materialAhead">my side is ahead in material</option>
+              </select></label>
+            </div>
+            <div class="sentence">
+              <span class="kw then">THEN</span>
+              <label><span class="sr-only">Then prefer</span><select id="ruleThenStrategy">
+                <option value="moveToSafety">move to safety</option>
+                <option value="preferSafeCaptures">prefer safe captures</option>
+                <option value="captureHighestValue">capture the highest-value piece</option>
+                <option value="preferChecks">prefer checks</option>
+                <option value="moveToCenter">move toward the centre</option>
+                <option value="developMinorPieces">develop minor pieces</option>
+                <option value="protectValuablePieces">protect valuable pieces</option>
+                <option value="protectKing">protect the king</option>
+                <option value="avoidAttackedSquares">avoid attacked squares</option>
+                <option value="preferLowRisk">prefer low-risk moves</option>
+              </select></label>
+            </div>
+            <div class="sentence">
+              <span class="kw else">ELSE</span>
+              <label><span class="sr-only">Else prefer</span><select id="ruleElseStrategy">
+                <option value="">nothing extra</option>
+                <option value="moveToCenter">move toward the centre</option>
+                <option value="preferSafeCaptures">prefer safe captures</option>
+                <option value="preferChecks">prefer checks</option>
+                <option value="developMinorPieces">develop minor pieces</option>
+                <option value="protectKing">protect the king</option>
+                <option value="preferLowRisk">prefer low-risk moves</option>
+              </select></label>
+            </div>
+            <details class="adv"><summary>More options</summary><div class="adv-body field-row" style="margin:0">
+              <label>REPEAT <select id="ruleRepeat"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+              <label>Priority (1–10) <input id="rulePriority" type="number" min="1" max="10" value="8" style="width:96px"></label>
+            </div></details>
+            <button type="button" class="btn btn-primary small" style="margin-top:14px" onclick="addStructuredRule()"><span data-ic="check"></span> Add rule to my bot</button>
+            <div id="ruleFeedback" class="reasoning" aria-live="polite" style="margin-top:10px">Rules are checked before your bot can be saved.</div>
+            <div id="structuredRules" class="structured-rules" aria-live="polite">No IF rules added yet.</div>
+          </section>
+          <button type="button" class="btn btn-ghost small" style="margin-top:16px" onclick="clearBarebones()"><span data-ic="x"></span> Clear workspace</button>
+        </div>
+
+        <div id="modeProgrammer" style="display:none">
+          <div class="python-note"><span data-ic="info"></span><span>Python bots run in a safe, separate runner on this computer. If testing says it can't connect, ask your teacher to start the runner.</span></div>
+          <label class="field" for="pythonChallengeSelect">Python challenge
+            <select id="pythonChallengeSelect" onchange="loadPythonChallenge()"><option value="">Loading challenges…</option></select></label>
+          <div id="pythonChallengeInfo" class="reasoning" aria-live="polite" style="margin:12px 0">Choose a challenge to load its starter code, hint and success checks.</div>
+          <div class="editor"><div class="editor-bar"><i></i><i></i><i></i><span style="margin-left:6px">choose_move.py</span></div>
+          <textarea class="codearea" id="codeArea" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor. Press Escape then Tab to leave the editor.">def choose_move(position):
+    legal_moves = position["legal_moves"]
+
+    for move in legal_moves:
+        if move["is_capture"] and move["is_safe"]:
+            return move["uci"]
+
+    for move in legal_moves:
+        if move["is_safe"]:
+            return move["uci"]
+
+    return legal_moves[0]["uci"]</textarea></div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn btn-primary" onclick="testCode()"><span data-ic="play"></span> Run test</button><span class="reasoning" style="font-size:.84rem">Tab adds spaces. Press Esc, then Tab, to leave the editor.</span></div>
+          <div class="code-out reasoning" id="codeFeedback" aria-live="polite">Press <b>Run test</b> to check your function.</div>
+          <details class="adv"><summary>Teacher settings</summary><div class="adv-body"><label class="field" for="pythonEndpoint">Python runner address
+            <input id="pythonEndpoint" type="url" value="http://127.0.0.1:8765/api/bots/python/run"></label></div></details>
+        </div>
+      </div>
+
+      <aside class="botcard" aria-label="Your bot">
+        <div class="face" id="botFace"></div>
+        <div class="field"><label for="botName" class="sr-only">Bot name</label><input id="botName" type="text" maxlength="40" value="My Bot" aria-label="Bot name" oninput="renderBotCard()" style="text-align:center;font-weight:800;font-size:1.1rem"></div>
+        <div class="kind"><span class="pill" id="botKind">Easy bot</span></div>
+        <div class="looks" id="lookRow" role="group" aria-label="Choose a face"></div>
+        <div class="looks" id="colorRow" role="group" aria-label="Choose a colour"></div>
+        <div class="bars" id="botBars"></div>
+        <div class="save-row">
+          <button type="button" class="btn btn-primary" onclick="saveBot()"><span data-ic="save"></span> Save my bot</button>
+          <div class="save-msg reasoning" id="saveMsg" aria-live="polite"></div>
+          <label class="field">Saved bots
+            <select id="savedBotsSelect"><option value="">Current unsaved design</option></select></label>
+          <button type="button" class="btn btn-ghost small" onclick="loadSelectedBot()">Load selected</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================================ LAB ================================ -->
+  <section class="view" id="view-lab" aria-labelledby="labTitle">
+    <div class="view-head"><div><h2 id="labTitle">Training Lab</h2><p>Make your bot play lots of games and see how it does. Colours swap each game to keep it fair.</p></div></div>
+    <div class="two">
+      <div class="card">
+        <p class="panel-title">Your bot</p>
+        <div id="labBotSummary" class="reasoning">No bot saved yet. Build one in the Workshop!</div>
+        <div class="field-row">
+          <label>Play against <select id="labOpponent"><option value="random">Random Bot</option><option value="strategic">Strategic Bot</option><option value="minimax">Minimax Bot</option></select></label>
+          <label>Games <select id="labGames"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" onclick="runLabBenchmark()"><span data-ic="flask"></span> Run the test</button>
+          <button type="button" class="btn btn-ghost" onclick="go('arena');document.getElementById('opponentSelect').value='myBot';newGame()"><span data-ic="pawn"></span> Play my bot</button>
+        </div>
+      </div>
+      <div class="card">
+        <p class="panel-title">Results</p>
+        <div class="reasoning" id="labResults" aria-live="polite">Choose an opponent and press <b>Run the test</b>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= TOURNAMENT ============================= -->
+  <section class="view" id="view-tournament" aria-labelledby="tourTitle">
+    <div class="view-head"><div><h2 id="tourTitle">Bot Tournament</h2><p>Your bot plays Random, Strategic and Minimax. Every pair plays twice and swaps colours.</p></div></div>
+    <div class="card">
+      <div class="vs-row" id="tourField"></div>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+        <button type="button" class="btn btn-primary btn-lg" onclick="runTournament()"><span data-ic="trophy"></span> Start tournament</button>
+        <button type="button" class="btn btn-ghost btn-lg" onclick="go('arena');document.getElementById('opponentSelect').value='human';newGame();replayLastGame()">Replay first match</button>
+      </div>
+      <b id="botAName" class="sr-only">My Bot</b>
+      <div class="reasoning" id="tournamentResult" aria-live="polite" style="margin-top:20px"></div>
+    </div>
+  </section>
+
+  <!-- ============================== MISSIONS ============================== -->
+  <section class="view" id="view-curriculum" aria-labelledby="missTitle">
+    <div class="view-head"><div><h2 id="missTitle">Missions</h2><p>Six missions take you from the chessboard to your own champion bot.</p></div></div>
+    <div class="missions">
+      <div>
+        <div class="m-progress"><div class="progress" role="progressbar" aria-label="Missions complete" aria-valuemin="0" aria-valuemax="6"><div id="progBar"></div></div><span class="pill" id="progText">0 / 6</span></div>
+        <div class="m-list" id="missionList"></div>
+      </div>
+      <div class="card m-detail" id="missionDetail"></div>
+    </div>
+  </section>
+
+  <p class="app-footer">Chess Bot Creator · real chess rules, real bot brains · made for Years 3–6</p>
+</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+const BACKEND = window.ChessBotBackend;
+if (!BACKEND) throw new Error('Chess Bot Creator backend failed to load. Check the script paths in the HTML file.');
+UI.mountSprite();
+
+const views = ['welcome', 'arena', 'workshop', 'lab', 'tournament', 'curriculum'];
+const labels = { welcome: 'Home', arena: 'Play', workshop: 'Build', lab: 'Lab', tournament: 'Tournament', curriculum: 'Missions' };
+const navIcons = { welcome: 'home', arena: 'pawn', workshop: 'wrench', lab: 'flask', tournament: 'trophy', curriculum: 'flag' };
+const nav = document.getElementById('nav');
+const DEFAULT_PYTHON_ENDPOINT = 'http://127.0.0.1:8765/api/bots/python/run';
+const RESCUE_FEN = '8/4r1k1/8/8/4R3/8/5PPP/6K1 w - - 0 1';
+const PYTHON_STARTER = `def choose_move(position):
+    legal_moves = position["legal_moves"]
+
+    for move in legal_moves:
+        if move["is_capture"] and move["is_safe"]:
+            return move["uci"]
+
+    for move in legal_moves:
+        if move["is_safe"]:
+            return move["uci"]
+
+    return legal_moves[0]["uci"]`;
+const PIECE_NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const PIECE_GLYPH = { p: '\u265F', n: '\u265E', b: '\u265D', r: '\u265C', q: '\u265B', k: '\u265A' };
+const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+function delay(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+function toast(message) { UI.toast(message); }
+function hydrateIcons(scope) {
+  (scope || document).querySelectorAll('[data-ic]').forEach((el) => {
+    el.outerHTML = UI.icon(el.dataset.ic);
+  });
+}
+function readSave() {
+  const defaults = {
+    mode: 'assisted', assistedChoices: { captureRule: 'capture-safe', fallbackRule: 'center', protectValuablePieces: true, avoidAttackedSquares: true, protectKing: true },
+    barebonesOrder: [], structuredRules: [], code: PYTHON_STARTER, pythonEndpoint: DEFAULT_PYTHON_ENDPOINT,
+    missionsDone: {}, assessmentPassed: {}, demoCompleted: {}, savedBots: [], activeBotId: null,
+    botLook: { c: 0, v: 1 }, tutorialDone: false
+  };
+  try {
+    const raw = localStorage.getItem('chessBotCreatorSave');
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    return { ...defaults, ...parsed,
+      assistedChoices: { ...defaults.assistedChoices, ...(parsed.assistedChoices || {}) },
+      barebonesOrder: Array.isArray(parsed.barebonesOrder) ? parsed.barebonesOrder : [],
+      structuredRules: Array.isArray(parsed.structuredRules) ? parsed.structuredRules : [],
+      savedBots: Array.isArray(parsed.savedBots) ? parsed.savedBots : [],
+      botLook: { ...defaults.botLook, ...(parsed.botLook || {}) }
+    };
+  } catch (_) {
+    return defaults;
+  }
+}
+let saveData = readSave();
+let pythonChallenges = [];
+function persist() {
+  try { localStorage.setItem('chessBotCreatorSave', JSON.stringify(saveData)); }
+  catch (error) { toast('Browser storage is unavailable. Changes may not survive a refresh.'); }
+}
+
+/* ---------- Navigation ---------- */
+function go(view) {
+  if (!views.includes(view)) view = 'welcome';
+  const changed = !document.getElementById(`view-${view}`).classList.contains('active');
+  views.forEach((name) => document.getElementById(`view-${name}`).classList.toggle('active', name === view));
+  [...nav.children].forEach((button) => {
+    const on = button.dataset.view === view;
+    button.classList.toggle('active', on);
+    if (on) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  });
+  if (location.hash !== `#${view}`) history.replaceState(null, '', `#${view}`);
+  if (changed) window.scrollTo({ top: 0 });
+  if (view === 'welcome') { renderHome(); ensureHero(); }
+  if (view === 'arena') requestAnimationFrame(renderBoard);
+  if (view === 'workshop') renderBotCard();
+  if (view === 'curriculum') renderMissions();
+  if (view === 'lab') renderLabSummary();
+  if (view === 'tournament') renderTournamentField();
+}
+views.forEach((view) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'nav-btn';
+  button.innerHTML = `${UI.icon(navIcons[view])}<span>${labels[view]}</span>`;
+  button.dataset.view = view;
+  button.onclick = () => { UI.sfx('click'); go(view); };
+  nav.appendChild(button);
+});
+window.addEventListener('hashchange', () => {
+  const view = location.hash.slice(1);
+  if (views.includes(view)) go(view);
+});
+
+/* ---------- Tools: sound, 3D / flat board, tutorial ---------- */
+function syncTools() {
+  const muted = UI.isMuted();
+  const is3D = BoardView.prefer3D && BoardView.supports3D;
+  document.querySelectorAll('[data-action="sound"]').forEach((b) => {
+    b.innerHTML = UI.icon(muted ? 'mute' : 'sound');
+    b.setAttribute('aria-pressed', String(muted));
+    b.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    b.title = muted ? 'Sound is off' : 'Sound is on';
+  });
+  document.querySelectorAll('[data-action="view"]').forEach((b) => {
+    b.innerHTML = UI.icon(is3D ? 'grid' : 'cube');
+    b.setAttribute('aria-label', is3D ? 'Switch to the flat board' : 'Switch to the 3D board');
+    b.title = is3D ? 'Switch to the flat board' : (BoardView.supports3D ? 'Switch to the 3D board' : '3D is not available on this device');
+    b.disabled = !BoardView.supports3D;
+  });
+  document.querySelectorAll('[data-action="help"]').forEach((b) => { b.innerHTML = UI.icon('help'); b.title = 'Show the tutorial'; });
+  const cam = document.getElementById('camBtn');
+  if (cam) cam.style.display = is3D ? '' : 'none';
+}
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action]');
+  if (!button) return;
+  const action = button.dataset.action;
+  if (action === 'sound') { UI.setMuted(!UI.isMuted()); if (!UI.isMuted()) UI.sfx('pop'); syncTools(); }
+  if (action === 'view') { BoardView.prefer3D = !BoardView.prefer3D; syncTools(); }
+  if (action === 'help') startTutorial();
+});
+
+/* ---------- Bot profiles ---------- */
+function pythonEndpoint() {
+  const input = document.getElementById('pythonEndpoint');
+  const value = (input?.value || saveData.pythonEndpoint || DEFAULT_PYTHON_ENDPOINT).trim();
+  return value || DEFAULT_PYTHON_ENDPOINT;
+}
+function currentBotProfile() {
+  const name = (document.getElementById('botName')?.value || 'My Bot').trim() || 'My Bot';
+  const look = { ...saveData.botLook };
+  if (saveData.mode === 'assisted') {
+    const choices = saveData.assistedChoices || {};
+    const captureRule = choices.captureRule || 'capture-safe';
+    const fallbackRule = choices.fallbackRule || 'center';
+    return {
+      id: 'current-bot', name, level: 'basic', mode: 'assisted', look,
+      settings: {
+        randomLegalMove: fallbackRule === 'random',
+        preferCaptures: captureRule !== 'avoid-capture',
+        safeCaptures: captureRule === 'capture-safe',
+        protectValuablePieces: choices.protectValuablePieces !== false,
+        prioritiseCentre: fallbackRule === 'center',
+        developMinorPieces: fallbackRule === 'develop',
+        avoidAttackedSquares: choices.avoidAttackedSquares !== false,
+        protectKing: choices.protectKing !== false
+      }
+    };
+  }
+  if (saveData.mode === 'barebones') {
+    const editorState = {
+      barebonesOrder: [...(saveData.barebonesOrder || [])],
+      structuredRules: (saveData.structuredRules || []).map((rule) => ({ ...rule }))
+    };
+    const compiled = BACKEND.Workshop.compileBarebonesProgram(editorState);
+    return {
+      id: 'current-block-bot', name, level: 'blocks', mode: 'barebones', look,
+      program: compiled.program, editorState, fallback: 'preferLowRisk'
+    };
+  }
+  return {
+    id: 'current-python-bot', name, level: 'python', mode: 'programmer', look,
+    code: document.getElementById('codeArea')?.value || saveData.code || PYTHON_STARTER,
+    endpoint: pythonEndpoint(), timeoutMs: 3500
+  };
+}
+function activeBotProfile() {
+  const stored = saveData.savedBots.find((bot) => bot.id === saveData.activeBotId);
+  return stored || currentBotProfile();
+}
+function createBot(profile) {
+  return BACKEND.Simulation.createBotFromProfile(profile, { fetch: window.fetch.bind(window) });
+}
+function activeBot() { return createBot(activeBotProfile()); }
+function safeActiveProfile() {
+  try { return activeBotProfile(); } catch (_) { return { name: 'My Bot', level: 'basic', mode: 'assisted', look: saveData.botLook, settings: {} }; }
+}
+function avatarHTML(key, profile) {
+  if (key === 'myBot') return UI.avatarFor('myBot', (profile || safeActiveProfile()).look || saveData.botLook);
+  return UI.avatarFor(key);
+}
+
+/* ---------- Chess engine and board ---------- */
+let engine = new BACKEND.Engine.ChessEngine();
+let selected = null;
+let legalTargets = [];
+let hintSquares = [];
+let opponentType = 'human';
+let matchToken = 0;
+let botBattleController = null;
+let replayTimer = null;
+let replayMoves = [];
+let replayFen = null;
+let lastMatchResult = null;
+let resultShown = false;
+let mainView = null;
+let orientation = 'w';
+
+const OPPONENTS = [
+  { v: 'human', label: 'A friend', key: 'human' },
+  { v: 'random', label: 'Random Bot', key: 'random' },
+  { v: 'strategic', label: 'Strategic Bot', key: 'strategic' },
+  { v: 'minimax', label: 'Minimax Bot', key: 'minimax' },
+  { v: 'myBot', label: 'My Bot', key: 'myBot' },
+  { v: 'botVsBot', label: 'Bot vs Bot', key: null }
+];
+function opponentName(choice) {
+  if (choice === 'myBot') return safeActiveProfile().name || 'My Bot';
+  return ({ random: 'Random Bot', strategic: 'Strategic Bot', minimax: 'Minimax Bot', human: 'Friend' })[choice] || 'Bot';
+}
+function renderOpponentTiles() {
+  const grid = document.getElementById('oppGrid');
+  grid.innerHTML = '';
+  OPPONENTS.forEach((o) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opp'; b.dataset.v = o.v;
+    b.setAttribute('aria-pressed', String(opponentType === o.v));
+    const av = o.v === 'botVsBot' ? `<span style="color:var(--g)">${UI.icon('swap')}</span>` : avatarHTML(o.key);
+    b.innerHTML = `<span class="oa">${av}</span><span>${o.v === 'myBot' ? escapeHTML(opponentName('myBot')) : o.label}</span>`;
+    b.onclick = () => setOpponent(o.v);
+    grid.appendChild(b);
+  });
+}
+function setOpponent(value) {
+  UI.sfx('click');
+  document.getElementById('opponentSelect').value = value;
+  newGame();
+}
+
+function ensureMainView() {
+  if (!mainView) {
+    mainView = new BoardView(document.getElementById('boardHost'), {
+      label: 'Chessboard', flatEl: document.getElementById('board'), onSquare: onSquareClick
+    });
+  }
+  return mainView;
+}
+function kingSquare(color) {
+  const rows = engine.board();
+  for (let r = 0; r < 8; r += 1) for (let f = 0; f < 8; f += 1) {
+    const p = rows[r][f];
+    if (p && p.type === 'k' && p.color === color) return 'abcdefgh'[f] + String(8 - r);
+  }
+  return null;
+}
+function boardMarks() {
+  const hist = engine.history();
+  const last = hist.length && hist[hist.length - 1].from ? [hist[hist.length - 1].from, hist[hist.length - 1].to] : [];
+  return { selected, targets: legalTargets, last, check: engine.isCheck() ? kingSquare(engine.turn()) : null, hint: hintSquares };
+}
+function targetsFor(square) {
+  const seen = new Set();
+  const list = [];
+  engine.legalMoves({ square }).forEach((m) => { if (!seen.has(m.to)) { seen.add(m.to); list.push({ sq: m.to, capture: m.is_capture }); } });
+  return list;
+}
+function renderBoard() {
+  ensureMainView().render(engine, boardMarks());
+  updateStatus();
+  renderMoveHistory();
+  renderPlayerBars();
+  checkGameEnd();
+}
+function setSay(text, mood) {
+  const box = document.getElementById('reasoningBox');
+  if (box) box.textContent = text;
+  const av = document.getElementById('sayAv');
+  if (av && mood && av.dataset.mood !== mood) { av.innerHTML = UI.rookie(mood); av.dataset.mood = mood; }
+}
+function renderMoveHistory() {
+  const element = document.getElementById('moveHistory');
+  if (!element) return;
+  const historyList = engine.history();
+  if (!historyList.length) { element.innerHTML = '<span class="empty">No moves yet.</span>'; return; }
+  let html = '<ol>';
+  for (let i = 0; i < historyList.length; i += 2) {
+    const a = historyList[i]; const b = historyList[i + 1];
+    html += `<li class="n">${i / 2 + 1}.</li><li class="m${i === historyList.length - 1 ? ' now' : ''}">${escapeHTML(a.san || a.uci)}</li><li class="m${b && i + 1 === historyList.length - 1 ? ' now' : ''}">${b ? escapeHTML(b.san || b.uci) : ''}</li>`;
+  }
+  element.innerHTML = html + '</ol>';
+  element.scrollTop = element.scrollHeight;
+}
+function updateStatus() {
+  const status = engine.status();
+  const turn = engine.turn();
+  const side = turn === 'w' ? 'White' : 'Black';
+  let text;
+  if (status.gameOver) text = status.state === 'checkmate' ? `Checkmate! ${status.winner === 'w' ? 'White' : 'Black'} wins` : status.message;
+  else if (opponentType === 'human') text = `${side} to move${status.inCheck ? ' — check!' : ''}`;
+  else if (opponentType === 'botVsBot') text = `${side} bot is thinking…`;
+  else text = turn === 'w' ? (status.inCheck ? 'Your turn — your king is in check!' : 'Your turn') : 'The bot is thinking…';
+  document.getElementById('statusLine').textContent = text;
+  document.getElementById('turnDot').className = `turn-dot ${turn === 'b' ? 'b' : ''}`;
+  document.getElementById('turnCard').classList.toggle('alert', status.inCheck || status.state === 'checkmate');
+}
+function capturedBy() {
+  const out = { w: [], b: [] };
+  engine.history().forEach((m) => { if (m.captured) out[m.color].push(m.captured); });
+  return out;
+}
+function renderPlayerBars() {
+  const choices = {
+    top: opponentType === 'botVsBot' ? document.getElementById('blackBotSelect').value : opponentType,
+    bottom: opponentType === 'botVsBot' ? document.getElementById('whiteBotSelect').value : 'human'
+  };
+  const cap = capturedBy();
+  const score = (list) => list.reduce((sum, t) => sum + (PIECE_VALUE[t] || 0), 0);
+  const diff = score(cap.w) - score(cap.b);
+  const turn = engine.turn();
+  const bar = (id, key, name, sub, taken, takenClass, adv, active) => {
+    const el = document.getElementById(id);
+    const order = { q: 0, r: 1, b: 2, n: 3, p: 4 };
+    const glyphs = [...taken].sort((a, b) => order[a] - order[b]).map((t) => `<span class="${takenClass}" aria-hidden="true">${PIECE_GLYPH[t]}\uFE0E</span>`).join('');
+    el.className = `player-bar${active ? ' turn' : ''}`;
+    el.innerHTML = `<span class="av">${key === 'human' ? UI.avatarFor('human') : avatarHTML(key)}</span><div class="who">${escapeHTML(name)}<small>${sub}</small></div><div class="captured" aria-label="Captured pieces">${glyphs}${adv > 0 ? `<span class="adv">+${adv}</span>` : ''}</div>`;
+  };
+  const youAre = opponentType === 'human' ? 'Player 1' : (opponentType === 'botVsBot' ? opponentName(choices.bottom) : 'You');
+  const topName = opponentType === 'human' ? 'Player 2' : opponentName(choices.top);
+  const bottomKey = opponentType === 'botVsBot' ? choices.bottom : 'human';
+  const flip = orientation === 'b';
+  const topSide = flip ? 'w' : 'b'; const bottomSide = flip ? 'b' : 'w';
+  const info = {
+    w: { key: bottomKey, name: youAre, sub: 'White', taken: cap.w, cls: 'cb', adv: Math.max(0, diff) },
+    b: { key: choices.top, name: topName, sub: 'Black', taken: cap.b, cls: 'cw', adv: Math.max(0, -diff) }
+  };
+  const t = info[topSide]; const bt = info[bottomSide];
+  bar('barTop', t.key, t.name, topSide === 'w' ? 'White' : 'Black', t.taken, t.cls, t.adv, turn === topSide && !engine.isGameOver());
+  bar('barBottom', bt.key, bt.name, bottomSide === 'w' ? 'White' : 'Black', bt.taken, bt.cls, bt.adv, turn === bottomSide && !engine.isGameOver());
+}
+function clearSelection() { selected = null; legalTargets = []; }
+function flipBoard() {
+  orientation = orientation === 'w' ? 'b' : 'w';
+  ensureMainView().setOrientation(orientation);
+  UI.sfx('click');
+  renderPlayerBars();
+}
+function resetBoardView() { if (mainView) mainView.resetView(); }
+
+function onSquareClick(squareName) {
+  if (engine.isGameOver() || opponentType === 'botVsBot' || replayTimer) return;
+  if (opponentType !== 'human' && opponentType !== 'botVsBot' && engine.turn() === 'b') return;
+  hintSquares = [];
+  if (selected) {
+    const candidates = engine.legalMoves({ square: selected }).filter((move) => move.to === squareName);
+    if (candidates.length) {
+      if (candidates.length > 1 && candidates.some((m) => m.promotion)) { askPromotion(candidates); return; }
+      applyHumanMove(candidates[0].uci);
+      return;
+    }
+  }
+  const piece = engine.get(squareName);
+  if (piece && piece.color === engine.turn()) {
+    selected = squareName;
+    legalTargets = targetsFor(squareName);
+    UI.sfx('click');
+    setSay(`This ${PIECE_NAMES[piece.type]} can go to the green dots. Red rings mean it can capture!`, 'happy');
+  } else {
+    if (selected && piece === null) { mainView.shake(selected); UI.sfx('error'); setSay('That piece cannot go there. Pick a green dot.', 'think'); }
+    clearSelection();
+  }
+  renderBoard();
+}
+function askPromotion(candidates) {
+  const box = document.getElementById('promoBox');
+  const row = document.getElementById('promoRow');
+  row.innerHTML = '';
+  ['q', 'r', 'b', 'n'].forEach((p) => {
+    const cand = candidates.find((m) => m.promotion === p);
+    if (!cand) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = `${PIECE_GLYPH[p]}\uFE0E`; b.setAttribute('aria-label', PIECE_NAMES[p]);
+    b.onclick = () => { box.hidden = true; applyHumanMove(cand.uci); };
+    row.appendChild(b);
+  });
+  box.hidden = false;
+  row.querySelector('button')?.focus();
+}
+function applyHumanMove(uci) {
+  const context = BACKEND.API.createContext(engine);
+  const validation = BACKEND.API.validateUci(context, uci);
+  if (!validation.ok) { toast('That move is not legal. Choose a green dot.'); return; }
+  const move = engine.move(validation.move.uci);
+  if (!move) { toast('The chess engine rejected that move.'); return; }
+  clearSelection();
+  UI.sfx(engine.isCheck() ? 'check' : move.is_capture ? 'capture' : 'move');
+  setSay(`You played ${move.san || move.uci}. ${engine.status().message}.`, move.is_capture ? 'cheer' : 'happy');
+  renderBoard();
+  if (opponentType !== 'human') maybeBotMove();
+}
+function botForChoice(choice) {
+  if (choice === 'myBot') return activeBot();
+  if (choice === 'strategic') return new BACKEND.Bots.StrategicBot();
+  if (choice === 'minimax') return new BACKEND.Bots.MinimaxBot({ depth: 2, maxNodes: 3000, timeLimitMs: 250 });
+  return new BACKEND.Bots.RandomBot();
+}
+function explanationFor(bot, move, context) {
+  const parts = [];
+  if (typeof bot.explain === 'function') parts.push(bot.explain(move, context));
+  if (bot.lastDebug?.trace?.length) parts.push(`Rule trace: ${bot.lastDebug.trace.slice(0, 3).join(' ')}`);
+  if (bot.lastSearchStats) parts.push(`Search: ${bot.lastSearchStats.nodes} positions, ${bot.lastSearchStats.elapsedMs} ms.`);
+  return parts.join(' ');
+}
+async function maybeBotMove() {
+  if (opponentType === 'human' || opponentType === 'botVsBot' || engine.turn() !== 'b' || engine.isGameOver()) return;
+  const token = matchToken;
+  const choice = opponentType;
+  setSay('Let me think… I am checking every legal move.', 'think');
+  await delay(520);
+  if (token !== matchToken || engine.isGameOver()) return;
+  try {
+    const bot = botForChoice(choice);
+    const context = BACKEND.API.createContext(engine);
+    const rawMove = await bot.chooseMove(context);
+    if (token !== matchToken) return;
+    const checked = BACKEND.API.validateUci(context, rawMove);
+    if (!checked.ok) throw new Error(checked.error);
+    const move = engine.move(checked.move.uci);
+    if (!move) throw new Error(`Chess engine rejected ${checked.move.uci}.`);
+    setSay(explanationFor(bot, move, context), move.is_capture ? 'cheer' : 'happy');
+    UI.sfx(engine.isCheck() ? 'check' : move.is_capture ? 'capture' : 'move');
+    renderBoard();
+  } catch (error) {
+    setSay(`Bot error: ${error.message}`, 'think');
+    toast('The bot could not complete its move.');
+    renderBoard();
+  }
+}
+function stopBotBattle() {
+  if (botBattleController) botBattleController.abort();
+  botBattleController = null;
+}
+function syncOpponentTiles() {
+  document.querySelectorAll('#oppGrid .opp').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === opponentType)));
+}
+function resetGameUI() {
+  clearSelection(); hintSquares = []; resultShown = false;
+  document.getElementById('resultBox').hidden = true;
+  document.getElementById('promoBox').hidden = true;
+}
+function newGame() {
+  stopBotBattle();
+  matchToken += 1;
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+  engine = new BACKEND.Engine.ChessEngine();
+  resetGameUI();
+  opponentType = document.getElementById('opponentSelect').value;
+  document.getElementById('botBattleControls').style.display = opponentType === 'botVsBot' ? 'block' : 'none';
+  syncOpponentTiles();
+  renderOpponentTiles();
+  setSay(opponentType === 'botVsBot' ? 'Pick two bots and press Run bot match. Then just watch!' : 'New game! Tap a piece to see where it can go.', 'happy');
+  renderBoard();
+  if (opponentType === 'botVsBot') runArenaBotBattle();
+}
+function undoMove() {
+  stopBotBattle();
+  matchToken += 1;
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+  if (!engine.history().length) return;
+  engine.undo();
+  if (opponentType !== 'human' && opponentType !== 'botVsBot' && engine.turn() === 'b' && engine.history().length) engine.undo();
+  resetGameUI();
+  setSay('Move undone. Try a different move!', 'happy');
+  UI.sfx('click');
+  renderBoard();
+}
+function showHint() {
+  if (engine.isGameOver() || opponentType === 'botVsBot' || replayTimer) return;
+  if (opponentType !== 'human' && engine.turn() === 'b') return;
+  const bot = new BACKEND.Bots.StrategicBot();
+  const context = BACKEND.API.createContext(engine);
+  const uci = bot.chooseMove(context);
+  const move = context.legalMoves.find((m) => m.uci === uci);
+  if (!move) return;
+  clearSelection();
+  hintSquares = [move.from, move.to];
+  setSay(`Try ${move.san}: move from ${move.from} to ${move.to}. ${bot.explain(move, context).replace(/^The bot chose \S+ because it /, 'It ')}`, 'cheer');
+  UI.sfx('pop');
+  renderBoard();
+}
+async function runArenaBotBattle() {
+  stopBotBattle();
+  const controller = new AbortController();
+  botBattleController = controller;
+  const token = ++matchToken;
+  const white = botForChoice(document.getElementById('whiteBotSelect').value);
+  const black = botForChoice(document.getElementById('blackBotSelect').value);
+  engine = new BACKEND.Engine.ChessEngine();
+  resetGameUI();
+  renderBoard();
+  setSay(`${white.name} and ${black.name} are starting a match.`, 'happy');
+  try {
+    const result = await BACKEND.Simulation.playMatch({
+      white, black, maxPlies: 160, signal: controller.signal,
+      onPly: async (record) => {
+        if (token !== matchToken) return;
+        const applied = engine.move(record.uci);
+        if (!applied) throw new Error(`Replay mirror could not apply ${record.uci}.`);
+        setSay(`${record.botName}: ${record.explanation || applied.san || applied.uci}`, 'think');
+        UI.sfx(applied.is_capture ? 'capture' : 'move');
+        renderBoard();
+        await delay(520);
+      }
+    });
+    if (token !== matchToken) return;
+    lastMatchResult = result;
+    replayMoves = result.history.map((item) => item.uci);
+    replayFen = null;
+    setSay(`Bot match ended: ${result.result} (${result.termination}). ${result.plies} plies played.`, 'cheer');
+    renderBoard();
+  } catch (error) {
+    if (token === matchToken) setSay(`Match error: ${error.message}`, 'think');
+  } finally {
+    if (botBattleController === controller) botBattleController = null;
+  }
+}
+async function replayLastGame() {
+  stopBotBattle();
+  const moves = replayMoves.length ? replayMoves.slice() : engine.history().map((move) => move.uci);
+  if (!moves.length) { toast('There are no moves to replay yet.'); return; }
+  matchToken += 1;
+  if (replayTimer) clearInterval(replayTimer);
+  engine = new BACKEND.Engine.ChessEngine(replayFen ? { fen: replayFen } : {});
+  resetGameUI();
+  renderBoard();
+  setSay('Replaying the game…', 'think');
+  let index = 0;
+  replayTimer = setInterval(() => {
+    if (index >= moves.length) {
+      clearInterval(replayTimer);
+      replayTimer = null;
+      setSay('Replay finished. You can undo a move or start a new game.', 'happy');
+      renderBoard();
+      return;
+    }
+    const m = engine.move(moves[index]);
+    if (m) UI.sfx(m.is_capture ? 'capture' : 'move');
+    index += 1;
+    renderBoard();
+  }, 700);
+}
+function checkGameEnd() {
+  const status = engine.status();
+  if (!status.gameOver || resultShown || replayTimer) return;
+  if (opponentType === 'botVsBot' && botBattleController) return;
+  resultShown = true;
+  const box = document.getElementById('resultBox');
+  let title; let sub; let mood = 'cheer'; let win = false;
+  const winner = status.winner;
+  if (!winner) { title = 'It’s a draw!'; sub = status.message; mood = 'happy'; }
+  else if (opponentType === 'human') { title = `${winner === 'w' ? 'White' : 'Black'} wins!`; sub = 'Checkmate. Great game!'; win = true; }
+  else if (opponentType === 'botVsBot') { title = `${winner === 'w' ? 'White' : 'Black'} bot wins!`; sub = 'Checkmate.'; win = true; }
+  else if (winner === 'w') { title = 'You won!'; sub = 'Checkmate! You beat the bot.'; win = true; }
+  else { title = 'The bot won this time'; sub = 'Good game! Try Undo, or teach your bot some new tricks.'; mood = 'think'; }
+  box.innerHTML = `<div class="result-card"><div class="ro rookie-bob">${UI.rookie(mood)}</div><div class="big">${escapeHTML(title)}</div><p class="muted">${escapeHTML(sub)}</p><div class="cta"><button type="button" class="btn btn-primary" id="resAgain">${UI.icon('refresh')} Play again</button><button type="button" class="btn btn-ghost" id="resReplay">${UI.icon('play')} Replay</button></div></div>`;
+  box.hidden = false;
+  document.getElementById('resAgain').onclick = () => newGame();
+  document.getElementById('resReplay').onclick = () => { replayMoves = engine.history().map((m) => m.uci); replayFen = null; box.hidden = true; replayLastGame(); };
+  document.getElementById('resAgain').focus();
+  if (winner) { const k = kingSquare(winner); if (mainView && k) mainView.celebrate(k); }
+  const youWon = win && (opponentType === 'human' || opponentType === 'botVsBot' || winner === 'w');
+  UI.sfx(winner && !youWon ? 'lose' : 'win');
+  if (youWon) UI.confetti(1);
+}
+
+/* ---------- Home ---------- */
+let heroStage = null;
+function ensureHero() {
+  if (heroStage) return;
+  const host = document.getElementById('heroStage');
+  if (window.ChessBoard3D && window.ChessBoard3D.supported() && BoardView.prefer3D !== undefined) {
+    heroStage = window.ChessBoard3D.createStage(host, [
+      { type: 'n', color: 'w', x: 0, z: 0.3, scale: 2.4, rot: -0.55, bob: 1.1 },
+      { type: 'q', color: 'b', x: -2.2, z: -0.9, scale: 1.3, rot: 0.4, bob: 1.4 },
+      { type: 'p', color: 'w', x: 2.2, z: 0.4, scale: 1.4, rot: 0, bob: 1.7 },
+      { type: 'r', color: 'b', x: 1.7, z: -1.8, scale: 1.15, rot: 0.2, bob: 1.2 }
+    ]);
+  }
+  if (!heroStage) host.insertAdjacentHTML('beforeend', `<div class="hero-fallback" aria-hidden="true">${PIECE_GLYPH.n}\uFE0E</div>`);
+}
+function nextMissionId() {
+  const next = (typeof missions !== 'undefined') && missions.find((m) => !saveData.missionsDone[m.id]);
+  return next ? next.id : null;
+}
+function renderHome() {
+  const card = document.getElementById('nextCard');
+  const total = missions.length;
+  const done = missions.filter((m) => saveData.missionsDone[m.id]).length;
+  const nextId = nextMissionId();
+  const mission = missions.find((m) => m.id === nextId);
+  card.innerHTML = `<div class="ring" style="--p:${Math.round(done / total * 100)}" role="img" aria-label="${done} of ${total} missions complete"><span>${done}/${total}</span></div>
+    <div class="grow"><h3>${mission ? (done ? 'Your next mission' : 'Ready for Mission 1?') : 'All missions complete!'}</h3><p class="muted" style="margin:0">${mission ? `Mission ${mission.id}: ${escapeHTML(mission.title)}` : 'You are a Chess Bot champion. Try a tournament!'}</p></div>
+    ${mission ? `<button type="button" class="btn btn-primary" onclick="openMission(${mission.id})">${done ? 'Continue' : 'Start'} ${UI.icon('right')}</button>` : `<button type="button" class="btn btn-primary" onclick="go('tournament')">${UI.icon('trophy')} Tournament</button>`}`;
+}
+function openMission(id) { go('curriculum'); selectMission(id); }
+function watchDemo() {
+  go('arena');
+  document.getElementById('whiteBotSelect').value = 'strategic';
+  document.getElementById('blackBotSelect').value = 'random';
+  document.getElementById('opponentSelect').value = 'botVsBot';
+  newGame();
+}
+function startTutorial(from = 0) {
+  Tutorial.init({
+    go,
+    onSkip: () => { saveData.tutorialDone = true; persist(); go('welcome'); },
+    onDone: (action) => {
+      saveData.tutorialDone = true; persist();
+      if (action === 'mission') openMission(1);
+      else if (action === 'build') go('workshop');
+      else go('arena');
+    }
+  });
+  Tutorial.start({ from });
+}
+
+/* ---------- Bot workshop ---------- */
+function setMode(mode, updateState = true) {
+  ['assisted', 'barebones', 'programmer'].forEach((name) => {
+    document.getElementById(`mode${name[0].toUpperCase()}${name.slice(1)}`).style.display = name === mode ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((tab) => {
+    const active = tab.dataset.mode === mode;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  if (updateState) { saveData.mode = mode; persist(); UI.sfx('click'); }
+  renderBotCard();
+}
+function updateAssistedToggle(key, checked) {
+  if (!['protectValuablePieces', 'avoidAttackedSquares', 'protectKing'].includes(key)) return;
+  saveData.assistedChoices[key] = !!checked;
+  persist();
+  renderBotCard();
+}
+function toggleChip(element, group, key) {
+  const mode = element.closest('#modeAssisted');
+  const groups = [...mode.querySelectorAll('.components')];
+  const groupIndex = groups.indexOf(element.parentElement);
+  const target = groupIndex === 0 ? 'captureRule' : 'fallbackRule';
+  saveData.assistedChoices[target] = key;
+  groups[groupIndex].querySelectorAll('.chip').forEach((chip) => chip.classList.toggle('active', chip === element));
+  persist();
+  UI.sfx('pop');
+  renderBotCard();
+}
+const CHIP_META = {
+  'Capture best piece': 'sword', 'Capture safely': 'shield', 'Move to center': 'target',
+  'Develop pieces': 'sparkles', 'Prefer low-risk moves': 'shield', 'Protect king': 'crown'
+};
+let dragChipId = null;
+let dragFromWork = null;
+function drag(event) { dragChipId = event.target.id; dragFromWork = null; if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'copy'; event.dataTransfer.setData('text/plain', event.target.dataset.label || ''); } }
+function dragOver(event) { event.preventDefault(); document.getElementById('dropzone').classList.add('over'); }
+function dragLeave() { document.getElementById('dropzone').classList.remove('over'); }
+function addStrategyChip(label) {
+  if (!BACKEND.Workshop.CHIP_ACTIONS[label]) return;
+  if (!(saveData.barebonesOrder || []).includes(label)) saveData.barebonesOrder.push(label);
+  else toast('That block is already in your workspace.');
+  renderBarebonesWorkspace();
+  persist();
+  UI.sfx('pop');
+  renderBotCard();
+}
+function removeStrategyChip(index) {
+  saveData.barebonesOrder.splice(index, 1);
+  renderBarebonesWorkspace(); persist(); UI.sfx('click'); renderBotCard();
+}
+function drop(event) {
+  event.preventDefault();
+  const zone = document.getElementById('dropzone');
+  zone.classList.remove('over');
+  if (dragFromWork !== null) {
+    const items = [...zone.querySelectorAll('.chip')];
+    let target = items.length;
+    for (let i = 0; i < items.length; i += 1) {
+      const r = items[i].getBoundingClientRect();
+      if (event.clientY < r.bottom && event.clientX < r.left + r.width / 2) { target = i; break; }
+      if (event.clientY < r.top) { target = i; break; }
+    }
+    const order = saveData.barebonesOrder;
+    const [moved] = order.splice(dragFromWork, 1);
+    order.splice(target > dragFromWork ? target - 1 : target, 0, moved);
+    dragFromWork = null;
+    renderBarebonesWorkspace(); persist(); renderBotCard();
+    return;
+  }
+  const chip = document.getElementById(dragChipId);
+  if (!chip) return;
+  addStrategyChip((chip.dataset.label || chip.textContent).trim());
+}
+function clearBarebones() {
+  saveData.barebonesOrder = [];
+  saveData.structuredRules = [];
+  document.getElementById('ruleFeedback').textContent = 'Workspace cleared. Add strategy blocks or build a new IF rule.';
+  renderBarebonesWorkspace();
+  persist();
+  renderBotCard();
+}
+function onRuleLogicChange() {
+  const isNot = document.getElementById('ruleLogic').value === 'not';
+  const second = document.getElementById('ruleConditionB');
+  second.disabled = isNot;
+  second.setAttribute('aria-disabled', String(isNot));
+}
+function addStructuredRule() {
+  const rule = {
+    conditionA: document.getElementById('ruleConditionA').value,
+    logic: document.getElementById('ruleLogic').value,
+    conditionB: document.getElementById('ruleConditionB').value,
+    thenStrategy: document.getElementById('ruleThenStrategy').value,
+    elseStrategy: document.getElementById('ruleElseStrategy').value,
+    repeat: Number(document.getElementById('ruleRepeat').value),
+    priority: Number(document.getElementById('rulePriority').value)
+  };
+  const nextRules = [...(saveData.structuredRules || []), rule];
+  try {
+    BACKEND.Workshop.compileBarebonesProgram({ barebonesOrder: saveData.barebonesOrder, structuredRules: nextRules });
+    saveData.structuredRules = nextRules;
+    persist();
+    renderBarebonesWorkspace();
+    document.getElementById('ruleFeedback').textContent = 'Rule added and checked. It is now part of your bot.';
+    UI.sfx('success');
+    renderBotCard();
+  } catch (error) {
+    document.getElementById('ruleFeedback').textContent = `Rule not added: ${error.message}`;
+    UI.sfx('error');
+  }
+}
+function removeStructuredRule(index) {
+  saveData.structuredRules = (saveData.structuredRules || []).filter((_, ruleIndex) => ruleIndex !== index);
+  persist();
+  renderBarebonesWorkspace();
+  document.getElementById('ruleFeedback').textContent = 'Rule removed from your bot.';
+  renderBotCard();
+}
+function renderBarebonesWorkspace() {
+  const zone = document.getElementById('dropzone');
+  if (!zone) return;
+  zone.innerHTML = '';
+  const labelsInOrder = saveData.barebonesOrder || [];
+  labelsInOrder.forEach((label, index) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip active';
+    chip.draggable = true;
+    chip.innerHTML = `<span class="ord">${index + 1}</span><span>${escapeHTML(label)}</span>`;
+    const rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'rm'; rm.innerHTML = UI.icon('x'); rm.setAttribute('aria-label', `Remove ${label}`);
+    rm.onclick = () => removeStrategyChip(index);
+    chip.appendChild(rm);
+    chip.addEventListener('dragstart', (e) => { dragFromWork = index; dragChipId = null; chip.classList.add('dragging'); if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', label); } });
+    chip.addEventListener('dragend', () => { chip.classList.remove('dragging'); dragFromWork = null; });
+    zone.appendChild(chip);
+  });
+  if (!labelsInOrder.length) zone.textContent = 'Drop strategy blocks here, in the order your bot should try them.';
+  const rulesElement = document.getElementById('structuredRules');
+  if (rulesElement) {
+    const conditionNames = {
+      pieceUnderThreat: 'my piece is under threat', moveIsCapture: 'this move captures', moveIsSafe: 'this move is safe',
+      destinationProtected: 'the destination is protected', destinationAttacked: 'the destination is attacked', givesCheck: 'this move gives check',
+      pieceIsPawn: 'the moving piece is a pawn', pieceIsKnight: 'the moving piece is a knight', moveToCentre: 'the move heads toward the centre', materialAhead: 'my side is ahead in material'
+    };
+    const strategyNames = {
+      moveToSafety: 'move to safety', preferSafeCaptures: 'prefer safe captures', captureHighestValue: 'capture the highest-value piece',
+      preferChecks: 'prefer checks', moveToCenter: 'move toward the centre', developMinorPieces: 'develop minor pieces',
+      protectValuablePieces: 'protect valuable pieces', protectKing: 'protect the king', avoidAttackedSquares: 'avoid attacked squares', preferLowRisk: 'prefer low-risk moves'
+    };
+    rulesElement.innerHTML = '';
+    const rules = saveData.structuredRules || [];
+    if (!rules.length) rulesElement.textContent = 'No IF rules added yet.';
+    rules.forEach((rule, index) => {
+      const card = document.createElement('div');
+      card.className = 'structured-rule';
+      const logic = ['and', 'or', 'not'].includes(rule.logic) ? rule.logic.toUpperCase() : 'AND';
+      const firstCondition = conditionNames[rule.conditionA] || escapeHTML(rule.conditionA);
+      const second = rule.logic === 'not' ? '' : ` ${logic} ${conditionNames[rule.conditionB] || escapeHTML(rule.conditionB)}`;
+      const conditionText = rule.logic === 'not' ? `NOT ${firstCondition}` : firstCondition;
+      const otherwise = rule.elseStrategy ? ` ELSE ${strategyNames[rule.elseStrategy] || escapeHTML(rule.elseStrategy)}` : '';
+      const description = document.createElement('div');
+      description.innerHTML = `<strong>IF ${conditionText}${second}</strong><small>THEN ${strategyNames[rule.thenStrategy] || escapeHTML(rule.thenStrategy)} · REPEAT ${Number(rule.repeat) || 1} · Priority ${Number(rule.priority) || 1}${otherwise}</small>`;
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'btn ghost small'; remove.textContent = 'Remove';
+      remove.onclick = () => removeStructuredRule(index);
+      card.append(description, remove);
+      rulesElement.appendChild(card);
+    });
+  }
+}
+function renderSavedBots() {
+  const select = document.getElementById('savedBotsSelect');
+  if (!select) return;
+  const active = saveData.activeBotId;
+  select.innerHTML = '<option value="">Current unsaved design</option>';
+  saveData.savedBots.forEach((bot) => {
+    const option = document.createElement('option');
+    option.value = bot.id;
+    option.textContent = `${bot.name} · ${bot.mode || bot.level}`;
+    select.appendChild(option);
+  });
+  select.value = active && saveData.savedBots.some((bot) => bot.id === active) ? active : '';
+}
+function syncWorkshopControls() {
+  document.getElementById('botName').value = saveData.botName || 'My Bot';
+  document.getElementById('codeArea').value = saveData.code || PYTHON_STARTER;
+  document.getElementById('pythonEndpoint').value = saveData.pythonEndpoint || DEFAULT_PYTHON_ENDPOINT;
+  document.querySelectorAll('[data-choice]').forEach((chip) => {
+    const [group, key] = chip.dataset.choice.split(':');
+    chip.classList.toggle('active', saveData.assistedChoices[group] === key);
+  });
+  renderBarebonesWorkspace();
+  renderSavedBots();
+  document.getElementById('settingProtectValuable').checked = saveData.assistedChoices.protectValuablePieces !== false;
+  document.getElementById('settingAvoidAttacked').checked = saveData.assistedChoices.avoidAttackedSquares !== false;
+  document.getElementById('settingProtectKing').checked = saveData.assistedChoices.protectKing !== false;
+  renderLooks();
+  setMode(saveData.mode || 'assisted', false);
+}
+function botTraits(profile) {
+  const bars = { Attack: 8, Defence: 8, Centre: 8, Develop: 8 };
+  const add = (k, n) => { bars[k] = Math.min(100, bars[k] + n); };
+  if (profile.level === 'python') return null;
+  if (profile.settings) {
+    const s = profile.settings;
+    if (s.randomLegalMove) { Object.keys(bars).forEach((k) => { bars[k] = 14; }); return bars; }
+    if (s.preferCaptures) add('Attack', s.safeCaptures ? 60 : 85);
+    if (s.safeCaptures) add('Defence', 12);
+    if (s.protectValuablePieces) add('Defence', 26);
+    if (s.avoidAttackedSquares) add('Defence', 26);
+    if (s.protectKing) add('Defence', 22);
+    if (s.prioritiseCentre) add('Centre', 85);
+    if (s.developMinorPieces) add('Develop', 85);
+    return bars;
+  }
+  const map = { captureHighestValue: ['Attack', 45], preferSafeCaptures: ['Attack', 32], moveToCenter: ['Centre', 55], developMinorPieces: ['Develop', 55], preferLowRisk: ['Defence', 35], protectKing: ['Defence', 32], moveToSafety: ['Defence', 35], preferChecks: ['Attack', 30], protectValuablePieces: ['Defence', 30], avoidAttackedSquares: ['Defence', 30] };
+  const chipMap = { 'Capture best piece': 'captureHighestValue', 'Capture safely': 'preferSafeCaptures', 'Move to center': 'moveToCenter', 'Develop pieces': 'developMinorPieces', 'Prefer low-risk moves': 'preferLowRisk', 'Protect king': 'protectKing' };
+  const state = profile.editorState || {};
+  (state.barebonesOrder || []).forEach((label) => { const m = map[chipMap[label]]; if (m) add(m[0], m[1]); });
+  (state.structuredRules || []).forEach((rule) => { const m = map[rule.thenStrategy]; if (m) add(m[0], Math.round(m[1] * 0.6)); });
+  return bars;
+}
+function renderLooks() {
+  const row = document.getElementById('lookRow'); const colors = document.getElementById('colorRow');
+  if (!row || !colors) return;
+  row.innerHTML = ''; colors.innerHTML = '';
+  for (let v = 0; v < 5; v += 1) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'look-btn'; b.innerHTML = UI.botAvatar(saveData.botLook.c, v);
+    b.setAttribute('aria-label', `Face ${v + 1}`); b.setAttribute('aria-pressed', String(saveData.botLook.v === v));
+    b.onclick = () => { saveData.botLook.v = v; persist(); UI.sfx('pop'); renderLooks(); renderBotCard(); };
+    row.appendChild(b);
+  }
+  UI.BOT_COLORS.forEach((hex, c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'swatch'; b.style.background = hex;
+    b.setAttribute('aria-label', `Colour ${c + 1}`); b.setAttribute('aria-pressed', String(saveData.botLook.c === c));
+    b.onclick = () => { saveData.botLook.c = c; persist(); UI.sfx('pop'); renderLooks(); renderBotCard(); };
+    colors.appendChild(b);
+  });
+}
+function renderBotCard() {
+  const face = document.getElementById('botFace');
+  if (!face) return;
+  face.innerHTML = UI.botAvatar(saveData.botLook.c, saveData.botLook.v);
+  const kinds = { assisted: 'Easy bot', barebones: 'Block bot', programmer: 'Python bot' };
+  document.getElementById('botKind').textContent = kinds[saveData.mode] || 'Bot';
+  const bars = document.getElementById('botBars');
+  let profile;
+  try { profile = currentBotProfile(); } catch (_) { profile = null; }
+  const traits = profile ? botTraits(profile) : null;
+  if (!traits) {
+    bars.innerHTML = `<p class="reasoning" style="margin:0">${profile ? 'Your Python code decides every move. Run a test to check it!' : 'Fix the block rules to see your bot’s style.'}</p>`;
+    return;
+  }
+  if (!bars.querySelector('.bar')) bars.innerHTML = Object.keys(traits).map((k) => `<div class="bar"><span>${k}</span><div class="tr"><i></i></div></div>`).join('');
+  [...bars.querySelectorAll('.bar')].forEach((el, i) => { el.querySelector('i').style.width = `${Object.values(traits)[i]}%`; });
+  renderOpponentTiles();
+}
+function saveBot() {
+  let profile;
+  try {
+    profile = currentBotProfile();
+    profile.id = `bot-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    profile.name = (document.getElementById('botName').value || 'My Bot').trim() || 'My Bot';
+    if (profile.level === 'blocks') {
+      const validation = BACKEND.Blocks.validateProgram(profile.program);
+      if (!validation.ok) throw new Error(validation.errors.join(' '));
+      if (!profile.program.blocks.length) throw new Error('Add at least one strategy block before saving.');
+    }
+    if (profile.level === 'python' && !profile.code.trim()) throw new Error('Write a Python choose_move(position) function before saving.');
+    createBot(profile);
+  } catch (error) {
+    document.getElementById('saveMsg').textContent = error.message;
+    UI.sfx('error');
+    return;
+  }
+  saveData.savedBots.push(profile);
+  saveData.activeBotId = profile.id;
+  saveData.botName = profile.name;
+  persist();
+  renderSavedBots();
+  document.getElementById('saveMsg').textContent = `${profile.name} saved! It is now your active bot.`;
+  document.getElementById('botAName').textContent = profile.name;
+  toast(`${profile.name} saved to this browser.`);
+  UI.sfx('success');
+  UI.confetti(0.35);
+  renderOpponentTiles();
+  renderHome();
+}
+function loadSelectedBot() {
+  const id = document.getElementById('savedBotsSelect').value;
+  const profile = saveData.savedBots.find((bot) => bot.id === id);
+  if (!profile) { toast('Choose a saved bot first.'); return; }
+  saveData.activeBotId = profile.id;
+  saveData.mode = profile.mode || ({ basic: 'assisted', blocks: 'barebones', python: 'programmer' })[profile.level] || 'assisted';
+  saveData.botName = profile.name;
+  if (profile.look) saveData.botLook = { ...profile.look };
+  if (profile.settings) {
+    saveData.assistedChoices.captureRule = profile.settings.safeCaptures ? 'capture-safe' : profile.settings.preferCaptures ? 'capture-best' : 'avoid-capture';
+    saveData.assistedChoices.fallbackRule = profile.settings.randomLegalMove ? 'random' : profile.settings.developMinorPieces ? 'develop' : 'center';
+    saveData.assistedChoices.protectValuablePieces = profile.settings.protectValuablePieces !== false;
+    saveData.assistedChoices.avoidAttackedSquares = profile.settings.avoidAttackedSquares !== false;
+    saveData.assistedChoices.protectKing = profile.settings.protectKing !== false;
+  }
+  if (profile.program) {
+    const reverse = { captureHighestValue: 'Capture best piece', preferSafeCaptures: 'Capture safely', moveToCenter: 'Move to center', developMinorPieces: 'Develop pieces', preferLowRisk: 'Prefer low-risk moves', protectKing: 'Protect king' };
+    if (profile.editorState) {
+      saveData.barebonesOrder = Array.isArray(profile.editorState.barebonesOrder) ? [...profile.editorState.barebonesOrder] : [];
+      saveData.structuredRules = Array.isArray(profile.editorState.structuredRules) ? profile.editorState.structuredRules.map((rule) => ({ ...rule })) : [];
+    } else {
+      saveData.barebonesOrder = profile.program.blocks.filter((block) => block.type === 'strategy').map((block) => reverse[block.strategy]).filter(Boolean);
+      saveData.structuredRules = [];
+    }
+  }
+  if (profile.code) saveData.code = profile.code;
+  if (profile.endpoint) saveData.pythonEndpoint = profile.endpoint;
+  persist();
+  syncWorkshopControls();
+  document.getElementById('saveMsg').textContent = `Loaded ${profile.name} into the Workshop.`;
+  document.getElementById('botAName').textContent = profile.name;
+  renderBotCard();
+}
+function renderLabSummary() {
+  const profile = safeActiveProfile();
+  const element = document.getElementById('labBotSummary');
+  const traits = profile.level === 'python' ? null : botTraits(profile);
+  const bars = traits ? `<div class="bars" style="margin-top:12px">${Object.entries(traits).map(([k, v]) => `<div class="bar"><span>${k}</span><div class="tr"><i style="width:${v}%"></i></div></div>`).join('')}</div>` : '<p class="muted" style="margin:10px 0 0">Powered by your Python code.</p>';
+  element.innerHTML = `<div style="display:flex;align-items:center;gap:14px"><span style="width:64px;height:64px;border-radius:18px;overflow:hidden;flex:none;background:var(--s3)">${UI.avatarFor('myBot', profile.look)}</span><div><b style="font-size:1.1rem">${escapeHTML(profile.name)}</b><br><span class="pill">${escapeHTML(({ basic: 'Easy bot', blocks: 'Block bot', python: 'Python bot' })[profile.level] || profile.level)}</span></div></div>${bars}${saveData.savedBots.length ? '' : '<p class="muted" style="margin:12px 0 0">Tip: save your bot in the Workshop first.</p>'}`;
+}
+
+/* ---------- Python challenges ---------- */
+async function loadPythonChallenges() {
+  const select = document.getElementById('pythonChallengeSelect');
+  const info = document.getElementById('pythonChallengeInfo');
+  if (!select || !info) return;
+  try {
+    const response = await fetch('backend/data/python_challenges.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = await response.json();
+    if (payload.version !== 1 || !Array.isArray(payload.challenges) || payload.challenges.length !== 6) {
+      throw new Error('The challenge file does not match the supported six-step curriculum.');
+    }
+    pythonChallenges = payload.challenges;
+    select.innerHTML = '<option value="">Choose a Python challenge</option>';
+    pythonChallenges.forEach((challenge) => {
+      const option = document.createElement('option');
+      option.value = challenge.id;
+      option.textContent = `Challenge ${challenge.difficulty}: ${challenge.title}`;
+      select.appendChild(option);
+    });
+    if (saveData.pythonChallengeId && pythonChallenges.some((item) => item.id === saveData.pythonChallengeId)) {
+      select.value = saveData.pythonChallengeId;
+      renderPythonChallengeInfo(pythonChallenges.find((item) => item.id === saveData.pythonChallengeId));
+    } else {
+      info.textContent = 'Six challenges are ready. Choose one to load its starter code, hint and success checks.';
+    }
+  } catch (error) {
+    select.innerHTML = '<option value="">Challenges unavailable</option>';
+    info.textContent = `Could not load the challenge file: ${error.message}. Check that backend/data/python_challenges.json is being served with the app.`;
+  }
+}
+function renderPythonChallengeInfo(challenge) {
+  const info = document.getElementById('pythonChallengeInfo');
+  if (!info || !challenge) return;
+  const criteria = (challenge.success_criteria || []).map((item) => `<li>${escapeHTML(item)}</li>`).join('');
+  info.innerHTML = `<strong style="color:var(--ink)">${escapeHTML(challenge.objective)}</strong><div class="hint-box"><span>${UI.icon('bulb')}</span><span>${escapeHTML(challenge.hint)}</span></div><p style="margin:10px 0 0"><b>Success checks</b></p><ul>${criteria}</ul>`;
+}
+function loadPythonChallenge() {
+  const id = document.getElementById('pythonChallengeSelect').value;
+  const challenge = pythonChallenges.find((item) => item.id === id);
+  if (!challenge) return;
+  document.getElementById('codeArea').value = challenge.starter_code;
+  saveData.code = challenge.starter_code;
+  saveData.pythonChallengeId = challenge.id;
+  persist();
+  renderPythonChallengeInfo(challenge);
+  document.getElementById('codeFeedback').textContent = `Loaded “${challenge.title}”. Edit the starter code, then press Run test.`;
+}
+async function testCode() {
+  const code = document.getElementById('codeArea').value;
+  const endpoint = pythonEndpoint();
+  saveData.code = code;
+  saveData.pythonEndpoint = endpoint;
+  persist();
+  const output = document.getElementById('codeFeedback');
+  output.innerHTML = `<span class="working"><span class="spin"></span> Sending the position to the Python runner…</span>`;
+  const testEngine = engine.isGameOver() ? new BACKEND.Engine.ChessEngine() : engine.fork();
+  const context = BACKEND.API.createContext(testEngine);
+  const bot = new BACKEND.Python.PythonBot({ code, endpoint, timeoutMs: 3500 });
+  try {
+    const choice = await bot.chooseMove(context);
+    const checked = BACKEND.API.validateUci(context, choice);
+    if (!checked.ok) throw new Error(checked.error);
+    output.textContent = `Test passed! Your function returned ${checked.move.uci} (${checked.move.san}). The chess engine confirmed it is legal. ${bot.lastOutput || ''}`;
+    UI.sfx('success');
+  } catch (error) {
+    output.textContent = `${error.message}${error.line ? ` Line ${error.line}.` : ''}${error.output ? ` Output: ${error.output}` : ''}`;
+    if (error.code === 'NETWORK_ERROR') output.textContent += ` Check that Docker and the Python service are running at ${endpoint}.`;
+    UI.sfx('error');
+  }
+}
+(function setupEditor() {
+  const area = document.getElementById('codeArea');
+  let escaped = false;
+  area.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { escaped = true; return; }
+    if (event.key === 'Tab' && !escaped && !event.shiftKey) {
+      event.preventDefault();
+      const s = area.selectionStart;
+      area.setRangeText('    ', s, area.selectionEnd, 'end');
+    }
+    if (event.key !== 'Escape') escaped = false;
+  });
+  area.addEventListener('input', () => { saveData.code = area.value; persist(); });
+}());
+
+/* ---------- Training Lab ---------- */
+function baselineBot(name) {
+  if (name === 'strategic') return new BACKEND.Bots.StrategicBot();
+  if (name === 'minimax') return new BACKEND.Bots.MinimaxBot({ depth: 2, maxNodes: 3000, timeLimitMs: 250 });
+  return new BACKEND.Bots.RandomBot();
+}
+async function runLabBenchmark() {
+  const resultElement = document.getElementById('labResults');
+  const profile = activeBotProfile();
+  const opponentName = document.getElementById('labOpponent').value;
+  const games = Math.max(2, Math.min(8, Number(document.getElementById('labGames').value) || 4));
+  resultElement.innerHTML = `<div class="working"><span class="spin"></span><span id="labProgress">Game 1 of ${games}…</span></div>`;
+  try {
+    const stats = { wins: 0, draws: 0, losses: 0, plies: 0 };
+    let last;
+    for (let index = 0; index < games; index += 1) {
+      const el = document.getElementById('labProgress'); if (el) el.textContent = `Game ${index + 1} of ${games}…`;
+      await delay(30);
+      const userBot = createBot(profile);
+      const opponent = baselineBot(opponentName);
+      const flip = index % 2 === 1;
+      last = await BACKEND.Simulation.playMatch({ white: flip ? opponent : userBot, black: flip ? userBot : opponent, maxPlies: 100 });
+      if (!last.ok) throw new Error(last.error || `A bot could not complete game ${index + 1}.`);
+      if (last.result === '1-0') { if (flip) stats.losses += 1; else stats.wins += 1; }
+      else if (last.result === '0-1') { if (flip) stats.wins += 1; else stats.losses += 1; }
+      else stats.draws += 1;
+      stats.plies += last.plies || 0;
+    }
+    if (last) { replayMoves = last.history.map((move) => move.uci); replayFen = null; lastMatchResult = last; }
+    const pct = (n) => Math.round(n / games * 100);
+    resultElement.innerHTML = `<h3 style="color:var(--ink)">${escapeHTML(profile.name)} vs ${escapeHTML(opponentName)} bot</h3>
+      <div class="wdl" role="img" aria-label="${stats.wins} wins, ${stats.draws} draws, ${stats.losses} losses"><i class="w" data-w="${pct(stats.wins)}">${stats.wins || ''}</i><i class="d" data-w="${pct(stats.draws)}">${stats.draws || ''}</i><i class="l" data-w="${pct(stats.losses)}">${stats.losses || ''}</i></div>
+      <div class="legend"><span><span class="dot" style="background:var(--g)"></span><b>${stats.wins}</b> wins</span><span><span class="dot" style="background:var(--amber)"></span><b>${stats.draws}</b> draws</span><span><span class="dot" style="background:var(--coral)"></span><b>${stats.losses}</b> losses</span></div>
+      <p style="margin-top:14px">${games} games · average length ${(stats.plies / games).toFixed(1)} moves. ${stats.wins > stats.losses ? 'Your bot is winning! 🎉' : stats.wins === stats.losses ? 'An even fight. Try tweaking one setting.' : 'Not yet — try changing one setting in the Workshop.'}</p>
+      <button type="button" class="btn btn-ghost small" onclick="go('arena');replayLastGame()">${UI.icon('play')} Replay the last game</button>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => resultElement.querySelectorAll('.wdl i').forEach((i) => { i.style.width = `${i.dataset.w}%`; })));
+    if (stats.wins > stats.losses) { UI.sfx('win'); UI.confetti(0.5); } else UI.sfx('success');
+  } catch (error) {
+    resultElement.textContent = `Simulation could not finish: ${error.message}`;
+  }
+}
+
+/* ---------- Tournament ---------- */
+function renderTournamentField() {
+  const profile = safeActiveProfile();
+  document.getElementById('botAName').textContent = profile.name;
+  const entries = [
+    { name: profile.name, av: UI.avatarFor('myBot', profile.look) },
+    { name: 'Random Bot', av: UI.avatarFor('random') },
+    { name: 'Strategic Bot', av: UI.avatarFor('strategic') },
+    { name: 'Minimax Bot', av: UI.avatarFor('minimax') }
+  ];
+  document.getElementById('tourField').innerHTML = entries.map((e) => `<div class="vs-bot"><div class="face">${e.av}</div><span>${escapeHTML(e.name)}</span></div>`).join('');
+}
+async function runTournament() {
+  const resultElement = document.getElementById('tournamentResult');
+  const profile = activeBotProfile();
+  resultElement.innerHTML = '<div class="working"><span class="spin"></span> Playing 12 games. Each pair swaps colours…</div>';
+  await delay(60);
+  try {
+    const bots = [
+      createBot(profile),
+      new BACKEND.Bots.RandomBot(),
+      new BACKEND.Bots.StrategicBot(),
+      new BACKEND.Bots.MinimaxBot({ depth: 1, maxNodes: 1200, timeLimitMs: 120 })
+    ];
+    const result = await BACKEND.Simulation.runRoundRobin({ bots, gamesPerPair: 2, maxPlies: 70 });
+    const failedMatch = result.matches.find((match) => !match.ok);
+    if (failedMatch) throw new Error(failedMatch.error || `A bot failed during ${failedMatch.termination}.`);
+    if (result.matches[0]) {
+      replayMoves = result.matches[0].history.map((move) => move.uci);
+      replayFen = null;
+      lastMatchResult = result.matches[0];
+    }
+    const faceFor = (name) => (name === profile.name || name === bots[0].name) ? UI.avatarFor('myBot', profile.look) : /random/i.test(name) ? UI.avatarFor('random') : /minimax/i.test(name) ? UI.avatarFor('minimax') : UI.avatarFor('strategic');
+    const maxPts = Math.max(1, ...result.standings.map((r) => r.points));
+    const rows = result.standings.map((row, index) => `<tr class="${index === 0 ? 'champ' : ''}"><td>${['🥇', '🥈', '🥉'][index] || index + 1}</td><td><div class="nm-cell"><span class="face">${faceFor(row.name)}</span>${escapeHTML(row.name)}</div></td><td><span class="pts">${row.points}</span> pts</td><td class="muted">${row.wins}W · ${row.draws}D · ${row.losses}L</td></tr>`).join('');
+    resultElement.innerHTML = `<div class="champ-banner"><span class="tro">${UI.icon('trophy')}</span><div><b style="font-size:1.2rem">Champion: ${escapeHTML(result.champion?.name || 'No result')}</b><br><span class="muted">${result.gamesPlayed} games played. One game is ready to replay in the Arena.</span></div></div>
+      <table class="standings"><thead><tr><th></th><th>Bot</th><th>Points</th><th>Record</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const champIsMe = result.champion && (result.champion.name === profile.name || result.champion.name === bots[0].name);
+    UI.sfx(champIsMe ? 'win' : 'success');
+    if (champIsMe) UI.confetti(1.2);
+  } catch (error) {
+    resultElement.textContent = `Tournament could not finish: ${error.message}`;
+  }
+}
+
+/* ---------- Curriculum and repeatable demonstrations ---------- */
+const missions = [
+  {
+    id: 1, title: 'Meet the Chessboard', level: 'Foundations', time: '25–35 minutes',
+    objective: 'Recognise all six pieces, describe their movement, read a square label and choose a legal move.',
+    demo: 'Move the e2 pawn two empty squares, then move the g1 knight in an L shape. The demo board accepts only legal moves.',
+    steps: [
+      { text: 'Find the white pawn on e2. Letters name columns and numbers name rows. Click the pawn.', need: 'e2Selected' },
+      { text: 'Choose the highlighted e4 square. A pawn may move two squares on its first move when both squares are empty.', need: 'pawnMoved' },
+      { text: 'After the demonstration reply, find the knight on g1 and click it. The knight moves in an L shape.', need: 'g1Selected' },
+      { text: 'Choose one highlighted destination for the knight. A knight can jump over other pieces.', need: 'knightMoved' }
+    ],
+    do: 'Click a piece first, inspect the highlighted choices, then select one. Say the piece name and describe its movement.',
+    dont: 'Do not move a pawn backwards, move a rook diagonally, move a piece through another piece, or assume a pawn captures straight ahead.',
+    why: 'There are 64 squares and each piece has its own movement rule. The engine generates the legal highlights; a knight is the only piece that can jump over intervening pieces.',
+    activities: 'Make a piece-movement museum; predict legal destinations before clicking; explain check as the king being under attack.',
+    hint: 'Can the piece travel in a straight line, diagonally or in an L shape? Are any pieces blocking the path?',
+    challenge: 'Find one legal move for each of the six piece types. Explain why a knight can jump but a bishop cannot.',
+    repeat: 'Start a new game. Without help, choose a pawn and a knight, inspect their highlighted moves and make one legal move with each.',
+    assessment: { question: 'Which chess piece can jump over other pieces?', options: ['Bishop', 'Knight', 'Rook'], answer: 1, reason: 'The knight jumps in an L shape. The other pieces cannot jump over intervening pieces.' }
+  },
+  {
+    id: 2, title: 'Build Your First Bot', level: 'Basic Bot Workshop', time: '30–40 minutes',
+    objective: 'Create a settings-based bot, choose a strategy and explain how a setting changes its choices.',
+    demo: 'Run a Basic Bot on the current position. It chooses from the legal-move list, then explain how capture and centre preferences affect scores.',
+    steps: [
+      { text: 'Start with Random legal move. Random means any move the rules allow, not any square on the board.', need: 'botRan' },
+      { text: 'Turn random mode off. Enable Prefer captures and Move toward the centre, then save a new version of your bot.' },
+      { text: 'Compare the next bot decision. Change one setting at a time and observe the explanation.' }
+    ],
+    do: 'Change one setting at a time, save after each change and compare the bot choices before and after.',
+    dont: 'Do not expect the bot to invent a move, guarantee a win or understand a strategy that has not been selected.',
+    why: 'The chess engine supplies legal moves. The Basic Bot ranks those choices using the pupil’s settings; preferences do not guarantee a win.',
+    activities: 'Compare Random Bot and Basic Bot in short games. Keep a strategy diary: setting changed, move observed and what happened.',
+    hint: 'What do you want the bot to try first? Did you change just one setting?',
+    challenge: 'Create one bot that prefers captures and another that protects valuable pieces. Predict which will do better, then test both.',
+    repeat: 'Create a new bot with at least two strategies, save it, play a game and explain one move it made.',
+    assessment: { question: 'Where must a Basic Bot choose its move from?', options: ['Any square on the board', 'Only the legal-move list', 'A move typed by the pupil'], answer: 1, reason: 'The engine provides the legal moves. The bot ranks them but cannot create a move outside that list.' }
+  },
+  {
+    id: 3, title: 'Learn to Defend and Attack', level: 'Threat awareness', time: '35–45 minutes',
+    objective: 'Identify a threatened piece, distinguish a safe capture from an unsafe capture and recognise protection.',
+    demo: 'Load the teaching position with a white rook on e4 attacked along the e-file. Move the rook to d4, then undo and compare another destination.',
+    steps: [
+      { text: 'Look at the white rook on e4 and the black rook on e7. The clear e-file means the white rook is threatened. Click the white rook.', need: 'rookSelected' },
+      { text: 'Move from e4 to d4. This takes the rook away from the attacked file.', need: 'rookMoved' },
+      { text: 'Press Undo in this demo. Inspect a different legal destination and ask whether the destination is attacked.', need: 'undone' }
+    ],
+    do: 'Check whether a piece is threatened, inspect the destination square and consider whether a friendly piece protects it.',
+    dont: 'Do not assume every capture is safe, move a threatened piece onto another attacked square without checking, or assume nearby pieces protect one another.',
+    why: 'A capture can win material but the capturing piece may be taken in reply. The engine exposes attack and protection information as a teaching aid.',
+    activities: 'Find a threatened piece; compare two destinations; turn on Protect valuable pieces and Avoid attacked squares in Assisted mode.',
+    hint: 'Is the piece under attack now? What can attack the destination after the move?',
+    challenge: 'Make a bot that prefers to rescue a threatened queen or rook before moving toward the centre.',
+    repeat: 'Reload the rook position. Find another safe rook move and explain why the original square was dangerous.',
+    assessment: { question: 'What should you check before moving a threatened rook?', options: ['Whether its destination is attacked', 'Whether the square is a different colour', 'Whether the move looks longer'], answer: 0, reason: 'A move only helps if it does not simply place the piece on another attacked square.' }
+  },
+  {
+    id: 4, title: 'Discover Block Programming', level: 'Visual rules', time: '40–50 minutes',
+    objective: 'Use IF, AND, OR, ELSE, REPEAT and rule priority to build and debug a strategy.',
+    demo: 'Run a sample IF/AND program: if a piece is threatened and a move is safe, score a move to safety; otherwise prefer safe captures and checks.',
+    steps: [
+      { text: 'Run the worked block program. It starts with IF, checks two facts with AND and uses a THEN strategy.', need: 'blocksRan' },
+      { text: 'Read the debug trace. It reports how many legal moves matched the condition and which strategies changed scores.' },
+      { text: 'Change the order or priority of the chips in Bare-Bones mode and test again. Compare the top-scoring moves.' }
+    ],
+    do: 'Connect each IF to a condition, put actions in THEN or ELSE, use AND when both facts must be true and keep REPEAT between one and five.',
+    dont: 'Do not leave a condition unconnected, use an unlimited loop, expect blocks to bypass chess rules or assume more blocks always make a better bot.',
+    why: 'Conditions test the current position and candidate legal moves. Strategy blocks add scores. The engine still makes the final legal-move choice.',
+    activities: 'Translate “if my piece is in danger and the move is safe, move it away” into blocks. Swap AND for OR and compare the debug trace.',
+    hint: 'AND means both. OR means at least one. THEN is the true path; ELSE is the alternative. REPEAT is bounded.',
+    challenge: 'Build a bot that rescues threatened pieces first, prefers safe captures second and otherwise moves toward the centre.',
+    repeat: 'Clear the workspace. Build a new three-rule program, test it on two positions and change one priority after observing the results.',
+    assessment: { question: 'What does AND mean in a block condition?', options: ['At least one condition is true', 'Both conditions are true', 'Repeat forever'], answer: 1, reason: 'AND matches only when both condition checks are true. REPEAT is bounded and never means forever.' }
+  },
+  {
+    id: 5, title: 'Write Your First Python Chess Bot', level: 'Python programming', time: '50–70 minutes',
+    objective: 'Recognise a function, read a list, use a for loop and IF condition, return a legal move and interpret feedback.',
+    demo: 'Run the Python starter through the separately hosted restricted runner. It checks safe captures, then safe moves, then returns a fallback legal move.',
+    steps: [
+      { text: 'Read def choose_move(position):. def starts a function; position contains information about the chess game.', need: 'pythonRan' },
+      { text: 'Read the for loop. It checks the legal moves one at a time. The IF uses AND, so the move must be both a capture and safe.' },
+      { text: 'Read the fallback return. The bot must have a backup move when no safe capture exists, then save and test it in a match.' }
+    ],
+    do: 'Keep the function name choose_move, use the provided position data, indent lines inside the function and return a move from legal_moves.',
+    dont: 'Do not import modules, read or write files, access the internet, run operating-system commands or invent a move. The restricted runner does not provide those abilities.',
+    why: 'The Python service executes code in a fresh restricted Docker container. The service and browser both check the returned UCI move against the legal list.',
+    activities: 'Change the code to prefer centre squares after safe captures. Predict what happens if the fallback line is removed. Compare Python with the block program.',
+    hint: 'A list holds several items. A loop visits them one at a time. Indentation shows which lines belong inside a function or loop.',
+    challenge: 'Complete the six progressive Python challenges in backend/data/python_challenges.json, from returning any legal move to combining several rules.',
+    repeat: 'Start from the first challenge and write a new choose_move(position) function. Run it, fix feedback and explain which rule is checked first.',
+    assessment: { question: 'What should choose_move return?', options: ['A legal UCI move from legal_moves', 'A file name', 'A new chess rule'], answer: 0, reason: 'The function returns one move from the supplied legal-move list. The chess engine validates it again.' }
+  },
+  {
+    id: 6, title: 'Chess Bot Championship', level: 'Comparison and reflection', time: '45–60 minutes',
+    objective: 'Compare bots, read results, use colour swaps and replay evidence to improve one strategy.',
+    demo: 'Run a colour-swapped round-robin tournament between your bot, Random, Strategic and Minimax opponents. Read points and replay a match.',
+    steps: [
+      { text: 'Run the tournament. Each pair plays twice and swaps White and Black so both colours are tested.', need: 'tournamentRan' },
+      { text: 'Read the standings. A win is one point, a draw is half a point and a loss is zero.' },
+      { text: 'Replay a match, find a move that mattered and change exactly one bot rule before testing again.' }
+    ],
+    do: 'Test every bot under the same settings, swap colours, read the replay and use match evidence to choose one improvement.',
+    dont: 'Do not compare bots after one lucky game only, change many settings at once or claim that the strongest bot always wins every game.',
+    why: 'Every bot receives the same position and legal-move list. The match runner validates moves, records results and swaps colours for a fairer comparison.',
+    activities: 'Predict standings before play. Replay one winning and one losing move, then explain the difference.',
+    hint: 'Did both bots play White and Black? What did the replay show just before the mistake?',
+    challenge: 'Improve a bot so it wins or draws against Random Bot in a best-of-four series. Explain which change helped most.',
+    repeat: 'Create a fresh tournament with at least three bots, swap colours, inspect a replay and make one evidence-based change.',
+    assessment: { question: 'Why does a fair tournament swap colours?', options: ['To give each bot a turn as White and Black', 'To make games shorter', 'To allow illegal moves'], answer: 0, reason: 'Colour swaps reduce the chance that one bot benefits from always playing the same side.' }
+  }
+];
+
+let selectedMissionId = null;
+let missionTab = 'learn';
+let activeDemoId = null;
+let activeDemoStep = 0;
+let demoEngine = null;
+let demoSelected = null;
+let demoTargets = [];
+let demoEvidence = {};
+let demoFeedback = '';
+let demoView = null;
+const demoEvidenceDefaults = {
+  1: { e2Selected: false, pawnMoved: false, g1Selected: false, knightMoved: false },
+  2: { botRan: false }, 3: { rookSelected: false, rookMoved: false, undone: false },
+  4: { blocksRan: false }, 5: { pythonRan: false }, 6: { tournamentRan: false }
+};
+function currentMission() { return missions.find((mission) => mission.id === (selectedMissionId || activeDemoId)); }
+function missionStatus(m) {
+  if (saveData.missionsDone[m.id]) return 'Done';
+  if (saveData.demoCompleted[m.id]) return 'Demo complete';
+  return 'Not started';
+}
+function renderMissionsProgressOnly() {
+  const completed = missions.filter((m) => !!saveData.missionsDone[m.id]).length;
+  document.getElementById('progBar').style.width = `${completed / missions.length * 100}%`;
+  document.getElementById('progText').textContent = `${completed} / ${missions.length}`;
+  const bar = document.getElementById('progBar').parentElement;
+  bar.setAttribute('aria-valuenow', String(completed));
+}
+function renderMissionList() {
+  const list = document.getElementById('missionList');
+  list.innerHTML = '';
+  missions.forEach((m) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const done = !!saveData.missionsDone[m.id];
+    b.className = `m-item${done ? ' done' : ''}`;
+    if (m.id === selectedMissionId) b.setAttribute('aria-current', 'true');
+    b.innerHTML = `<span class="m-num">${done ? UI.icon('check') : m.id}</span><span><span class="mt">${escapeHTML(m.title)}</span><br><span class="ms">${escapeHTML(m.level)} · ${escapeHTML(m.time)} · ${missionStatus(m)}</span></span>`;
+    b.onclick = () => { UI.sfx('click'); selectMission(m.id); };
+    list.appendChild(b);
+  });
+}
+function renderMissions() {
+  if (!selectedMissionId) selectedMissionId = nextMissionId() || 1;
+  renderMissionsProgressOnly();
+  renderMissionList();
+  renderMissionDetail();
+}
+function selectMission(id) {
+  if (!missions.some((m) => m.id === id)) return;
+  selectedMissionId = id;
+  missionTab = 'learn';
+  if (document.getElementById('view-curriculum').classList.contains('active')) renderMissions();
+}
+function setMissionTab(tab) {
+  missionTab = tab;
+  UI.sfx('click');
+  renderMissionDetail();
+}
+function destroyDemoView() { if (demoView) { demoView.destroy(); demoView = null; } }
+function renderMissionDetail() {
+  const m = missions.find((x) => x.id === selectedMissionId);
+  const box = document.getElementById('missionDetail');
+  destroyDemoView();
+  if (!m) { box.innerHTML = ''; return; }
+  const tabs = [['learn', 'book', 'Learn'], ['try', 'play', 'Try it'], ['quiz', 'help', 'Quiz'], ['teacher', 'teacher', 'Teacher']];
+  const done = !!saveData.missionsDone[m.id];
+  let body = '';
+  if (missionTab === 'learn') {
+    body = `<p class="big-goal">${escapeHTML(m.objective)}</p>
+      <div class="learn-grid">
+        <div class="learn-box do"><h4>${UI.icon('check')} What to do</h4><p>${escapeHTML(m.do)}</p></div>
+        <div class="learn-box dont"><h4>${UI.icon('x')} What not to do</h4><p>${escapeHTML(m.dont)}</p></div>
+        <div class="learn-box why"><h4>${UI.icon('info')} Why it works</h4><p>${escapeHTML(m.why)}</p></div>
+        <div class="learn-box hint"><h4>${UI.icon('bulb')} Hint</h4><p>${escapeHTML(m.hint)}</p></div>
+      </div>
+      <div class="demo-actions"><button type="button" class="btn btn-primary" onclick="setMissionTab('try')">${UI.icon('play')} Try it</button></div>`;
+  } else if (missionTab === 'try') {
+    if (activeDemoId !== m.id) beginDemo(m.id);
+    const steps = m.steps.map((s, i) => `<li class="${i < activeDemoStep ? 'past' : i === activeDemoStep ? 'now' : ''}"><span class="sn">${i < activeDemoStep ? '✓' : i + 1}</span><span>${escapeHTML(s.text)}</span></li>`).join('');
+    body = `<p class="muted" style="margin-top:0">${escapeHTML(m.demo)}</p>
+      <div class="try"><div><div class="try-board" id="missionDemoBoard"><div class="bv-flat"></div></div><p class="muted" id="missionDemoBoardStatus" style="margin:10px 0 0"></p></div>
+      <div><ol class="steps-list" id="missionSteps">${steps}</ol><div class="demo-actions" id="missionDemoActions"></div><p class="demo-feedback" id="missionDemoFeedback" aria-live="polite"></p>
+      <div class="demo-actions"><button type="button" class="btn btn-primary" id="missionDemoNext" onclick="nextMissionStep()">Next step</button><button type="button" class="btn btn-ghost" onclick="resetMissionDemoFor(${m.id})">${UI.icon('refresh')} Repeat from start</button></div></div></div>`;
+  } else if (missionTab === 'quiz') {
+    const passed = !!saveData.assessmentPassed[m.id];
+    body = `<p class="quiz-q">${escapeHTML(m.assessment.question)}</p><div class="answers" id="answers">${m.assessment.options.map((o, i) => `<button type="button" class="answer${passed && i === m.assessment.answer ? ' right' : ''}" onclick="answerQuiz(${i})"><span class="let">${'ABCD'[i]}</span><span>${escapeHTML(o)}</span></button>`).join('')}</div>
+      <p class="quiz-fb" id="quizFb" aria-live="polite">${passed ? 'Correct! ' + escapeHTML(m.assessment.reason) : 'Pick the answer you think is right.'}</p>
+      <div class="demo-actions"><button type="button" class="btn ${done ? 'btn-ghost' : 'btn-primary'}" onclick="completeMission(${m.id})" ${done || (saveData.demoCompleted[m.id] && passed) ? '' : 'disabled'}>${done ? 'Mark as not complete' : 'Complete mission'}</button></div>
+      ${done || (saveData.demoCompleted[m.id] && passed) ? '' : `<p class="muted">To finish: ${saveData.demoCompleted[m.id] ? '' : 'complete the “Try it” demonstration'}${!saveData.demoCompleted[m.id] && !passed ? ' and ' : ''}${passed ? '' : 'answer the question correctly'}.</p>`}`;
+  } else {
+    body = `<div class="learn-grid"><div class="learn-box"><h4>${UI.icon('book')} Activities</h4><p>${escapeHTML(m.activities)}</p></div><div class="learn-box"><h4>${UI.icon('star')} Challenge</h4><p>${escapeHTML(m.challenge)}</p></div><div class="learn-box"><h4>${UI.icon('refresh')} Independent repeat</h4><p>${escapeHTML(m.repeat)}</p></div><div class="learn-box"><h4>${UI.icon('target')} Demonstration</h4><p>${escapeHTML(m.demo)}</p></div></div>`;
+  }
+  box.innerHTML = `<div class="m-top"><span class="pill">Mission ${m.id} · ${escapeHTML(m.level)} · ${escapeHTML(m.time)}</span><h2>${escapeHTML(m.title)}</h2></div>
+    <div class="seg" role="tablist" aria-label="Mission sections">${tabs.map(([k, ic, l]) => `<button type="button" role="tab" aria-selected="${missionTab === k}" onclick="setMissionTab('${k}')">${UI.icon(ic)} ${l}</button>`).join('')}</div>
+    <div style="padding:22px 26px 26px" role="tabpanel">${body}</div>`;
+  if (missionTab === 'try') {
+    const host = document.getElementById('missionDemoBoard');
+    demoView = new BoardView(host, { compact: true, label: 'Demonstration chessboard', flatEl: host.querySelector('.bv-flat'), onSquare: onDemoSquareClick });
+    renderMissionDemoContent();
+  }
+}
+function answerQuiz(index) {
+  const m = missions.find((x) => x.id === selectedMissionId);
+  const buttons = [...document.querySelectorAll('#answers .answer')];
+  const fb = document.getElementById('quizFb');
+  const correct = index === m.assessment.answer;
+  buttons.forEach((b, i) => { b.classList.remove('right', 'wrong'); if (i === index) b.classList.add(correct ? 'right' : 'wrong'); });
+  if (correct) {
+    saveData.assessmentPassed[m.id] = true; persist();
+    fb.textContent = `Correct! ${m.assessment.reason}`;
+    UI.sfx('success');
+    renderMissionList();
+    renderMissionDetailButtonsOnly(m);
+  } else {
+    fb.textContent = 'Not quite. Look at the hint on the Learn tab and try again.';
+    UI.sfx('error');
+  }
+}
+function renderMissionDetailButtonsOnly(m) {
+  const ok = saveData.demoCompleted[m.id] || saveData.missionsDone[m.id];
+  const btn = document.querySelector('#missionDetail .demo-actions .btn[onclick^="completeMission"]');
+  if (btn) btn.disabled = !(ok && saveData.assessmentPassed[m.id]);
+}
+function beginDemo(id) {
+  activeDemoId = id;
+  activeDemoStep = 0;
+  demoEvidence = { ...demoEvidenceDefaults[id] };
+  demoFeedback = '';
+  demoEngine = new BACKEND.Engine.ChessEngine(id === 3 ? { fen: RESCUE_FEN } : {});
+  demoSelected = null;
+  demoTargets = [];
+}
+function startMissionDemo(id) {
+  selectedMissionId = id; missionTab = 'try';
+  beginDemo(id);
+  renderMissions();
+}
+function resetMissionDemoFor(id) { startMissionDemo(id); toast('Demonstration restarted.'); }
+function renderDemoBoard() {
+  if (!demoView || !demoEngine) return;
+  const targets = demoTargets.map((sq) => ({ sq, capture: !!demoEngine.get(sq) }));
+  demoView.render(demoEngine, { selected: demoSelected, targets, last: [], check: null, hint: [] });
+  const state = document.getElementById('missionDemoBoardStatus');
+  if (state) state.textContent = demoEngine.status().message;
+}
+function onDemoSquareClick(squareName) {
+  if (!demoEngine || demoEngine.isGameOver()) return;
+  if (demoSelected) {
+    const candidate = demoEngine.legalMoves({ square: demoSelected }).find((move) => move.to === squareName);
+    if (candidate) {
+      const from = demoSelected;
+      const move = demoEngine.move(candidate.uci);
+      demoSelected = null;
+      demoTargets = [];
+      if (activeDemoId === 1 && from === 'e2' && candidate.to === 'e4') demoEvidence.pawnMoved = true;
+      if (activeDemoId === 1 && from === 'g1') demoEvidence.knightMoved = true;
+      if (activeDemoId === 3 && from === 'e4' && candidate.to === 'd4') demoEvidence.rookMoved = true;
+      if (activeDemoId === 1 && demoEngine.turn() === 'b' && demoEngine.legalMoves().some((item) => item.uci === 'e7e5')) demoEngine.move('e7e5');
+      demoFeedback = `The engine accepted ${move.san || move.uci}. Only a legal move can change the board.`;
+      UI.sfx(move.is_capture ? 'capture' : 'move');
+      renderMissionDemoContent();
+      return;
+    }
+  }
+  const piece = demoEngine.get(squareName);
+  if (piece && piece.color === demoEngine.turn()) {
+    demoSelected = squareName;
+    demoTargets = demoEngine.legalMoves({ square: squareName }).map((move) => move.to);
+    if (activeDemoId === 1 && squareName === 'e2') demoEvidence.e2Selected = true;
+    if (activeDemoId === 1 && squareName === 'g1') demoEvidence.g1Selected = true;
+    if (activeDemoId === 3 && squareName === 'e4') demoEvidence.rookSelected = true;
+    demoFeedback = `You selected ${squareName}. The highlighted squares are legal destinations.`;
+    UI.sfx('click');
+  } else {
+    demoSelected = null;
+    demoTargets = [];
+  }
+  renderMissionDemoContent();
+}
+function undoDemoMove() {
+  if (!demoEngine) return;
+  const undone = demoEngine.undo();
+  if (undone && activeDemoId === 3) demoEvidence.undone = true;
+  demoSelected = null;
+  demoTargets = [];
+  demoFeedback = undone ? `Undid ${undone.san || undone.uci}. Try another destination.` : 'There is no move to undo.';
+  renderMissionDemoContent();
+}
+function currentRequirement() {
+  const m = missions.find((x) => x.id === activeDemoId);
+  return m?.steps[activeDemoStep]?.need || null;
+}
+function nextMissionStep() {
+  const mission = missions.find((x) => x.id === activeDemoId);
+  if (!mission) return;
+  const requirement = currentRequirement();
+  if (requirement && !demoEvidence[requirement]) {
+    demoFeedback = 'Try the activity on the board or run the demonstration action before moving on.';
+    UI.sfx('error');
+    renderMissionDemoContent();
+    return;
+  }
+  if (activeDemoStep < mission.steps.length - 1) {
+    activeDemoStep += 1;
+    demoFeedback = '';
+    UI.sfx('pop');
+  } else {
+    saveData.demoCompleted[mission.id] = true;
+    demoFeedback = 'Demonstration complete! Now open the Quiz tab to finish the mission.';
+    persist();
+    UI.sfx('success');
+    renderMissionList();
+  }
+  renderMissionDemoContent();
+}
+function renderMissionDemoContent() {
+  const mission = missions.find((x) => x.id === activeDemoId);
+  if (!mission || missionTab !== 'try') return;
+  const steps = document.getElementById('missionSteps');
+  if (steps) [...steps.children].forEach((li, i) => {
+    li.className = i < activeDemoStep ? 'past' : i === activeDemoStep ? 'now' : '';
+    li.querySelector('.sn').textContent = i < activeDemoStep ? '✓' : String(i + 1);
+  });
+  const feedback = document.getElementById('missionDemoFeedback');
+  if (feedback) feedback.textContent = demoFeedback;
+  const next = document.getElementById('missionDemoNext');
+  if (next) next.textContent = activeDemoStep === mission.steps.length - 1 ? 'Finish demonstration' : 'Next step';
+  const actions = document.getElementById('missionDemoActions');
+  if (actions && !actions.children.length) {
+    const actionButton = (label, ic, handler) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'btn btn-ghost small';
+      button.innerHTML = `${UI.icon(ic)} ${label}`;
+      button.onclick = handler;
+      actions.appendChild(button);
+    };
+    if (mission.id === 3) actionButton('Undo demo move', 'undo', undoDemoMove);
+    if (mission.id === 2) actionButton('Run Basic Bot decision', 'bot', runBasicMissionDemo);
+    if (mission.id === 4) actionButton('Run Block test', 'blocks', runBlockMissionDemo);
+    if (mission.id === 5) actionButton('Run Python test', 'code', runPythonMissionDemo);
+    if (mission.id === 6) actionButton('Run mini-tournament', 'trophy', runTournamentMissionDemo);
+  }
+  renderDemoBoard();
+}
+function completeMission(id) {
+  if (saveData.missionsDone[id]) {
+    saveData.missionsDone[id] = false;
+  } else {
+    if (!saveData.demoCompleted[id] || !saveData.assessmentPassed[id]) {
+      toast('Finish the practical demonstration and pass the quiz first.');
+      return;
+    }
+    saveData.missionsDone[id] = true;
+    toast('Mission complete!');
+    UI.sfx('win');
+    UI.confetti(0.8);
+  }
+  persist();
+  renderMissions();
+  renderHome();
+}
+function missionContext() {
+  return BACKEND.API.createContext(demoEngine || new BACKEND.Engine.ChessEngine());
+}
+function applyDemoChoice(bot, context, moveUci) {
+  const checked = BACKEND.API.validateUci(context, moveUci);
+  if (!checked.ok) throw new Error(checked.error);
+  demoEngine.move(checked.move.uci);
+  demoFeedback = `${explanationFor(bot, checked.move, context)} The chess engine accepted ${checked.move.uci}.`;
+  renderMissionDemoContent();
+}
+function runBasicMissionDemo() {
+  try {
+    const profile = { level: 'basic', name: 'Mission Basic Bot', settings: { preferCaptures: true, safeCaptures: true, prioritiseCentre: true, protectValuablePieces: true } };
+    const bot = createBot(profile);
+    const context = missionContext();
+    const move = bot.chooseMove(context);
+    applyDemoChoice(bot, context, move);
+    demoEvidence.botRan = true;
+    demoFeedback += ' You can now change one setting in Assisted mode and compare the choice.';
+  } catch (error) { demoFeedback = error.message; }
+  renderMissionDemoContent();
+}
+function missionBlockProgram() {
+  return {
+    type: 'program', version: 1, blocks: [{
+      type: 'if', priority: 10,
+      condition: { type: 'and', conditions: [
+        { type: 'condition', name: 'pieceUnderThreat' },
+        { type: 'condition', name: 'moveIsSafe' }
+      ] },
+      then: [{ type: 'strategy', strategy: 'moveToSafety', priority: 10 }],
+      else: [{ type: 'if', condition: { type: 'or', conditions: [
+        { type: 'condition', name: 'moveIsCapture' },
+        { type: 'condition', name: 'givesCheck' }
+      ] }, then: [{ type: 'repeat', times: 2, blocks: [
+        { type: 'strategy', strategy: 'preferSafeCaptures' },
+        { type: 'strategy', strategy: 'preferChecks' }
+      ] }], else: [{ type: 'strategy', strategy: 'moveToCenter' }] }]
+    }]
+  };
+}
+function runBlockMissionDemo() {
+  try {
+    const bot = new BACKEND.Blocks.BlockProgramBot({ program: missionBlockProgram(), fallback: 'preferLowRisk' });
+    const context = missionContext();
+    const debug = bot.test(context);
+    if (!debug.ok || !debug.move) throw new Error(debug.errors?.join(' ') || 'No legal move was selected.');
+    applyDemoChoice(bot, context, debug.move.uci);
+    demoEvidence.blocksRan = true;
+    demoFeedback += ` Debug trace: ${debug.trace.slice(0, 4).join(' ')}`;
+  } catch (error) { demoFeedback = error.message; }
+  renderMissionDemoContent();
+}
+async function runPythonMissionDemo() {
+  const bot = new BACKEND.Python.PythonBot({ code: document.getElementById('codeArea').value || PYTHON_STARTER, endpoint: pythonEndpoint(), timeoutMs: 3500 });
+  demoFeedback = 'Sending this position to the restricted Python runner…';
+  renderMissionDemoContent();
+  try {
+    const context = missionContext();
+    const move = await bot.chooseMove(context);
+    applyDemoChoice(bot, context, move);
+    demoEvidence.pythonRan = true;
+    demoFeedback += ' The move came from your Python function and was checked against legal moves.';
+  } catch (error) {
+    demoFeedback = `${error.message}${error.code === 'NETWORK_ERROR' ? ` Start the Python service at ${pythonEndpoint()}.` : ''}`;
+  }
+  renderMissionDemoContent();
+}
+async function runTournamentMissionDemo() {
+  demoFeedback = 'Running a colour-swapped round robin…';
+  renderMissionDemoContent();
+  try {
+    const learner = activeBot();
+    const result = await BACKEND.Simulation.runRoundRobin({
+      bots: [learner, new BACKEND.Bots.RandomBot(), new BACKEND.Bots.StrategicBot(), new BACKEND.Bots.MinimaxBot({ depth: 1, maxNodes: 1000, timeLimitMs: 100 })],
+      gamesPerPair: 2, maxPlies: 55
+    });
+    const lines = result.standings.map((row) => `${row.name}: ${row.points} points (${row.wins} wins, ${row.draws} draws, ${row.losses} losses)`).join('\n');
+    demoFeedback = `${result.gamesPlayed} games finished.\n${lines}`;
+    const failedMatch = result.matches.find((match) => !match.ok);
+    if (failedMatch) throw new Error(failedMatch.error || `A bot failed during ${failedMatch.termination}.`);
+    if (result.matches[0]) { replayMoves = result.matches[0].history.map((move) => move.uci); replayFen = null; }
+    demoEvidence.tournamentRan = true;
+  } catch (error) { demoFeedback = `Tournament unavailable: ${error.message}`; }
+  renderMissionDemoContent();
+}
+
+/* ---------- Exports for inline handlers ---------- */
+window.go = go;
+window.newGame = newGame;
+window.undoMove = undoMove;
+window.replayLastGame = replayLastGame;
+window.runArenaBotBattle = runArenaBotBattle;
+window.setMode = setMode;
+window.toggleChip = toggleChip;
+window.updateAssistedToggle = updateAssistedToggle;
+window.drag = drag;
+window.drop = drop;
+window.dragOver = dragOver;
+window.dragLeave = dragLeave;
+window.addStrategyChip = addStrategyChip;
+window.clearBarebones = clearBarebones;
+window.onRuleLogicChange = onRuleLogicChange;
+window.addStructuredRule = addStructuredRule;
+window.removeStructuredRule = removeStructuredRule;
+window.saveBot = saveBot;
+window.loadSelectedBot = loadSelectedBot;
+window.testCode = testCode;
+window.loadPythonChallenge = loadPythonChallenge;
+window.runLabBenchmark = runLabBenchmark;
+window.runTournament = runTournament;
+window.startMissionDemo = startMissionDemo;
+window.resetMissionDemoFor = resetMissionDemoFor;
+window.nextMissionStep = nextMissionStep;
+window.completeMission = completeMission;
+window.runBasicMissionDemo = runBasicMissionDemo;
+window.runBlockMissionDemo = runBlockMissionDemo;
+window.runPythonMissionDemo = runPythonMissionDemo;
+window.runTournamentMissionDemo = runTournamentMissionDemo;
+window.startTutorial = startTutorial;
+window.watchDemo = watchDemo;
+window.showHint = showHint;
+window.flipBoard = flipBoard;
+window.resetBoardView = resetBoardView;
+window.selectMission = selectMission;
+window.setMissionTab = setMissionTab;
+window.answerQuiz = answerQuiz;
+window.setOpponent = setOpponent;
+window.renderBotCard = renderBotCard;
+window.openMission = openMission;
+
+/* ---------- Boot ---------- */
+function init() {
+  hydrateIcons();
+  if (!saveData.code) saveData.code = PYTHON_STARTER;
+  if (!saveData.pythonEndpoint) saveData.pythonEndpoint = DEFAULT_PYTHON_ENDPOINT;
+  syncTools();
+  syncWorkshopControls();
+  loadPythonChallenges();
+  renderOpponentTiles();
+  const current = saveData.savedBots.find((bot) => bot.id === saveData.activeBotId);
+  if (current) document.getElementById('botAName').textContent = current.name;
+  const start = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'welcome';
+  go(start);
+  if (!saveData.tutorialDone && start === 'welcome') setTimeout(() => { if (!saveData.tutorialDone) startTutorial(); }, 700);
+}
+window.addEventListener('chessboard3d-ready', syncTools);
+init();
+
+</script>
+</body>
+</html>

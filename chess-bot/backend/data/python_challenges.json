@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "api_version": "1.0",
+  "challenges": [
+    {
+      "id": "py-1-first-legal-move",
+      "title": "Return a legal move",
+      "difficulty": 1,
+      "objective": "Make the Python function choose one move the chess engine has already said is legal.",
+      "starter_code": "def choose_move(position):\n    moves = position[\"legal_moves\"]\n    return moves[0][\"uci\"]\n",
+      "hint": "The legal moves are stored in a list. Each move has a uci value such as e2e4.",
+      "success_criteria": ["The function is named choose_move", "It returns a UCI move string", "The returned move is in position['legal_moves']"]
+    },
+    {
+      "id": "py-2-capture",
+      "title": "Find a capture",
+      "difficulty": 2,
+      "objective": "Look through the legal moves and choose a move that captures an opponent piece when one exists.",
+      "starter_code": "def choose_move(position):\n    moves = position[\"legal_moves\"]\n    for move in moves:\n        if move[\"is_capture\"]:\n            return move[\"uci\"]\n    return moves[0][\"uci\"]\n",
+      "hint": "A capture has is_capture set to True. Always keep a fallback for positions with no captures.",
+      "success_criteria": ["The bot chooses a capture when one is available", "The bot still returns a legal move when there is no capture"]
+    },
+    {
+      "id": "py-3-safe-capture",
+      "title": "Capture safely",
+      "difficulty": 3,
+      "objective": "Choose a capture that lands on a square the opponent does not immediately attack.",
+      "starter_code": "def choose_move(position):\n    moves = position[\"legal_moves\"]\n    for move in moves:\n        if move[\"is_capture\"] and move[\"is_safe\"]:\n            return move[\"uci\"]\n    return moves[0][\"uci\"]\n",
+      "hint": "Check both is_capture and is_safe. Two conditions must be true at the same time.",
+      "success_criteria": ["The bot checks two conditions", "It prefers a safe capture", "It has a legal fallback"]
+    },
+    {
+      "id": "py-4-centre-control",
+      "title": "Move toward the centre",
+      "difficulty": 4,
+      "objective": "Prefer moves whose destination square is closer to the middle of the board.",
+      "starter_code": "def choose_move(position):\n    moves = position[\"legal_moves\"]\n    centre = {\"c3\", \"d3\", \"e3\", \"f3\", \"c4\", \"d4\", \"e4\", \"f4\", \"c5\", \"d5\", \"e5\", \"f5\", \"c6\", \"d6\", \"e6\", \"f6\"}\n    for move in moves:\n        if move[\"to\"] in centre and move[\"is_safe\"]:\n            return move[\"uci\"]\n    return moves[0][\"uci\"]\n",
+      "hint": "The move's destination is in move['to']. A set is a handy way to store the centre squares.",
+      "success_criteria": ["The bot checks destination squares", "It prefers a safe centre move", "It does not return a move outside the legal list"]
+    },
+    {
+      "id": "py-5-defend-a-piece",
+      "title": "Rescue a threatened piece",
+      "difficulty": 5,
+      "objective": "Move a piece away when it is threatened, choosing a safe destination.",
+      "starter_code": "def choose_move(position):\n    moves = position[\"legal_moves\"]\n    for move in moves:\n        if move[\"piece_under_threat\"] and move[\"is_safe\"]:\n            return move[\"uci\"]\n    for move in moves:\n        if move[\"is_capture\"] and move[\"is_safe\"]:\n            return move[\"uci\"]\n    return moves[0][\"uci\"]\n",
+      "hint": "Try one loop for rescue moves, then a second loop for safe captures. The order creates priorities.",
+      "success_criteria": ["The bot checks whether the moving piece is threatened", "It checks that the destination is safe", "It uses a fallback"]
+    },
+    {
+      "id": "py-6-championship-bot",
+      "title": "Build a championship bot",
+      "difficulty": 6,
+      "objective": "Combine defence, safe captures, checks and centre control into an ordered decision plan.",
+      "starter_code": "def choose_move(position):\n    moves = position[\"legal_moves\"]\n    for move in moves:\n        if move[\"piece_under_threat\"] and move[\"is_safe\"]:\n            return move[\"uci\"]\n    for move in moves:\n        if move[\"is_capture\"] and move[\"is_safe\"]:\n            return move[\"uci\"]\n    for move in moves:\n        if move[\"gives_check\"] and move[\"is_safe\"]:\n            return move[\"uci\"]\n    for move in moves:\n        if move[\"to\"] in {\"c3\", \"d3\", \"e3\", \"f3\", \"c4\", \"d4\", \"e4\", \"f4\", \"c5\", \"d5\", \"e5\", \"f5\", \"c6\", \"d6\", \"e6\", \"f6\"} and move[\"is_safe\"]:\n            return move[\"uci\"]\n    return moves[0][\"uci\"]\n",
+      "hint": "Put the most important rule first. A safe rescue should come before a capture or a centre move.",
+      "success_criteria": ["The bot follows an ordered strategy", "It combines at least three ideas", "It always returns a legal move", "You can explain why the rules are in this order"]
+    }
+  ]
+}
