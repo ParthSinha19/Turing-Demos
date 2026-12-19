@@ -6,7 +6,7 @@ This is a static HTML/CSS/JavaScript application. There is no Vite or React buil
 
 ## Project status
 
-The frontend and backend are connected in this package, and the automated backend, Python-runner and static-integration checks pass. Full acceptance is **not yet verified**: the real `chess.js` rule suite and browser workflow tests could not run in this environment, and the Docker-backed Python service was not available. See `INTEGRATION_REPORT.md`, `TEST_REPORT.md` and `KNOWN_ISSUES.md` before using this as a classroom release.
+The frontend and backend are connected in this package. The automated backend, vendored `chess.js` rule, Python-runner and static-integration checks are covered by the local test commands. Full browser workflow acceptance and a real Docker-backed Python service still need separate verification. See `INTEGRATION_REPORT.md`, `TEST_REPORT.md` and `KNOWN_ISSUES.md` before using this as a classroom release.
 
 The separate Agent 1 frontend ZIP was not present among the supplied files. The available frontend source was `chess-bot-creator.html` and its UI handover/architecture documents inside the Agent 2 archive; these were used as the UI baseline.
 
@@ -29,7 +29,7 @@ npm run syntax
 npm run test:python
 ```
 
-`npm test` runs the backend contract tests and frontend static-integration checks. The JavaScript chess adapter tests use a deliberately limited deterministic chess test double. When `chess.js` is installed, `tests/run-tests.js` also runs the real-engine rule suite in `tests/real-chess-integration.js`.
+`npm test` runs the backend contract tests, frontend static-integration checks and the real chess-rule suite. The JavaScript adapter contract tests also use a deliberately limited deterministic chess test double. The real-engine suite uses the installed `chess.js` package when available, otherwise it loads the exact committed browser engine from `vendor/chess.min.js`; it covers castling, en passant, promotion, checkmate, stalemate and draw cases.
 
 `npm run test:python` checks the Python request validator, challenge templates, rate limits and Docker command restrictions. Its container-transport test uses a fake Docker executable; it does not prove that a real Docker daemon can run a student program.
 
@@ -41,15 +41,19 @@ Serve the project root over HTTP rather than opening the HTML file directly:
 python -m http.server 8000
 ```
 
-Open:
+Open the folder root:
 
 ```text
-http://localhost:8000/chess-bot-creator.html
+http://localhost:8000/
 ```
 
-The page loads the vendored `vendor/chess.min.js` first, then the backend scripts in dependency order, then the inline application code. Keep the `backend/` directory beside the HTML file when copying or deploying the app. Relative paths also work when the entire folder is hosted beneath a GitHub Pages project path.
+`index.html` is the GitHub Pages entry point and is kept byte-for-byte in sync with `chess-bot-creator.html`, the canonical editable page. The page loads the vendored `vendor/chess.min.js` first, then the backend scripts in dependency order, then the inline application code. Keep `backend/`, `css/`, `js/` and `vendor/` beside both HTML files when copying or deploying the app.
 
-There is no production bundle command for this version of the app. The deployable site is the HTML file plus the `backend/` folder.
+### GitHub Pages deployment
+
+This package is static and intentionally has no `build` script. Your repository workflow can skip its npm build step and copy the game folder directly into the Pages artifact. Publish the whole folder, including `index.html`, `backend/`, `css/`, `js/` and `vendor/`. Because asset URLs are relative, the app works under a project path such as `/Turing-Demos/ChessBotCreator/` as well as at a domain root. Do not deploy only the HTML file.
+
+After deployment, open the game folder URL ending in `/`; GitHub Pages will serve `index.html`. The named `chess-bot-creator.html` URL remains available for direct access.
 
 ## Enable Programmer Mode
 

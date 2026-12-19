@@ -7,6 +7,26 @@ const root = path.resolve(__dirname, '..');
 const pythonChallenges = JSON.parse(fs.readFileSync(path.join(root, 'backend/data/python_challenges.json'), 'utf8'));
 
 const html = fs.readFileSync(path.join(root, 'chess-bot-creator.html'), 'utf8');
+const pagesEntryPath = path.join(root, 'index.html');
+assert.ok(fs.existsSync(pagesEntryPath), 'GitHub Pages needs an index.html in the published game folder.');
+const pagesEntry = fs.readFileSync(pagesEntryPath, 'utf8');
+assert.equal(pagesEntry, html, 'index.html must stay in sync with the canonical chess-bot-creator.html source.');
+assert.doesNotMatch(pagesEntry, /<(?:script|link)\b[^>]+(?:src|href)=["']\//i, 'Frontend assets must use relative paths so project Pages URLs work.');
+for (const match of pagesEntry.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
+  const asset = match[1];
+  if (/^(?:#|data:|https?:|mailto:|tel:|javascript:)/i.test(asset)) continue;
+  const assetPath = path.resolve(root, asset.split(/[?#]/, 1)[0]);
+  assert.ok(assetPath.startsWith(root + path.sep), `Asset path escapes the game folder: ${asset}`);
+  assert.ok(fs.existsSync(assetPath), `GitHub Pages entry references a missing asset: ${asset}`);
+}
+const css = fs.readFileSync(path.join(root, 'css/app.css'), 'utf8');
+for (const match of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+  const asset = match[1].trim();
+  if (/^(?:data:|https?:|#)/i.test(asset)) continue;
+  const assetPath = path.resolve(root, 'css', asset);
+  assert.ok(assetPath.startsWith(root + path.sep), `CSS asset path escapes the game folder: ${asset}`);
+  assert.ok(fs.existsSync(assetPath), `CSS references a missing local asset: ${asset}`);
+}
 const appMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(appMatch, 'The integrated HTML must contain the application script.');
 const app = appMatch[1];
@@ -98,3 +118,4 @@ console.log('✓ integrated HTML loads all backend scripts in dependency order')
 console.log('✓ frontend calls real chess engine, bot, block, Python and simulation APIs');
 console.log('✓ Bare-Bones rule builder, six mission records and six Python challenges pass curriculum checks');
 console.log('✓ UI IDs and inline handlers pass static consistency checks');
+console.log('✓ GitHub Pages index.html and all local frontend/CSS assets resolve');

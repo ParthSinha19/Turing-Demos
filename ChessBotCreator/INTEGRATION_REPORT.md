@@ -4,7 +4,7 @@
 
 The supplied single-file frontend has been connected to the Agent 2 chess engine adapter, bot API, bot implementations, block interpreter, Python client and simulation framework. The Arena, Workshop, Training Lab, Tournament and six-mission curriculum now call backend functionality rather than maintaining the old private move heuristic or simulated Programmer feedback.
 
-The integrated source package is usable for further testing, but it is **not yet verified against the full acceptance criteria**. Real `chess.js` edge-case tests, browser-level interaction tests and live Docker-backed Python execution could not be run in this environment. Those limits are recorded below and in `TEST_REPORT.md` / `KNOWN_ISSUES.md`.
+The integrated source package is usable for further testing, but it is **not yet verified against the full acceptance criteria**. The committed `vendor/chess.min.js` has now passed its real-engine adapter rule suite. Browser-level interaction tests and live Docker-backed Python execution remain unverified in this environment. Those limits are recorded below and in `TEST_REPORT.md` / `KNOWN_ISSUES.md`.
 
 ## Source packages inspected
 
@@ -44,6 +44,7 @@ The Bare-Bones rule builder and explicit Assisted defensive settings were added 
 
 ## Main integration files
 
+- `index.html` — GitHub Pages directory entry point, kept byte-for-byte in sync with the canonical `chess-bot-creator.html`.
 - `chess-bot-creator.html` — integrated frontend, UI controls and presentation.
 - `backend/js/browser-entry.js` — verifies the backend script order and exposes `ChessBotBackend`.
 - `backend/js/engine-adapter.js` — chess.js compatibility wrapper.
@@ -73,17 +74,17 @@ The Bare-Bones rule builder and explicit Assisted defensive settings were added 
 
 | Area | Status | Evidence |
 |---|---|---|
-| Backend JavaScript contract tests | Pass | 21 tests passed with deterministic FakeChess |
-| Frontend integration static checks | Pass | script order, API call paths, required DOM IDs, event exports and curriculum data checks passed |
-| JavaScript syntax | Pass | 15 JavaScript files including the embedded app script parsed |
+| Backend JavaScript contract tests | Pass | 22 tests passed with deterministic FakeChess |
+| Real vendored chess.js rules | Pass | 8 checks passed using `vendor/chess.min.js`: smoke test plus castling, en passant, promotion, mate/stalemate and draw rules |
+| Frontend integration static checks | Pass | script order, API paths, required DOM IDs, handler exports, curriculum data, Pages entry point and local assets checked |
+| JavaScript syntax | Pass | 18 JavaScript files including the embedded app script parsed |
 | Python runner unit tests | Pass | 14 tests passed |
-| Real chess.js rules | Not run | dependency unavailable; real integration test skipped |
 | Browser acceptance | Not run | Chromium navigation was blocked by environment policy (`ERR_BLOCKED_BY_ADMINISTRATOR`) |
 | Docker Python execution | Not run | Docker executable/daemon unavailable |
 | Typical school laptop performance | Not measured | requires device testing |
 
-`npm run build` is not applicable: this is a static no-build application. The deployable artifact is the HTML file plus the backend/data/backend service directories.
+The project has no production `build` script. The GitHub Pages workflow should copy the complete folder directly; `index.html` is included as the directory entry point. `npm run build:vendor` is only needed when intentionally rebuilding the committed vendor bundles.
 
 ## Release decision
 
-Treat this as an integrated development build, not a signed-off classroom release. Complete the remaining checks in `KNOWN_ISSUES.md`, especially real chess.js edge cases, full browser workflows, and a live Docker-backed Python run, before describing the application as fully accepted.
+Treat this as an integrated development build, not a signed-off classroom release. Complete the remaining checks in `KNOWN_ISSUES.md`, especially full browser workflows, a live Docker-backed Python run, and classroom-device QA, before describing the application as fully accepted.

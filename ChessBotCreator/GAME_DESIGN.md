@@ -36,7 +36,7 @@ ChessEngine adapter (chess.js)
 
 ## 3. Chess engine decision
 
-The supplied project is a single HTML file with no build step and already loads `chess.js` 0.13.4 from a CDN. The adapter therefore uses the existing global `Chess` by default, accepts an injected constructor for tests and Node integrations, and maps old snake-case status methods to newer camel-case equivalents.
+The supplied project is a static HTML application with no production build step and loads the committed `chess.js` 0.13.4 browser bundle from `vendor/chess.min.js`. The adapter therefore uses the global `Chess` by default, accepts an injected constructor for tests and Node integrations, and maps old snake-case status methods to newer camel-case equivalents.
 
 This avoids replacing the current UI architecture or introducing a frontend bundler. Move generation, legality, castling, en passant, promotion and game termination remain in the third-party rules engine. The adapter adds normalised move records, position snapshots, replay utilities and teaching-oriented threat annotations.
 
@@ -112,7 +112,7 @@ Suggested profile format:
 
 ## 9. Known constraints and future work
 
-- The current HTML still loads chess.js 0.13.4 from a CDN. If that dependency changes, run compatibility tests against that exact version.
+- The current HTML loads the vendored chess.js 0.13.4 bundle. If that dependency changes, rebuild `vendor/chess.min.js` and run the real-engine compatibility suite against the exact committed bundle.
 - The engine adapter's board attack map is a teaching heuristic, not a legal attack-map replacement for all tactical analysis.
 - Minimax is suitable as a baseline opponent, not for engine-strength chess.
 - Python mode requires Docker and an HTTP service. It is intentionally unavailable in a standalone static deployment.

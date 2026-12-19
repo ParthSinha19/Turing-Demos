@@ -264,7 +264,7 @@ const result = await ChessBotSimulation.playHumanVsBot({
 The existing HTML uses classic scripts and no build step. Keep the chess.js script first, then load the following in order:
 
 ```html
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+<script src="vendor/chess.min.js"></script>
 <script src="backend/js/engine-adapter.js"></script>
 <script src="backend/js/bot-api.js"></script>
 <script src="backend/js/bots.js"></script>

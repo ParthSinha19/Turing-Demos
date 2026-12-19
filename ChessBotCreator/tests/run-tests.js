@@ -1,5 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const { FakeChess } = require('./fake-chess.js');
 const backend = require('../backend/js/index.js');
 const { Engine, API, Bots, Blocks, Workshop, Python, Simulation } = backend;
@@ -277,14 +280,26 @@ test('bot factory creates the requested level', () => {
   });
 
   let ChessClass = null;
+  let chessSource = 'installed chess.js package';
   try {
     const chessModule = require('chess.js');
     ChessClass = chessModule.Chess || chessModule;
   } catch (_) {
-    // The supplied HTML loads chess.js from its CDN; the local test dependency may be absent offline.
+    // GitHub Pages uses the committed browser bundle. Load that same file when
+    // the optional npm development dependency is not installed (for example offline).
+    try {
+      const browserContext = { window: {} };
+      const vendoredChess = fs.readFileSync(path.join(__dirname, '../vendor/chess.min.js'), 'utf8');
+      vm.runInNewContext(vendoredChess, browserContext, { timeout: 1000, filename: 'vendor/chess.min.js' });
+      ChessClass = browserContext.window.Chess;
+      chessSource = 'vendored browser chess.js';
+    } catch (error) {
+      process.stderr.write(`Could not load the vendored chess.js engine: ${error.stack || error}\n`);
+    }
   }
   if (typeof ChessClass !== 'function') {
-    process.stdout.write('↷ real chess.js integration test skipped (install chess.js to enable)\n');
+    failed += 1;
+    process.stderr.write('✗ real chess.js integration: no usable chess.js engine found\n');
   } else {
     try {
       const real = new Engine.ChessEngine({ ChessClass });
@@ -294,12 +309,12 @@ test('bot factory creates the requested level', () => {
       real.move('e2e4'); real.move('e7e5'); real.move('g1f3');
       assert.equal(real.history().length, 3);
       assert.equal(real.undo().uci, 'g1f3');
-      process.stdout.write('✓ real chess.js smoke test (start moves and undo)\n');
+      process.stdout.write(`✓ ${chessSource} smoke test (start moves and undo)\n`);
       passed += 1;
       const { runRealChessIntegration } = require('./real-chess-integration.js');
       const checks = runRealChessIntegration(ChessClass);
       for (const name of checks) {
-        process.stdout.write(`✓ real chess.js: ${name}\n`);
+        process.stdout.write(`✓ ${chessSource}: ${name}\n`);
         passed += 1;
       }
     } catch (error) {

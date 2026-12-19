@@ -2,7 +2,7 @@
 
 ## Overview
 
-The application remains a single-file HTML/CSS/JavaScript site (`chess-bot-creator.html`) with separate classic-script backend modules under `backend/js/`. It has no bundler requirement. The page loads chess.js, loads the backend scripts in dependency order, and then runs the UI code.
+The application is a static HTML/CSS/JavaScript site with a canonical source page (`chess-bot-creator.html`) and a matching `index.html` for directory-based hosting. Separate classic-script backend modules live under `backend/js/`. It has no production bundler requirement. The page loads the local chess.js bundle, backend scripts in dependency order, and then runs the UI code.
 
 ## Ownership boundary
 
@@ -48,7 +48,7 @@ The `chessBotCreatorSave` localStorage key stores selected mode, assisted settin
 
 ## Dependencies and runtime
 
-The app loads chess.js 0.13.4 from cdnjs. If a deployment must work offline, host the same supported chess.js version locally and update the first script tag. Keep `backend/` relative to the HTML file. Programmer Mode additionally requires the separate Docker-backed service; all other modes work without it.
+The app loads the committed chess.js 0.13.4 bundle from `vendor/chess.min.js`; no CDN request is required. Keep `vendor/` and `backend/` beside the HTML files. `index.html` is the GitHub Pages entry point and mirrors `chess-bot-creator.html`. Programmer Mode additionally requires the separate Docker-backed service; all other modes work without it.
 
 ## Visual/accessibility notes
 
