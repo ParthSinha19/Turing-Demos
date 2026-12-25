@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#12261f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#2f8f63}.ac{stroke:#2f8f63}.p{fill:none;stroke:#12261f;stroke-width:3;stroke-linecap:round}.fa{fill:#f6c453}.fi{fill:#2f8f63}.fp{fill:#fff}</style>
+                            <path class="s m draw" d="M70 236 110 168M110 168 160 212M110 168 150 112M150 112 200 150"/>
+                            <path class="s ac draw" style="stroke-width:5;" d="M70 236 110 168 150 112 200 150 262 96 320 70"/>
+                            <circle class="fa pop" cx="70" cy="236" r="13"/>
+                            <circle class="s fp pop" cx="110" cy="168" r="12"/>
+                            <rect class="s fp pop" x="148" y="200" width="24" height="24" rx="6"/>
+                            <circle class="s fp pop" cx="150" cy="112" r="11"/>
+                                <circle class="fa pop" cx="200" cy="150" r="12"/>
+                                <circle class="fi pop" cx="262" cy="96" r="11"/>
+                                <g transform="rotate(-18 320 70)">
+                                <ellipse class="s m pop" cx="320" cy="70" rx="64" ry="24"/>
+                                <circle class="fa pop" cx="320" cy="70" r="12"/>
+                                <circle class="fi" r="6">
+                            </circle>
+                            </g>
+                            <path class="s m" d="M40 60h12M46 54v12M356 190h10M361 185v10M250 252h12M256 246v12"/>
+</svg>

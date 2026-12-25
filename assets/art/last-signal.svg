@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#193b3b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#477c68}.ac{stroke:#477c68}.p{fill:none;stroke:#193b3b;stroke-width:3;stroke-linecap:round}.fa{fill:#e3bd74}.fi{fill:#477c68}.fp{fill:#fff}</style>
+                                <rect class="s m" x="30" y="50" width="340" height="200" rx="18"/>
+                                <path class="s m" style="stroke-dasharray:1 9;stroke-width:2" d="M30 150H370M200 50V250M115 50V250M285 50V250M30 100H370M30 200H370"/>
+                                <path class="s m draw" d="M42 150l12-10 9 18 11-26 10 30 12-18 9 8 11-22 10 24 12-14 9 6"/>
+                                <path class="s ac draw" style="stroke-width:4.5;" d="M145 146C168 70 190 70 210 150S250 230 270 150S310 70 330 150S350 190 360 150"/>
+                                <circle class="fa" cx="360" cy="150" r="6"/>
+                                <circle class="s ac ping" cx="360" cy="150" r="6"/>
+</svg>

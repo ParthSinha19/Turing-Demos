@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#171a45;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#c4487f}.ac{stroke:#c4487f}.p{fill:none;stroke:#171a45;stroke-width:3;stroke-linecap:round}.fa{fill:#82e3dc}.fi{fill:#c4487f}.fp{fill:#fff}</style>
+                                <circle class="s m pop" style="stroke-dasharray:2 9" cx="110" cy="100" r="64"/>
+                                <circle class="s ac pop" style="stroke-dasharray:2 9;" cx="292" cy="108" r="60"/>
+                                <circle class="s m pop" style="stroke-dasharray:2 9;" cx="200" cy="222" r="58"/>
+                                <g class="fa">
+                                    <circle class="pop" cx="88" cy="84" r="9"/>
+                                    <circle class="pop" cx="124" cy="76" r="9"/>
+                                    <circle class="pop" cx="104" cy="116" r="9"/>
+                                    <circle class="pop" cx="138" cy="110" r="9"/>
+                                </g>
+                                <g class="fi">
+                                    <circle class="pop" cx="270" cy="92" r="9"/>
+                                    <circle class="pop" cx="306" cy="86" r="9"/>
+                                    <circle class="pop" cx="290" cy="128" r="9"/>
+                                    <circle class="pop" cx="322" cy="120" r="9"/>
+                                </g>
+                                <g>
+                                    <circle class="s fp pop" cx="178" cy="212" r="9"/>
+                                    <circle class="s fp pop" cx="214" cy="204" r="9"/>
+                                    <circle class="s fp pop" cx="198" cy="244" r="9"/>
+                                    <circle class="s fp pop" cx="230" cy="238" r="9"/>
+                                </g>
+</svg>

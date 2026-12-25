@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#1b0a3d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#d1247a}.ac{stroke:#d1247a}.p{fill:none;stroke:#1b0a3d;stroke-width:3;stroke-linecap:round}.fa{fill:#ff8cc4}.fi{fill:#d1247a}.fp{fill:#fff}</style>
+                                <path class="s m" style="stroke-dasharray:1 10" d="M92 60C58 100 60 160 98 196"/>
+                                <path class="s m" style="stroke-dasharray:1 10" d="M312 80C346 118 340 170 306 200"/>
+                                <g class="sway">
+                                    <circle class="s fp pop" cx="200" cy="64" r="18"/>
+                                    <path class="s draw" d="M200 82V164"/>
+                                    <path class="s draw" d="M200 100 156 84 128 48"/>
+                                    <path class="s draw" d="M200 100 244 126 282 106"/>
+                                    <path class="s draw" d="M200 164 172 214 150 264"/>
+                                    <path class="s draw" d="M200 164 232 208 268 244"/>
+                                    <g class="fa">
+                                        <circle class="pop" cx="200" cy="100" r="6"/>
+                                        <circle class="pop" cx="200" cy="164" r="6"/>
+                                        <circle class="pop" cx="156" cy="84" r="6"/>
+                                        <circle class="pop" cx="128" cy="48" r="6"/>
+                                        <circle class="pop" cx="244" cy="126" r="6"/>
+                                        <circle class="pop" cx="282" cy="106" r="6"/>
+                                        <circle class="pop" cx="172" cy="214" r="6"/>
+                                        <circle class="pop" cx="150" cy="264" r="6"/>
+                                        <circle class="pop" cx="232" cy="208" r="6"/>
+                                        <circle class="pop" cx="268" cy="244" r="6"/>
+                                    </g>
+                                </g>
+</svg>

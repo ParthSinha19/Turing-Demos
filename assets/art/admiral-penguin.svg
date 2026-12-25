@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#14304a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#d24a22}.ac{stroke:#d24a22}.p{fill:none;stroke:#14304a;stroke-width:3;stroke-linecap:round}.fa{fill:#ffd15c}.fi{fill:#d24a22}.fp{fill:#fff}</style>
+            <path class="s m draw" d="M46 262H354"/>
+            <g>
+                <ellipse class="s fp pop" cx="90" cy="222" rx="24" ry="36"/>
+                <circle class="fi pop" cx="82" cy="204" r="3"/><circle class="fi pop" cx="98" cy="204" r="3"/>
+                <path class="fa pop" d="M85 212h10l-5 8z"/>
+                <ellipse class="s fp pop" cx="150" cy="202" rx="24" ry="56"/>
+                <circle class="fi pop" cx="142" cy="166" r="3"/><circle class="fi pop" cx="158" cy="166" r="3"/>
+                <path class="fa pop" d="M145 174h10l-5 8z"/>
+                <ellipse class="s fp pop" cx="210" cy="212" rx="24" ry="46"/>
+                <circle class="fi pop" cx="202" cy="184" r="3"/><circle class="fi pop" cx="218" cy="184" r="3"/>
+                <path class="fa pop" d="M205 192h10l-5 8z"/>
+                <ellipse class="s fp pop" cx="270" cy="192" rx="24" ry="66"/>
+                <circle class="fi pop" cx="262" cy="148" r="3"/><circle class="fi pop" cx="278" cy="148" r="3"/>
+                <path class="fa pop" d="M265 156h10l-5 8z"/>
+                <ellipse class="s fp pop" cx="330" cy="182" rx="24" ry="76"/>
+                <circle class="fi pop" cx="322" cy="132" r="3"/><circle class="fi pop" cx="338" cy="132" r="3"/>
+                <path class="fa pop" d="M325 140h10l-5 8z"/>
+                <path class="fa pop" d="M310 112c0-22 40-22 40 0z"/>
+            </g>
+            <path class="s ac draw" style="stroke-width:5;" d="M150 122C164 90 196 90 210 122"/>
+            <path class="s ac draw" style="stroke-width:5;" d="M210 138C196 108 164 108 150 138"/>
+            <path class="s m" d="M44 70h12M50 64v12M350 60h10M355 55v10M232 40h12M238 34v12"/>
+</svg>

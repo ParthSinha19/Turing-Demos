@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#0e1a12;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#12803e}.ac{stroke:#12803e}.p{fill:none;stroke:#0e1a12;stroke-width:3;stroke-linecap:round}.fa{fill:#8fe0ae}.fi{fill:#12803e}.fp{fill:#fff}</style>
+                        <rect class="s ac pop" style="stroke-width:5" x="90" y="60" width="220" height="150" rx="4"/>
+                        <path class="s m pop" d="M160 210v26M240 210v26M135 236h130"/>
+                        <rect class="fa pop" x="148" y="104" width="22" height="30"/>
+                        <rect class="fa pop" x="230" y="104" width="22" height="30"/>
+                        <path class="s m pop" d="M158 172h84"/>
+                        <rect class="fi" x="90" y="146" width="220" height="8">
+                    </rect>
+                        <circle class="s fp pop" cx="344" cy="86" r="14"/>
+                        <circle class="s fi pop" cx="52" cy="206" r="11"/>
+                        <circle class="fi" r="7">
+                        </circle>
+                        <path class="s m" d="M48 64h12M54 58v12M346 214h10M351 209v10M336 262h12M342 256v12M40 128h10M45 123v10"/>
+</svg>

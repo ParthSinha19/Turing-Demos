@@ -1,0 +1,128 @@
+/* Chatbot Lab tutorial. Colours come from ../theme/tokens.css; everything is prefixed tl-. */
+
+/* ---------- Coach: docked on wide screens, bottom sheet on narrow ones ---------- */
+.tl-coach{
+  position:fixed;z-index:50;right:16px;bottom:16px;width:320px;max-height:calc(100vh - 32px);
+  display:flex;flex-direction:column;background:var(--tp-card);color:var(--tp-text);
+  border-radius:22px;box-shadow:0 18px 44px rgba(50,18,122,.45);overflow:hidden;
+  border-top:6px solid var(--tp-purple);animation:rise .35s ease;
+}
+.tl-head{display:flex;align-items:center;gap:8px;padding:12px 16px 0;}
+.tl-body{padding:6px 16px 14px;overflow-y:auto;}
+
+.tl-progress{display:flex;gap:6px;flex:1;list-style:none;margin:0;padding:0;}
+.tl-progress li{flex:1;border-top:5px solid var(--tp-border);padding-top:3px;font-size:.72rem;font-weight:800;color:var(--tp-text-secondary-strong);}
+.tl-progress li.tl-past{border-color:var(--tp-success);}
+.tl-progress li.tl-current{border-color:var(--tp-purple);color:var(--tp-purple);}
+
+.tl-count{margin:4px 0 0;font-size:.75rem;font-weight:700;color:var(--tp-text-secondary-strong);}
+.tl-title{margin:2px 0 4px;font-size:1.25rem;line-height:1.25;color:var(--tp-purple-deep);}
+.tl-title:focus{outline:none;}
+.tl-text{margin:0 0 10px;font-size:.92rem;line-height:1.45;color:var(--tp-text);}
+
+/* The action box looks different from instructions on purpose. */
+.tl-task{background:var(--tp-lavender);border:2px dashed var(--tp-purple-accent);border-radius:14px;padding:10px 12px;}
+.tl-task-label{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tp-purple);}
+.tl-task-text{margin:3px 0 0;font-weight:800;font-size:.93rem;line-height:1.4;}
+.tl-status{margin:6px 0 0;font-size:.85rem;line-height:1.4;color:var(--tp-text);}
+.tl-status:empty{display:none;}
+.tl-task .tl-btn{margin-top:8px;}
+.tl-task.tl-done{background:var(--tp-success-surface);border:2px solid var(--tp-success);}
+.tl-task.tl-done .tl-task-label{color:var(--tp-success);}
+.tl-task.tl-done .tl-task-text{font-weight:600;color:var(--tp-text);}
+
+.tl-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;}
+.tl-nav .tl-primary{margin-left:auto;}
+.tl-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:12px;padding-top:10px;border-top:1px solid var(--tp-border);color:var(--tp-text-secondary-strong);}
+
+.tl-btn{border:2px solid transparent;border-radius:999px;padding:8px 16px;font-weight:800;font-size:.88rem;min-height:40px;}
+.tl-primary{background:var(--tp-purple);color:#fff;}
+.tl-primary:disabled{background:var(--tp-border);color:var(--tp-text-secondary-strong);cursor:not-allowed;}
+.tl-soft{background:#fff;color:var(--tp-purple-deep);border-color:var(--tp-border);}
+.tl-quiet{background:var(--tp-lavender);color:var(--tp-purple-deep);}
+.tl-quiet:disabled{opacity:.45;cursor:not-allowed;}
+.tl-link,.tl-min{background:none;border:none;padding:8px 4px;font-weight:700;font-size:.8rem;color:var(--tp-purple);text-decoration:underline;}
+.tl-coach [hidden]{display:none;}
+.tl-foot .tl-link{white-space:nowrap;}
+.tl-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+
+.tl-minimised{width:auto;}
+.tl-minimised .tl-body,.tl-minimised .tl-progress{display:none;}
+.tl-minimised .tl-head{padding:4px 16px;}
+
+.tl-coach button:focus-visible,.tl-dialog button:focus-visible,#tutorialBtn:focus-visible{
+  outline:3px solid var(--tp-purple-accent);outline-offset:2px;
+}
+
+/* Make room for the coach so it never sits on top of the activity.
+   The app sets body{height:100%}, which would swallow bottom padding. */
+body.tl-open{height:auto;}
+@media (min-width:900px){
+  body.tl-open:not(.tl-compact){padding-right:344px;}
+  body.tl-compact{padding-bottom:60px;}
+}
+@media (max-width:899px){
+  .tl-coach{left:0;right:0;bottom:0;width:auto;max-height:46vh;border-radius:22px 22px 0 0;}
+  .tl-minimised{left:auto;right:12px;bottom:12px;border-radius:22px;}
+  body.tl-open{padding-bottom:var(--tl-sheet,0px);}
+  .tl-title{font-size:1.1rem;}
+  .tl-foot{margin-top:8px;padding-top:6px;}
+}
+
+/* Phones: tighten everything so the title, task and buttons fit without scrolling. */
+@media (max-width:599px){
+  .tl-coach{max-height:48vh;}
+  .tl-head{padding:8px 14px 0;}
+  .tl-body{padding:2px 14px 8px;}
+  .tl-count{display:none;}
+  .tl-title{font-size:1rem;}
+  .tl-text{font-size:.82rem;line-height:1.35;margin-bottom:6px;}
+  .tl-task{padding:7px 10px;}
+  .tl-task-text{font-size:.85rem;}
+  .tl-status{font-size:.8rem;margin-top:4px;}
+  .tl-task .tl-btn{margin-top:5px;}
+  .tl-task.tl-done .tl-task-text{display:none;}
+  .tl-btn{padding:6px 14px;min-height:36px;}
+  .tl-nav{margin-top:8px;}
+  .tl-foot{margin-top:6px;padding-top:4px;}
+  .tl-foot .turing-signature .ts-text{flex-direction:row;align-items:baseline;gap:4px;}
+  .tl-foot .turing-signature .ts-lead{font-size:.6rem;}
+  .tl-foot .turing-signature .ts-name{font-size:.62rem;letter-spacing:.08em;}
+}
+
+/* ---------- Highlight ring (never blocks clicks) ---------- */
+.tl-ring{
+  position:fixed;z-index:49;pointer-events:none;border:3px solid var(--tp-purple-accent);border-radius:18px;
+  box-shadow:0 0 0 4px rgba(137,85,232,.25);opacity:0;
+}
+.tl-ring.tl-on{opacity:1;}
+.tl-ring.tl-attention{animation:tl-breathe 1.8s ease-in-out infinite;}
+@keyframes tl-breathe{50%{box-shadow:0 0 0 10px rgba(137,85,232,.1);}}
+
+/* ---------- "Show me" pointer ---------- */
+.tl-ghost{position:fixed;z-index:55;pointer-events:none;opacity:0;transition:left .4s ease,top .4s ease,opacity .2s;}
+.tl-ghost.tl-on{opacity:1;}
+.tl-pointer{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:var(--tp-purple-accent);box-shadow:0 2px 8px rgba(41,38,56,.45);}
+.tl-bubble{
+  position:absolute;left:0;top:44px;width:max-content;max-width:min(250px,70vw);
+  background:var(--tp-purple-deep);color:#fff;border-radius:12px;padding:8px 12px;font-size:.85rem;font-weight:700;line-height:1.4;
+}
+.tl-flip .tl-bubble{left:auto;right:-28px;}
+
+/* ---------- Welcome and finish ---------- */
+.tl-dialog{
+  border:none;border-top:8px solid var(--tp-purple);border-radius:var(--tp-radius-lg);padding:28px;
+  width:min(480px,calc(100vw - 32px));color:var(--tp-text);box-shadow:0 24px 60px rgba(50,18,122,.5);
+}
+.tl-dialog::backdrop{background:rgba(41,38,56,.6);}
+.tl-dialog[open]{animation:rise .35s ease;}
+.tl-dialog h2{margin:0 0 10px;font-size:1.7rem;color:var(--tp-purple-deep);}
+.tl-dialog p,.tl-dialog li{line-height:1.55;color:var(--tp-text);}
+.tl-dialog ul{padding-left:20px;}
+.tl-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px;}
+.tl-dialog-sign{display:flex;justify-content:center;margin-top:20px;padding-top:14px;border-top:1px solid var(--tp-border);color:var(--tp-text-secondary-strong);}
+
+@media (prefers-reduced-motion:reduce){
+  .tl-coach,.tl-dialog[open],.tl-ring,.tl-ghost{animation:none !important;transition:none !important;}
+}

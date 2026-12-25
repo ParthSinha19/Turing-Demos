@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#18314b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#2867d8}.ac{stroke:#2867d8}.p{fill:none;stroke:#18314b;stroke-width:3;stroke-linecap:round}.fa{fill:#a9e0c2}.fi{fill:#2867d8}.fp{fill:#fff}</style>
+                                <path class="s m draw" d="M80 90 200 60M80 90 200 120M80 90 200 180M80 90 200 240M80 150 200 60M80 150 200 120M80 150 200 180M80 150 200 240M80 210 200 60M80 210 200 120M80 210 200 180M80 210 200 240M200 60 320 120M200 60 320 180M200 120 320 120M200 120 320 180M200 180 320 120M200 180 320 180M200 240 320 120M200 240 320 180"/>
+                                <path class="s ac draw" style="stroke-width:5;" d="M80 150 200 120 320 180"/>
+                                <circle class="s fp pop" cx="80" cy="90" r="14"/>
+                                <circle class="s fa pop" cx="80" cy="150" r="14"/>
+                                <circle class="s fp pop" cx="80" cy="210" r="14"/>
+                                <circle class="s fp pop" cx="200" cy="60" r="14"/>
+                                <circle class="s fa pop" cx="200" cy="120" r="14"/>
+                                <circle class="s fp pop" cx="200" cy="180" r="14"/>
+                                <circle class="s fp pop" cx="200" cy="240" r="14"/>
+                                <circle class="s fp pop" cx="320" cy="120" r="16"/>
+                                <circle class="s fi pop" cx="320" cy="180" r="16"/>
+</svg>

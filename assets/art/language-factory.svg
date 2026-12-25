@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#1d2340;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#c56f00}.ac{stroke:#c56f00}.p{fill:none;stroke:#1d2340;stroke-width:3;stroke-linecap:round}.fa{fill:#ffd166}.fi{fill:#c56f00}.fp{fill:#fff}</style>
+            <path class="s m"
+                  d="M55 105L200 25L345 105L200 185Z"/>
+            <path class="s m"
+                  d="M55 105V195L200 275L345 195V105"/>
+            <path class="s m"
+                  d="M55 195L200 275L345 195"/>
+            <path class="s m"
+                  d="M95 90L125 73L155 90L125 108Z"/>
+            <path class="s m"
+                  d="M95 90V113L125 130L155 113V90"/>
+            <path class="s ac draw"
+                  d="M125 130V157L175 185"/>
+            <path class="s m"
+                  d="M165 105L220 75L275 105L220 137Z"/>
+            <path class="s m"
+                  d="M165 105V155L220 187L275 155V105"/>
+            <path class="s m"
+                  d="M220 137V187"/>
+            <path class="s m"
+                  style="stroke-dasharray:2 7;stroke-width:2"
+                  d="M185 112L220 132L255 112"/>
+            <path class="s ac draw"
+                  d="M185 112L220 132L255 112"/>
+            <circle class="fa" cx="185" cy="112" r="5"/>
+            <circle class="fa" cx="220" cy="132" r="5"/>
+            <circle class="fa" cx="255" cy="112" r="5"/>
+            <path class="s m"
+                  d="M275 145L305 128L335 145L305 162Z"/>
+            <path class="s m"
+                  d="M275 145V168L305 185L335 168V145"/>
+            <path class="s ac draw"
+                  style="stroke-width:4.5;"
+                  d="M275 155L305 172"/>
+            <path class="s m"
+                  d="M305 65L325 53L345 65L345 85L325 97L305 85Z"/>
+            <path class="s ac draw"
+                  d="M315 75L322 82L336 67"/>
+            <circle class="s ac ping" cx="305" cy="172" r="7"/>
+            <circle class="fa" cx="125" cy="157" r="6"/>
+            <circle class="fa" cx="175" cy="185" r="6"/>
+            <circle class="fa" cx="305" cy="172" r="6"/>
+</svg>

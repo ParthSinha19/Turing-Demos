@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#1d2a3a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#1f9186}.ac{stroke:#1f9186}.p{fill:none;stroke:#1d2a3a;stroke-width:3;stroke-linecap:round}.fa{fill:#ffa3ad}.fi{fill:#1f9186}.fp{fill:#fff}</style>
+                                <path class="s draw" d="M200 62V40"/>
+                                <circle class="s fi pop" cx="200" cy="30" r="10"/>
+                                <rect class="s fp pop" x="130" y="62" width="140" height="104" rx="40"/>
+                                <circle class="s fa pop" cx="171" cy="112" r="18"/>
+                                <circle class="s fa pop" cx="229" cy="112" r="18"/>
+                                <circle class="fi pop" cx="171" cy="112" r="6"/>
+                                <circle class="fi pop" cx="229" cy="112" r="6"/>
+                                <path class="s draw" d="M180 144q20 12 40 0"/>
+                                <rect class="s fp pop" x="152" y="178" width="96" height="76" rx="28"/>
+                                <circle class="fa pop" cx="200" cy="216" r="12"/>
+                                <circle class="s ac ping" cx="200" cy="216" r="12"/>
+                                <path class="s m draw" d="M152 200 120 224M248 200 280 176"/>
+                                <path class="s m" style="stroke-dasharray:1 10" d="M300 250C320 240 332 220 336 196"/>
+                                <path class="s ac draw" style="stroke-width:4;" d="M336 196V150"/>
+                                <path class="fa pop" d="M336 150 366 160 336 172Z"/>
+</svg>

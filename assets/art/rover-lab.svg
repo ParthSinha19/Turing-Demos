@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<style>.s{fill:none;stroke:#45332d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.m{stroke:#92654b}.ac{stroke:#92654b}.p{fill:none;stroke:#45332d;stroke-width:3;stroke-linecap:round}.fa{fill:#e0b08a}.fi{fill:#92654b}.fp{fill:#fff}</style>
+                            <path class="s draw" d="M200 78V42"/>
+                            <circle class="s fi pop" cx="200" cy="34" r="8"/>
+                        <rect class="s fp pop" x="115" y="105" width="170" height="76" rx="18"/>
+                        <rect class="s fa pop" x="145" y="118" width="110" height="35" rx="5"/>
+                        <path class="s m" d="M180 118V153M218 118V153M145 135H255"/>
+                            <path class="s draw" d="M200 105V82"/>
+                            <rect class="s fp pop" x="182" y="65" width="36" height="20" rx="6"/>
+                            <circle class="fa pop" cx="200" cy="75" r="6"/>
+                            <g class="s fp pop">
+                            <circle cx="105" cy="190" r="24"/>
+                            <circle cx="200" cy="190" r="24"/>
+                            <circle cx="295" cy="190" r="24"/>
+                            <circle cx="105" cy="250" r="24"/>
+                            <circle cx="200" cy="250" r="24"/>
+                            <circle cx="295" cy="250" r="24"/>
+                            </g>
+                            <g class="s fa pop">
+                            <circle cx="105" cy="190" r="9"/>
+                            <circle cx="200" cy="190" r="9"/>
+                            <circle cx="295" cy="190" r="9"/>
+                            <circle cx="105" cy="250" r="9"/>
+                            <circle cx="200" cy="250" r="9"/>
+                            <circle cx="295" cy="250" r="9"/>
+                            </g>
+                            <g class="s m draw">
+                            <path d="M115 165 105 190 115 215"/>
+                            <path d="M285 165 295 190 285 215"/>
+                            <path d="M200 181V166"/>
+                            <path d="M115 215 200 250 285 215"/>
+                            </g>
+                            <path class="s ac draw" d="M45 275Q90 258 130 273T220 271T355 270"/>
+                            <path class="s fa pop" d="M40 266 52 245 68 266Z"/>
+                            <path class="s fa pop" d="M335 268 350 242 370 268Z"/>
+                            <path class="s ac draw" d="M310 80Q335 55 360 80"/>
+                            <path class="s ac draw" d="M322 94Q335 82 348 94"/>
+                            <circle class="fa pop" cx="335" cy="108" r="5"/>
+</svg>

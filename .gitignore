@@ -1,0 +1,24 @@
+# Local tooling (includes Claude Code worktrees)
+.claude/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Installed packages (the deploy workflow installs its own)
+node_modules/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Logs and secrets
+*.log
+.env
+.env.*
+
+# Deploy workflow's staging folder
+_site/
+
+# Not listed on purpose: dist/ and build/. Some projects commit built files,
+# and projects that shouldn't already have their own .gitignore.

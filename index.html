@@ -3,1245 +3,160 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turing Demos: Play with AI</title>
-    <meta name="description" content="Hands-on, browser-based AI and machine learning activities for curious kids.">
-
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%232fd6ef'/><circle cx='11' cy='15' r='3' fill='%230b3446'/><circle cx='21' cy='15' r='3' fill='%230b3446'/><path d='M10 22q6 5 12 0' stroke='%230b3446' stroke-width='3' stroke-linecap='round' fill='none'/></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <title>Turing Play | Turing Education</title>
+    <meta name="description" content="Games that show how AI really works. Train it, test it, break it, fix it.">
+    <meta name="theme-color" content="#32127A">
+    <link rel="icon" href="./assets/turing-education-logo.svg" type="image/svg+xml">
+    <link rel="preload" href="./assets/fonts/lexend-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-        <symbol id="i-arrow" viewBox="0 0 24 24">
-            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </symbol>
-        <symbol id="i-spark" viewBox="0 0 24 24">
-            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" fill="currentColor"/>
-        </symbol>
-        <symbol id="i-search" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/>
-            <path d="M16 16l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-        </symbol>
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+        <symbol id="i-make" viewBox="0 0 24 24"><path d="M14 5l5 5L9 20H4v-5zM12 7l5 5"/></symbol>
+        <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol>
+        <symbol id="i-library" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.5 5l3.5-1 3 15-3.5 1z"/></symbol>
+        <symbol id="i-papers" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+        <symbol id="i-classes" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M17 14c2.500.500 4 2.500 4 6"/></symbol>
+        <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.500l6 3.500-6 3.500z"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></symbol>
+        <symbol id="i-school" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+        <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.500 4-3M13 10c1-1.500 2-3 4-3h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.500"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></symbol>
     </svg>
 
-    <a class="skip" href="#index">Skip to the labs</a>
+    <a class="skip" href="#main">Skip to the activities</a>
 
-    <header class="site wrap">
-        <a class="wordmark" href="./">
-            <span class="logo" aria-hidden="true">
-                <svg viewBox="0 0 32 32"><circle cx="11" cy="14" r="3" fill="#0b3446"/><circle cx="21" cy="14" r="3" fill="#0b3446"/><path d="M10 21q6 5 12 0" stroke="#0b3446" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
-            </span>
-            Turing Demos
-        </a>
-        <span class="readout" id="readout" aria-live="polite">Showing 10 of 10 labs</span>
+    <header class="topbar">
+        <a class="brand" href="./"><img src="./assets/turing-education-logo.svg" alt="" width="34" height="34"><span>Turing Education</span></a>
+        <button class="icon-btn" id="menu-open" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
     </header>
 
-    <main class="wrap">
+    <div class="backdrop" id="backdrop" hidden></div>
 
-        <section class="hero">
-            <div class="hero-copy">
-                <p class="eyebrow">AI labs for curious minds</p>
-                <h1>Play with AI. <em>Find out</em> how it thinks!</h1>
-                <p class="lede">Chat with a bot, train a computer to see, crack a mystery. Pick a lab and start exploring. There's nothing to install.</p>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+            <a class="brand" href="./"><img src="./assets/turing-education-logo.svg" alt="" width="34" height="34"><span>Turing Education</span></a>
+            <button class="icon-btn" id="menu-close" type="button" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
 
-                <div class="actions">
-                    <button class="btn" id="surprise" type="button">
-                        <svg aria-hidden="true"><use href="#i-spark"/></svg>
-                        Surprise me!
-                    </button>
-                    <ul class="badges">
-                        <li class="badge b-cyan"><span id="total">10</span> labs to try</li>
-                        <li class="badge b-green">Works in your browser</li>
-                    </ul>
-                </div>
+        <nav aria-label="Turing Education">
+            <ul>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-make"/></svg>Turing Make<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-ask"/></svg>Turing Ask<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg>Library<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-papers"/></svg>Predicted Papers<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-classes"/></svg>Classes<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>Explore 3D<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><a class="nav-item is-active" href="./" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Turing Play</a></li>
+            </ul>
+            <ul class="nav-secondary">
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Safeguarding<span class="visually-hidden">, not available in this preview</span></span></li>
+                <li><span class="nav-item is-off"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg>School Setup<span class="visually-hidden">, not available in this preview</span></span></li>
+            </ul>
+        </nav>
+
+        <div class="accounts">
+            <p class="account"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg><span><strong>Your school</strong>Not connected in this preview</span></p>
+            <p class="account"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span><strong>Guest</strong>Not signed in</span></p>
+        </div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <ol><li>Turing Education</li><li aria-current="page">Turing Play</li></ol>
+            </nav>
+            <h1>Turing Play</h1>
+            <p class="lede">Games that show how AI really works. Train it, test it, break it, fix it.</p>
+        </header>
+
+        <search class="toolbar" aria-label="Find an activity">
+            <div class="toolbar-row">
+                <label class="search-box">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <span class="visually-hidden">Search activities</span>
+                    <input id="search" type="search" placeholder="Search activities" autocomplete="off" aria-keyshortcuts="/">
+                    <kbd aria-hidden="true">/</kbd>
+                </label>
+                <button class="btn btn-quiet" id="surprise" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg>Surprise me</button>
             </div>
-
-            <div class="bot-wrap">
-                <p class="bubble" id="bot-say" aria-live="polite">Hi! I'm Turing. Pick a lab!</p>
-                <button class="bot" id="bot" type="button" aria-label="Say hi to the robot">
-                    <svg viewBox="0 0 240 270" aria-hidden="true">
-                        <path d="M120 30v28" stroke="#0b3446" stroke-width="6" stroke-linecap="round"/>
-                        <circle cx="120" cy="24" r="12" fill="#9cf0b0" stroke="#0b3446" stroke-width="5"/>
-                        <rect x="12" y="110" width="22" height="40" rx="10" fill="#9cf0b0" stroke="#0b3446" stroke-width="5"/>
-                        <rect x="206" y="110" width="22" height="40" rx="10" fill="#9cf0b0" stroke="#0b3446" stroke-width="5"/>
-                        <rect x="30" y="58" width="180" height="146" rx="46" fill="#2fd6ef" stroke="#0b3446" stroke-width="5"/>
-                        <rect x="54" y="84" width="132" height="90" rx="32" fill="#fff" stroke="#0b3446" stroke-width="4"/>
-                        <g class="eyes">
-                            <circle cx="94" cy="122" r="18" fill="#e3f9fd" stroke="#0b3446" stroke-width="3"/>
-                            <circle cx="146" cy="122" r="18" fill="#e3f9fd" stroke="#0b3446" stroke-width="3"/>
-                            <g id="pupils">
-                                <circle cx="94" cy="122" r="9" fill="#0b3446"/>
-                                <circle cx="146" cy="122" r="9" fill="#0b3446"/>
-                                <circle cx="97" cy="118" r="3" fill="#fff"/>
-                                <circle cx="149" cy="118" r="3" fill="#fff"/>
-                            </g>
-                        </g>
-                        <circle cx="76" cy="152" r="7" fill="#9cf0b0"/>
-                        <circle cx="164" cy="152" r="7" fill="#9cf0b0"/>
-                        <path d="M102 152q18 16 36 0" stroke="#0b3446" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-                        <rect x="68" y="210" width="104" height="48" rx="20" fill="#9cf0b0" stroke="#0b3446" stroke-width="5"/>
-                        <circle cx="120" cy="234" r="9" fill="#2fd6ef" stroke="#0b3446" stroke-width="3.5"/>
-                    </svg>
-                </button>
-            </div>
-        </section>
-
-        <section id="index" aria-label="Labs">
-
-            <div class="toolbar">
-                <div class="filters" role="group" aria-label="Filter labs">
-                    <button class="filter" type="button" data-filter="all" aria-pressed="true">All<sup></sup></button>
-                    <button class="filter" type="button" data-filter="ml" aria-pressed="false">Learning machines<sup></sup></button>
-                    <button class="filter" type="button" data-filter="nlp" aria-pressed="false">Talking<sup></sup></button>
-                    <button class="filter" type="button" data-filter="vision" aria-pressed="false">Seeing<sup></sup></button>
-                    <button class="filter" type="button" data-filter="play" aria-pressed="false">Puzzles<sup></sup></button>
+            <div class="toolbar-row">
+                <div class="segmented" role="group" aria-label="Key stage">
+                    <button type="button" data-ks="all" aria-pressed="true">All</button>
+                    <button type="button" data-ks="KS1" aria-pressed="false">KS1</button>
+                    <button type="button" data-ks="KS2" aria-pressed="false">KS2</button>
+                    <button type="button" data-ks="KS3" aria-pressed="false">KS3</button>
+                    <button type="button" data-ks="KS4" aria-pressed="false">KS4</button>
                 </div>
-                <label class="search">
-                    <svg aria-hidden="true"><use href="#i-search"/></svg>
-                    <span class="sr-only">Search labs</span>
-                    <input id="search" type="search" placeholder="Search for a lab" autocomplete="off" spellcheck="false">
-                    <kbd>/</kbd>
+                <label class="select">
+                    <span class="visually-hidden">Curriculum strand</span>
+                    <select id="strand"><option value="all">All strands</option></select>
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </label>
+                <label class="select">
+                    <span class="visually-hidden">Duration</span>
+                    <select id="duration">
+                        <option value="all">Any length</option>
+                        <option value="short">30 minutes or less</option>
+                        <option value="medium">31 to 45 minutes</option>
+                        <option value="long">More than 45 minutes</option>
+                        <option value="unset">Length not set</option>
+                    </select>
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
                 </label>
             </div>
-
-            <div class="layout">
-
-                <ol class="list" id="list">
-
-                    <!-- 1 -->
-                    <li class="item" data-cat="nlp" data-tags="chatbot chat talk language model prompts conversation nlp">
-                        <a class="row" href="./Chatbot/">
-                            <span class="num">1</span>
-                            <span class="body">
-                                <span class="title">Chatbot Lab</span>
-                                <span class="desc">Build your own chatbot, test what you say to it, and discover how computers learn to talk.</span>
-                            </span>
-                            <span class="meta">Chat</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <rect class="s fp pop" x="56" y="50" width="206" height="70" rx="20"/>
-                                <path class="s m draw" pathLength="1" d="M80 76h118M80 96h78"/>
-                                <rect class="fa pop" style="animation-delay:.25s" x="138" y="138" width="206" height="70" rx="20"/>
-                                <path class="p draw" style="animation-delay:.5s" pathLength="1" d="M162 164h122M162 184h62"/>
-                                <rect class="s fp pop" style="animation-delay:.5s" x="56" y="226" width="86" height="42" rx="21"/>
-                                <circle class="fi dot" cx="84" cy="247" r="5"/>
-                                <circle class="fi dot" style="animation-delay:.2s" cx="99" cy="247" r="5"/>
-                                <circle class="fi dot" style="animation-delay:.4s" cx="114" cy="247" r="5"/>
-                            </svg>
-                        </template>
-                    </li>
-
-                    <!-- 2 -->
-                    <li class="item" data-cat="vision" data-tags="dance bot motion tracking movement pose real-time interaction">
-                        <a class="row" href="./Dance_Bot/">
-                            <span class="num">2</span>
-                            <span class="body">
-                                <span class="title">Dance Bot</span>
-                                <span class="desc">Explore how computers follow movement, and make a bot dance along in real time.</span>
-                            </span>
-                            <span class="meta">Dance</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <path class="s m" style="stroke-dasharray:1 10" d="M92 60C58 100 60 160 98 196"/>
-                                <path class="s m" style="stroke-dasharray:1 10" d="M312 80C346 118 340 170 306 200"/>
-                                <g class="sway">
-                                    <circle class="s fp pop" cx="200" cy="64" r="18"/>
-                                    <path class="s draw" pathLength="1" d="M200 82V164"/>
-                                    <path class="s draw" pathLength="1" d="M200 100 156 84 128 48"/>
-                                    <path class="s draw" pathLength="1" d="M200 100 244 126 282 106"/>
-                                    <path class="s draw" pathLength="1" d="M200 164 172 214 150 264"/>
-                                    <path class="s draw" pathLength="1" d="M200 164 232 208 268 244"/>
-                                    <g class="fa">
-                                        <circle class="pop" style="animation-delay:.7s" cx="200" cy="100" r="6"/>
-                                        <circle class="pop" style="animation-delay:.75s" cx="200" cy="164" r="6"/>
-                                        <circle class="pop" style="animation-delay:.8s" cx="156" cy="84" r="6"/>
-                                        <circle class="pop" style="animation-delay:.85s" cx="128" cy="48" r="6"/>
-                                        <circle class="pop" style="animation-delay:.9s" cx="244" cy="126" r="6"/>
-                                        <circle class="pop" style="animation-delay:.95s" cx="282" cy="106" r="6"/>
-                                        <circle class="pop" style="animation-delay:1s" cx="172" cy="214" r="6"/>
-                                        <circle class="pop" style="animation-delay:1.05s" cx="150" cy="264" r="6"/>
-                                        <circle class="pop" style="animation-delay:1.1s" cx="232" cy="208" r="6"/>
-                                        <circle class="pop" style="animation-delay:1.15s" cx="268" cy="244" r="6"/>
-                                    </g>
-                                </g>
-                            </svg>
-                        </template>
-                    </li>
-
-                    <!-- 3 -->
-                    <li class="item" data-cat="play" data-tags="detective atlas signal files forest space mystery adventure puzzle game AI clues story investigation">
-                        <a class="row" href="./Detective-Atlas/">
-                            <span class="num">3</span>
-                            <span class="body">
-                            <span class="title">Detective Atlas: The Signal Files</span>
-                            <span class="desc">Investigate a forest whose AI has stopped understanding the world, then follow the signal into space. Every clue connects to a bigger mystery.</span>
-                            </span>
-                            <span class="meta">Adventure</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                            <!-- forest network (left) linked to an orbit (right) -->
-                            <path class="s m draw" pathLength="1" d="M70 236 110 168M110 168 160 212M110 168 150 112M150 112 200 150"/>
-                            <path class="s ac draw" style="stroke-width:5;animation-delay:.6s" pathLength="1" d="M70 236 110 168 150 112 200 150 262 96 320 70"/>
-                            <circle class="fa pop" style="animation-delay:.3s" cx="70" cy="236" r="13"/>
-                            <circle class="s fp pop" style="animation-delay:.5s" cx="110" cy="168" r="12"/>
-                            <rect class="s fp pop" style="animation-delay:.7s" x="148" y="200" width="24" height="24" rx="6"/>
-                            <circle class="s fp pop" style="animation-delay:.75s" cx="150" cy="112" r="11"/>
-                                <circle class="fa pop" style="animation-delay:.8s" cx="200" cy="150" r="12"/>
-                                <circle class="fi pop" style="animation-delay:1.1s" cx="262" cy="96" r="11"/>
-                                <g transform="rotate(-18 320 70)">
-                                <ellipse class="s m pop" style="animation-delay:.9s" cx="320" cy="70" rx="64" ry="24"/>
-                                <circle class="fa pop" style="animation-delay:1s" cx="320" cy="70" r="12"/>
-                                <circle class="fi" r="6">
-                                <animateMotion dur="6s" repeatCount="indefinite" path="M384 70A64 24 0 1 1 256 70A64 24 0 1 1 384 70"/>
-                            </circle>
-                            </g>
-                            <path class="s m" d="M40 60h12M46 54v12M356 190h10M361 185v10M250 252h12M256 246v12"/>
-                            </svg>
-                        </template>
-                    </li>
-                    <!-- 4 -->
-                    <li class="item" data-cat="ml" data-tags="recommendation recommender system movies content-based taste vector ratings">
-                        <a class="row" href="./Recommender_System/">
-                            <span class="num">4</span>
-                            <span class="body">
-                                <span class="title">Recommendation Lab</span>
-                                <span class="desc">Rate movies and watch the computer learn what you like, then suggest new ones.</span>
-                            </span>
-                            <span class="meta">Rate</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <path class="s draw" pathLength="1" d="M50 40V250H360"/>
-                                <g class="s m pts">
-                                    <circle cx="90" cy="200" r="5"/><circle cx="120" cy="170" r="5"/>
-                                    <circle cx="80" cy="130" r="5"/><circle cx="150" cy="220" r="5"/>
-                                    <circle cx="172" cy="90" r="5"/><circle cx="110" cy="90" r="5"/>
-                                    <circle cx="262" cy="204" r="5"/><circle cx="300" cy="160" r="5"/>
-                                    <circle cx="322" cy="222" r="5"/><circle cx="292" cy="84" r="5"/>
-                                    <circle cx="340" cy="124" r="5"/><circle cx="200" cy="206" r="5"/>
-                                    <circle cx="242" cy="52" r="5"/><circle cx="170" cy="160" r="5"/>
-                                    <circle cx="322" cy="62" r="5"/><circle cx="72" cy="74" r="5"/>
-                                    <circle cx="150" cy="130" r="5"/><circle cx="292" cy="150" r="5"/>
-                                    <circle cx="232" cy="190" r="5"/><circle cx="132" cy="58" r="5"/>
-                                    <circle cx="348" cy="194" r="5"/>
-                                </g>
-                                <circle class="s ac pop" style="stroke-dasharray:2 9;animation-delay:1s" cx="230" cy="120" r="48"/>
-                                <path class="s ac draw" style="stroke-width:4.5;animation-delay:.5s" pathLength="1" d="M50 250 226 123"/>
-                                <path class="s ac draw" style="stroke-width:4.5;animation-delay:1.2s" pathLength="1" d="M226 123 216 138M226 123 209 127"/>
-                                <g class="fa">
-                                    <circle class="pop" style="animation-delay:1.1s" cx="214" cy="104" r="7"/>
-                                    <circle class="pop" style="animation-delay:1.2s" cx="252" cy="118" r="7"/>
-                                    <circle class="pop" style="animation-delay:1.3s" cx="238" cy="146" r="7"/>
-                                    <circle class="pop" style="animation-delay:1.4s" cx="246" cy="94" r="7"/>
-                                </g>
-                            </svg>
-                        </template>
-                    </li>
-
-                    <!-- 5 -->
-                    <li class="item" data-cat="play ml" data-tags="last signal narrative story mission data patterns tech exploration">
-                        <a class="row" href="./the-last-signal/">
-                            <span class="num">5</span>
-                            <span class="body">
-                                <span class="title">The Last Signal</span>
-                                <span class="desc">A story mission! Follow the signal and uncover the patterns hiding in the data.</span>
-                            </span>
-                            <span class="meta">Story</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <rect class="s m" x="30" y="50" width="340" height="200" rx="18"/>
-                                <path class="s m" style="stroke-dasharray:1 9;stroke-width:2" d="M30 150H370M200 50V250M115 50V250M285 50V250M30 100H370M30 200H370"/>
-                                <path class="s m draw" pathLength="1" d="M42 150l12-10 9 18 11-26 10 30 12-18 9 8 11-22 10 24 12-14 9 6"/>
-                                <path class="s ac draw" style="stroke-width:4.5;animation-delay:.7s" pathLength="1" d="M145 146C168 70 190 70 210 150S250 230 270 150S310 70 330 150S350 190 360 150"/>
-                                <circle class="fa" cx="360" cy="150" r="6"/>
-                                <circle class="s ac ping" cx="360" cy="150" r="6"/>
-                            </svg>
-                        </template>
-                    </li>
-
-
-                    <!-- 6 -->
-                    <li class="item" data-cat="nlp ml" data-tags="text machine words language sentences classify predict nlp">
-                        <a class="row" href="./text-machine/">
-                            <span class="num">6</span>
-                            <span class="body">
-                                <span class="title">Text Machine</span>
-                                <span class="desc">Feed words into the machine and see how a computer reads, sorts and understands text.</span>
-                            </span>
-                            <span class="meta">Words</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <rect class="s fp pop" x="26" y="100" width="100" height="100" rx="20"/>
-                                <path class="s m draw" pathLength="1" d="M48 130h56M48 150h40M48 170h52"/>
-                                <path class="s ac draw" style="stroke-width:4;animation-delay:.4s" pathLength="1" d="M134 150h30"/>
-                                <rect class="s fa pop" style="animation-delay:.3s" x="168" y="86" width="84" height="128" rx="24"/>
-                                <circle class="s fp pop" style="animation-delay:.5s" cx="210" cy="150" r="22"/>
-                                <circle class="fi pop" style="animation-delay:.65s" cx="210" cy="150" r="8"/>
-                                <path class="s ac draw" style="stroke-width:4;animation-delay:.7s" pathLength="1" d="M260 150h28"/>
-                                <rect class="s fp pop" style="animation-delay:.9s" x="292" y="92" width="84" height="34" rx="17"/>
-                                <rect class="s fa pop" style="animation-delay:1s" x="292" y="133" width="84" height="34" rx="17"/>
-                                <rect class="s fi pop" style="animation-delay:1.1s" x="292" y="174" width="84" height="34" rx="17"/>
-                            </svg>
-                        </template>
-                    </li>
-
-                    <!-- 7 -->
-                    <li class="item" data-cat="play" data-tags="robot detective puzzle game clues mystery logic">
-                        <a class="row" href="./robot-detective/">
-                            <span class="num">7</span>
-                            <span class="body">
-                                <span class="title">Robot Detective</span>
-                                <span class="desc">Team up with a robot detective, hunt for clues and work out who did it.</span>
-                            </span>
-                            <span class="meta">Puzzle</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <path class="s draw" pathLength="1" d="M170 54v24"/>
-                                <circle class="s fi pop" style="animation-delay:.3s" cx="170" cy="46" r="10"/>
-                                <rect class="s fp pop" x="100" y="78" width="140" height="108" rx="34"/>
-                                <circle class="s fa pop" style="animation-delay:.3s" cx="140" cy="126" r="17"/>
-                                <circle class="s fa pop" style="animation-delay:.4s" cx="200" cy="126" r="17"/>
-                                <circle class="fi pop" style="animation-delay:.7s" cx="140" cy="126" r="6"/>
-                                <circle class="fi pop" style="animation-delay:.8s" cx="200" cy="126" r="6"/>
-                                <path class="s draw" style="animation-delay:.6s" pathLength="1" d="M148 162q22 12 44 0"/>
-                                <rect class="s fa pop" style="animation-delay:.5s" x="130" y="198" width="80" height="58" rx="18"/>
-                                <circle class="s ac pop" style="stroke-width:6;animation-delay:.8s" cx="300" cy="150" r="42"/>
-                                <path class="s ac draw" style="stroke-width:9;animation-delay:1.1s" pathLength="1" d="M330 182l34 42"/>
-                                <path class="s m draw" style="animation-delay:1.3s" pathLength="1" d="M282 138q10-14 26-12"/>
-                            </svg>
-                        </template>
-                    </li>
-
-                    <!-- 8 -->
-                    <li class="item" data-cat="ml" data-tags="machine learning lab neural network model train data experiment">
-                        <a class="row" href="./machine-learning-lab/ml-lab-project/">
-                            <span class="num">8</span>
-                            <span class="body">
-                                <span class="title">Machine Learning Lab</span>
-                                <span class="desc">Run your own experiments, tweak the settings and watch a machine learn from data.</span>
-                            </span>
-                            <span class="meta">Explore</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <path class="s m draw" pathLength="1" d="M80 90 200 60M80 90 200 120M80 90 200 180M80 90 200 240M80 150 200 60M80 150 200 120M80 150 200 180M80 150 200 240M80 210 200 60M80 210 200 120M80 210 200 180M80 210 200 240M200 60 320 120M200 60 320 180M200 120 320 120M200 120 320 180M200 180 320 120M200 180 320 180M200 240 320 120M200 240 320 180"/>
-                                <path class="s ac draw" style="stroke-width:5;animation-delay:.6s" pathLength="1" d="M80 150 200 120 320 180"/>
-                                <circle class="s fp pop" style="animation-delay:.2s" cx="80" cy="90" r="14"/>
-                                <circle class="s fa pop" style="animation-delay:.3s" cx="80" cy="150" r="14"/>
-                                <circle class="s fp pop" style="animation-delay:.4s" cx="80" cy="210" r="14"/>
-                                <circle class="s fp pop" style="animation-delay:.5s" cx="200" cy="60" r="14"/>
-                                <circle class="s fa pop" style="animation-delay:.6s" cx="200" cy="120" r="14"/>
-                                <circle class="s fp pop" style="animation-delay:.7s" cx="200" cy="180" r="14"/>
-                                <circle class="s fp pop" style="animation-delay:.8s" cx="200" cy="240" r="14"/>
-                                <circle class="s fp pop" style="animation-delay:.9s" cx="320" cy="120" r="16"/>
-                                <circle class="s fi pop" style="animation-delay:1s" cx="320" cy="180" r="16"/>
-                            </svg>
-                        </template>
-                    </li>
-                                        <!-- 9 -->
-                    <li class="item" data-cat="ml play" data-tags="cluster galaxy clustering aliens groups sort k-modes training testing missions story">
-                        <a class="row" href="./cluster-galaxy/">
-                            <span class="num">9</span>
-                            <span class="body">
-                                <span class="title">Cluster Galaxy</span>
-                                <span class="desc">Meet aliens, sort them into groups, then train a machine to cluster them across five missions.</span>
-                            </span>
-                            <span class="meta">Cluster</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <circle class="s m pop" style="stroke-dasharray:2 9" cx="110" cy="100" r="64"/>
-                                <circle class="s ac pop" style="stroke-dasharray:2 9;animation-delay:.2s" cx="292" cy="108" r="60"/>
-                                <circle class="s m pop" style="stroke-dasharray:2 9;animation-delay:.4s" cx="200" cy="222" r="58"/>
-                                <g class="fa">
-                                    <circle class="pop" style="animation-delay:.5s" cx="88" cy="84" r="9"/>
-                                    <circle class="pop" style="animation-delay:.6s" cx="124" cy="76" r="9"/>
-                                    <circle class="pop" style="animation-delay:.7s" cx="104" cy="116" r="9"/>
-                                    <circle class="pop" style="animation-delay:.8s" cx="138" cy="110" r="9"/>
-                                </g>
-                                <g class="fi">
-                                    <circle class="pop" style="animation-delay:.9s" cx="270" cy="92" r="9"/>
-                                    <circle class="pop" style="animation-delay:1s" cx="306" cy="86" r="9"/>
-                                    <circle class="pop" style="animation-delay:1.1s" cx="290" cy="128" r="9"/>
-                                    <circle class="pop" style="animation-delay:1.2s" cx="322" cy="120" r="9"/>
-                                </g>
-                                <g>
-                                    <circle class="s fp pop" style="animation-delay:1.3s" cx="178" cy="212" r="9"/>
-                                    <circle class="s fp pop" style="animation-delay:1.4s" cx="214" cy="204" r="9"/>
-                                    <circle class="s fp pop" style="animation-delay:1.5s" cx="198" cy="244" r="9"/>
-                                    <circle class="s fp pop" style="animation-delay:1.6s" cx="230" cy="238" r="9"/>
-                                </g>
-                            </svg>
-                        </template>
-                    </li>
-                    <!-- 10 -->
-                    <li class="item" data-cat="ml play" data-tags="self driving lab car autonomous sensors navigation vision control reinforcement learning">
-                    <a class="row" href="./self-driving-lab/">
-                    <span class="num">10</span>
-                        <span class="body">
-                            <span class="title">Self Driving Lab</span>
-                            <span class="desc">Program sensors, train navigation models, and guide an autonomous vehicle through dynamic obstacles.</span>
-                        </span>
-                    <span class="meta">Autonomous</span>
-                    <span class="go" aria-hidden="true"><svg><use href="#i-arrow" /></svg></span>
-                    </a>
-                    <template>
-                        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                        <!-- Road / Lane Lines -->
-                        <path class="s m draw" pathLength="1" d="M 60 40 L 60 260 M 340 40 L 340 260" />
-                        <path class="s m draw" style="stroke-dasharray: 12 12; opacity: 0.5;" pathLength="1" d="M 200 40 L 200 260" />
-
-                        <!-- Sensor / Radar Sweep Arcs -->
-                        <path class="s ac draw" style="stroke-width: 3; animation-delay: 0.3s;" pathLength="1" d="M 200 190 Q 150 130 110 110" />
-                        <path class="s ac draw" style="stroke-width: 3; animation-delay: 0.4s;" pathLength="1" d="M 200 190 Q 200 110 200 90" />
-                        <path class="s ac draw" style="stroke-width: 3; animation-delay: 0.5s;" pathLength="1" d="M 200 190 Q 250 130 290 110" />
-
-                        <!-- Target Waypoints / Obstacles -->
-                        <circle class="s fa pop" style="animation-delay: 0.6s;" cx="110" cy="110" r="12" />
-                        <circle class="s fa pop" style="animation-delay: 0.7s;" cx="200" cy="90" r="12" />
-                        <circle class="s fa pop" style="animation-delay: 0.8s;" cx="290" cy="110" r="12" />
-
-                        <!-- Vehicle Body -->
-                        <rect class="s fp pop" style="animation-delay: 0.1s;" x="165" y="180" width="70" height="100" rx="18" />
-                        <!-- Windshield / Cabin -->
-                        <rect class="s fa pop" style="animation-delay: 0.2s;" x="177" y="200" width="46" height="35" rx="8" />
-                        <!-- Sensor Dome / LIDAR Unit -->
-                        <circle class="fi pop" style="animation-delay: 0.3s;" cx="200" cy="230" r="7" />
-                        </svg>
-                    </template>
-                </li>
-                                <!-- 11 -->
-                    <li class="item" data-cat="ml play" data-tags="tulip robot story missions decisions blockly code maze vision language chatbot voice festival train">
-                        <a class="row" href="./TULIP/">
-                            <span class="num">11</span>
-                            <span class="body">
-                                <span class="title">T.U.L.I.P</span>
-                                <span class="desc">Train a little robot to think, follow code, see, listen and talk, so he can join the Welcome Festival.</span>
-                            </span>
-                            <span class="meta">Train</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <!-- antenna with a tulip bud -->
-                                <path class="s draw" pathLength="1" d="M200 62V40"/>
-                                <circle class="s fi pop" style="animation-delay:.3s" cx="200" cy="30" r="10"/>
-                                <!-- head -->
-                                <rect class="s fp pop" x="130" y="62" width="140" height="104" rx="40"/>
-                                <!-- eyes -->
-                                <circle class="s fa pop" style="animation-delay:.3s" cx="171" cy="112" r="18"/>
-                                <circle class="s fa pop" style="animation-delay:.4s" cx="229" cy="112" r="18"/>
-                                <circle class="fi pop" style="animation-delay:.7s" cx="171" cy="112" r="6"/>
-                                <circle class="fi pop" style="animation-delay:.8s" cx="229" cy="112" r="6"/>
-                                <!-- smile -->
-                                <path class="s draw" style="animation-delay:.6s" pathLength="1" d="M180 144q20 12 40 0"/>
-                                <!-- body with glowing chest light -->
-                                <rect class="s fp pop" style="animation-delay:.5s" x="152" y="178" width="96" height="76" rx="28"/>
-                                <circle class="fa pop" style="animation-delay:.9s" cx="200" cy="216" r="12"/>
-                                <circle class="s ac ping" cx="200" cy="216" r="12"/>
-                                <!-- arms -->
-                                <path class="s m draw" style="animation-delay:.8s" pathLength="1" d="M152 200 120 224M248 200 280 176"/>
-                                <!-- mission trail: dots leading to a festival flag -->
-                                <path class="s m" style="stroke-dasharray:1 10" d="M300 250C320 240 332 220 336 196"/>
-                                <path class="s ac draw" style="stroke-width:4;animation-delay:1.1s" pathLength="1" d="M336 196V150"/>
-                                <path class="fa pop" style="animation-delay:1.3s" d="M336 150 366 160 336 172Z"/>
-                            </svg>
-                        </template>
-                    </li>
-                     <!-- 12 -->
-                    <li class="item" data-cat="ml play" data-tags="cosmic quest space robot adventure planets solar system 3d build robot ai learning clustering navigation rules recognition story missions">
-                        <a class="row" href="./cosmic-quest/">
-                            <span class="num">12</span>
-                            <span class="body">
-                                <span class="title">Cosmic Quest</span>
-                                <span class="desc">Build a robot, fly to five planets and teach it to learn, plan, decide, recognise and discover.</span>
-                            </span>
-                            <span class="meta">Adventure</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <ellipse class="s m pop" style="stroke-dasharray:2 9" cx="200" cy="150" rx="170" ry="70"/>
-                                <circle class="fa pop" style="animation-delay:.2s" cx="200" cy="150" r="46"/>
-                                <ellipse class="s ac pop" style="stroke-width:5;animation-delay:.4s" cx="200" cy="150" rx="82" ry="20" transform="rotate(-18 200 150)"/>
-                                <circle class="s fp pop" style="animation-delay:.7s" cx="78" cy="110" r="14"/>
-                                <circle class="s fi pop" style="animation-delay:.9s" cx="322" cy="196" r="11"/>
-                                <circle class="fi" r="8">
-                                    <animateMotion dur="8s" repeatCount="indefinite" path="M370 150A170 70 0 1 1 30 150A170 70 0 1 1 370 150"/>
-                                </circle>
-                                <path class="s m" d="M64 48h12M70 42v12M330 40h10M335 35v10M340 262h12M346 256v12M52 244h10M57 239v10"/>
-                            </svg>
-                        </template>
-                    </li>
-
-                    <li class="item" data-cat="robotics simulation" data-tags="rover mars robotics engineering design sandbox physics sensors autonomous missions terrain custom levels">
-                        <a class="row" href="https://parthsinha19.github.io/Turing-Demos/rover-lab/">
-                        <span class="num">13</span>
-                        <span class="body">
-                        <span class="title">Rover Lab</span>
-                        <span class="desc">Design, customise and test a Mars rover. Explore challenging terrain, experiment with sensors and autonomous navigation, and complete robotics engineering missions.</span>
-                        </span>
-                        <span class="meta">Explore</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                        <!-- Rover antenna -->
-                            <path class="s draw" pathLength="1" d="M200 78V42"/>
-                            <circle class="s fi pop" cx="200" cy="34" r="8"/>
-
-                        <!-- Main rover chassis -->
-                        <rect class="s fp pop" x="115" y="105" width="170" height="76" rx="18"/>
-
-                        <!-- Solar panel / equipment -->
-                        <rect class="s fa pop" x="145" y="118" width="110" height="35" rx="5"/>
-                        <path class="s m" d="M180 118V153M218 118V153M145 135H255"/>
-
-                            <!-- Camera mast -->
-                            <path class="s draw" pathLength="1" d="M200 105V82"/>
-                            <rect class="s fp pop" x="182" y="65" width="36" height="20" rx="6"/>
-                            <circle class="fa pop" cx="200" cy="75" r="6"/>
-
-                            <!-- Six wheels -->
-                            <g class="s fp pop">
-                            <circle cx="105" cy="190" r="24"/>
-                            <circle cx="200" cy="190" r="24"/>
-                            <circle cx="295" cy="190" r="24"/>
-                            <circle cx="105" cy="250" r="24"/>
-                            <circle cx="200" cy="250" r="24"/>
-                            <circle cx="295" cy="250" r="24"/>
-                            </g>
-
-                            <!-- Wheel hubs -->
-                            <g class="s fa pop">
-                            <circle cx="105" cy="190" r="9"/>
-                            <circle cx="200" cy="190" r="9"/>
-                            <circle cx="295" cy="190" r="9"/>
-                            <circle cx="105" cy="250" r="9"/>
-                            <circle cx="200" cy="250" r="9"/>
-                            <circle cx="295" cy="250" r="9"/>
-                            </g>
-
-                            <!-- Suspension -->
-                            <g class="s m draw" pathLength="1">
-                            <path d="M115 165 105 190 115 215"/>
-                            <path d="M285 165 295 190 285 215"/>
-                            <path d="M200 181V166"/>
-                            <path d="M115 215 200 250 285 215"/>
-                            </g>
-
-                            <!-- Mars terrain -->
-                            <path class="s ac draw" pathLength="1" d="M45 275Q90 258 130 273T220 271T355 270"/>
-
-                            <!-- Rocks -->
-                            <path class="s fa pop" d="M40 266 52 245 68 266Z"/>
-                            <path class="s fa pop" d="M335 268 350 242 370 268Z"/>
-
-                            <!-- Navigation signal -->
-                            <path class="s ac draw" pathLength="1" d="M310 80Q335 55 360 80"/>
-                            <path class="s ac draw" pathLength="1" d="M322 94Q335 82 348 94"/>
-                            <circle class="fa pop" cx="335" cy="108" r="5"/>
-                            </svg>
-                    </template>
-                </li>
-
-                    <li class="item" data-cat="vision" data-tags="wonderpaws programming animals sorting logic sequencing loops conditions educational game">
-                    <a class="row" href="./WonderPaws/">
-                    <span class="num">14</span>
-                    <span class="body">
-                    <span class="title">WonderPaws</span>
-                    <span class="desc">Meet a world of wonderful animals, and learn to code by building programs that guide them through magical sorting factories.</span>
-                    </span>
-                    <span class="meta">Coding</span>
-                    <span class="go" aria-hidden="true">
-                    <svg><use href="#i-arrow"/></svg>
-                    </span>
-                </a>
-
-                <template>
-                <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                <path class="s m" style="stroke-dasharray:1 10"
-                  d="M65 100C40 145 55 205 100 230"/>
-                <path class="s m" style="stroke-dasharray:1 10"
-                  d="M335 85C365 130 350 195 305 225"/>
-
-                <g class="sway">
-                    <!-- Conveyor belt -->
-                    <path class="s draw" pathLength="1" d="M70 220H330"/>
-                    <path class="s draw" pathLength="1" d="M95 232H305"/>
-                    <circle class="s fp pop" cx="100" cy="220" r="7"/>
-                    <circle class="s fp pop" cx="300" cy="220" r="7"/>
-
-                    <!-- Animal face -->
-                    <path class="s draw" pathLength="1" d="M160 115 145 78 185 96"/>
-                    <path class="s draw" pathLength="1" d="M240 115 255 78 215 96"/>
-                    <circle class="s fp pop" cx="200" cy="145" r="57"/>
-                    <circle class="s fp" cx="180" cy="137" r="6"/>
-                    <circle class="s fp" cx="220" cy="137" r="6"/>
-                    <path class="s draw" pathLength="1" d="M193 157Q200 165 207 157"/>
-                    <path class="s draw" pathLength="1" d="M200 164V174"/>
-
-                    <!-- Sorting arrows -->
-                    <path class="s draw" pathLength="1" d="M110 65H155L145 55M155 65 145 75"/>
-                    <path class="s draw" pathLength="1" d="M290 65H245L255 55M245 65 255 75"/>
-
-                    <!-- Sparkles -->
-                    <g class="fa">
-                    <circle class="pop" style="animation-delay:.5s" cx="105" cy="115" r="5"/>
-                    <circle class="pop" style="animation-delay:.7s" cx="295" cy="120" r="5"/>
-                    <circle class="pop" style="animation-delay:.9s" cx="200" cy="55" r="5"/>
-                    <path class="s draw" pathLength="1" d="M80 165l8-8m-8 0 8 8M312 165l8-8m-8 0 8 8"/>
-                    </g>
-                    </g>
-                </svg>
-                </template>
-                </li>
-
-                <li class="item" data-cat="ml play" data-tags="break the bot the system ai security prompt injection chatbot nova lock passwords hacking signals binary tokens data hallucination story adventure matrix glitch">
-                    <a class="row" href="./the-vault">
-                    <span class="num">15</span>
-                    <span class="body">
-                        <span class="title">The Vault</span>
-                        <span class="desc">Trick a chatbot, guess a password, decode signals and catch a hallucination as a friendly website falls apart around you.</span>
-                    </span>
-                    <span class="meta">Adventure</span>
-                    <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                    </a>
-                    <template>
-                    <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                        <rect class="s ac pop" style="stroke-width:5" x="90" y="60" width="220" height="150" rx="4"/>
-                        <path class="s m pop" style="animation-delay:.15s" d="M160 210v26M240 210v26M135 236h130"/>
-                        <rect class="fa pop" style="animation-delay:.3s" x="148" y="104" width="22" height="30"/>
-                        <rect class="fa pop" style="animation-delay:.4s" x="230" y="104" width="22" height="30"/>
-                        <path class="s m pop" style="animation-delay:.5s" d="M158 172h84"/>
-                        <rect class="fi" x="90" y="146" width="220" height="8">
-                        <animate attributeName="x" values="90;70;104;90;90" keyTimes="0;.1;.2;.3;1" dur="4s" repeatCount="indefinite"/>
-                        <animate attributeName="opacity" values="0;1;0;1;0;0" keyTimes="0;.1;.2;.3;.4;1" dur="4s" repeatCount="indefinite"/>
-                    </rect>
-                        <circle class="s fp pop" style="animation-delay:.7s" cx="344" cy="86" r="14"/>
-                        <circle class="s fi pop" style="animation-delay:.9s" cx="52" cy="206" r="11"/>
-                        <circle class="fi" r="7">
-                        <animateMotion dur="7s" repeatCount="indefinite" path="M90 60H310V210H90Z"/>
-                        </circle>
-                        <path class="s m" d="M48 64h12M54 58v12M346 214h10M351 209v10M336 262h12M342 256v12M40 128h10M45 123v10"/>
-                        </svg>
-                    </template>
-                    </li>
-                    <!-- 16 -->
-                    <li class="item" data-cat="ml play" data-tags="wildwood sanctuary animals habitats sort similarity pattern footprints detective owl investigation">
-                        <a class="row" href="./Wildwood/">
-                            <span class="num">16</span>
-                            <span class="body">
-                                <span class="title">Wildwood</span>
-                                <span class="desc">Explore a wildlife sanctuary with Oliver the owl, sort animals by their features, and crack nine pattern-detective cases.</span>
-                            </span>
-                            <span class="meta">Patterns</span>
-                            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-                        </a>
-                        <template>
-                            <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-                                <circle class="s m pop" style="stroke-dasharray:2 9" cx="104" cy="94" r="62"/>
-                                <circle class="s ac pop" style="stroke-dasharray:2 9;animation-delay:.2s" cx="296" cy="100" r="58"/>
-                                <circle class="s m pop" style="stroke-dasharray:2 9;animation-delay:.4s" cx="200" cy="226" r="60"/>
-                                <g class="fa">
-                                    <circle class="pop" style="animation-delay:.5s" cx="82" cy="78" r="9"/>
-                                    <circle class="pop" style="animation-delay:.6s" cx="118" cy="70" r="9"/>
-                                    <circle class="pop" style="animation-delay:.7s" cx="96" cy="110" r="9"/>
-                                    <circle class="pop" style="animation-delay:.8s" cx="132" cy="104" r="9"/>
-                                </g>
-                                <g class="fi">
-                                    <circle class="pop" style="animation-delay:.9s" cx="276" cy="84" r="9"/>
-                                    <circle class="pop" style="animation-delay:1s" cx="312" cy="78" r="9"/>
-                                    <circle class="pop" style="animation-delay:1.1s" cx="294" cy="118" r="9"/>
-                                    <circle class="pop" style="animation-delay:1.2s" cx="326" cy="112" r="9"/>
-                                </g>
-                                <g>
-                                    <circle class="s fp pop" style="animation-delay:1.3s" cx="180" cy="216" r="9"/>
-                                    <circle class="s fp pop" style="animation-delay:1.4s" cx="216" cy="208" r="9"/>
-                                    <circle class="s fp pop" style="animation-delay:1.5s" cx="200" cy="248" r="9"/>
-                                    <circle class="s fp pop" style="animation-delay:1.6s" cx="232" cy="242" r="9"/>
-                                </g>
-                            </svg>
-                        </template>
-                    </li>
-                    <!-- 17 -->
-<li class="item" data-cat="play" data-tags="admiral penguin sorting academy game algorithms searching sorting blockly block programming 3d open world igloo linear search selection bubble insertion merge quick computational thinking kids">
-    <a class="row" href="./Admiral_Penguin/">
-        <span class="num">17</span>
-        <span class="body">
-            <span class="title">Admiral Penguin: Sorting Academy</span>
-            <span class="desc">Design your own Admiral, explore a 3D Antarctic world and learn searching and sorting step by step, then program the machines with blocks.</span>
-        </span>
-        <span class="meta">Algorithms</span>
-        <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-    </a>
-    <template>
-        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-            <!-- conveyor baseline -->
-            <path class="s m draw" pathLength="1" d="M46 262H354"/>
-            <!-- five penguins, mixed heights; the middle pair is being swapped -->
-            <g>
-                <ellipse class="s fp pop" style="animation-delay:.2s" cx="90" cy="222" rx="24" ry="36"/>
-                <circle class="fi pop" style="animation-delay:.3s" cx="82" cy="204" r="3"/><circle class="fi pop" style="animation-delay:.3s" cx="98" cy="204" r="3"/>
-                <path class="fa pop" style="animation-delay:.3s" d="M85 212h10l-5 8z"/>
-
-                <ellipse class="s fp pop" style="animation-delay:.3s" cx="150" cy="202" rx="24" ry="56"/>
-                <circle class="fi pop" style="animation-delay:.4s" cx="142" cy="166" r="3"/><circle class="fi pop" style="animation-delay:.4s" cx="158" cy="166" r="3"/>
-                <path class="fa pop" style="animation-delay:.4s" d="M145 174h10l-5 8z"/>
-
-                <ellipse class="s fp pop" style="animation-delay:.4s" cx="210" cy="212" rx="24" ry="46"/>
-                <circle class="fi pop" style="animation-delay:.5s" cx="202" cy="184" r="3"/><circle class="fi pop" style="animation-delay:.5s" cx="218" cy="184" r="3"/>
-                <path class="fa pop" style="animation-delay:.5s" d="M205 192h10l-5 8z"/>
-
-                <ellipse class="s fp pop" style="animation-delay:.5s" cx="270" cy="192" rx="24" ry="66"/>
-                <circle class="fi pop" style="animation-delay:.6s" cx="262" cy="148" r="3"/><circle class="fi pop" style="animation-delay:.6s" cx="278" cy="148" r="3"/>
-                <path class="fa pop" style="animation-delay:.6s" d="M265 156h10l-5 8z"/>
-
-                <!-- the Admiral: tallest penguin, with a hat -->
-                <ellipse class="s fp pop" style="animation-delay:.6s" cx="330" cy="182" rx="24" ry="76"/>
-                <circle class="fi pop" style="animation-delay:.7s" cx="322" cy="132" r="3"/><circle class="fi pop" style="animation-delay:.7s" cx="338" cy="132" r="3"/>
-                <path class="fa pop" style="animation-delay:.7s" d="M325 140h10l-5 8z"/>
-                <path class="fa pop" style="animation-delay:.9s" d="M310 112c0-22 40-22 40 0z"/>
-            </g>
-            <!-- swap arrows over the compared pair -->
-            <path class="s ac draw" style="stroke-width:5;animation-delay:.9s" pathLength="1" d="M150 122C164 90 196 90 210 122"/>
-            <path class="s ac draw" style="stroke-width:5;animation-delay:1.1s" pathLength="1" d="M210 138C196 108 164 108 150 138"/>
-            <!-- sparkles -->
-            <path class="s m" d="M44 70h12M50 64v12M350 60h10M355 55v10M232 40h12M238 34v12"/>
-                    </svg>
-                    </template>
-                    </li>
-                    <li class="item" data-cat="play" data-tags="city that thinks graph theory algorithms bfs dfs dijkstra a-star spanning tree maps roads blocks coding isometric civic">
-    <a class="row" href="./city-that-thinks/">
-        <span class="num">18</span>
-        <span class="body">
-            <span class="title">The City That Thinks</span>
-            <span class="desc">Rebuild a broken 3D city! Find the fastest routes, search for a lost robot and reconnect the roads.</span>
-        </span>
-        <span class="meta">Adventure</span>
-        <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
-    </a>
-    <template>
-        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-            <path class="s m" d="M200 40L350 125L200 210L50 125Z"/>
-            <path class="s m" d="M50 125V160L200 245L350 160V125"/>
-            <path class="s m" style="stroke-dasharray:1 9;stroke-width:2" d="M125 82L275 168M275 82L125 168"/>
-            <path class="s m draw" pathLength="1" d="M125 82L200 125L275 82M200 125L125 168M200 125L275 168"/>
-            <path class="s ac draw" style="stroke-width:4.5;animation-delay:.7s" pathLength="1" d="M125 168L200 125L275 82L320 108"/>
-            <circle class="fa" cx="125" cy="82" r="7"/>
-            <circle class="fa" cx="275" cy="168" r="7"/>
-            <circle class="fa" cx="125" cy="168" r="7"/>
-            <circle class="fa" cx="320" cy="108" r="7"/>
-            <circle class="s ac ping" cx="320" cy="108" r="7"/>
-        </svg>
-    </template>
-                    </li>
-                    
-<li class="item" data-cat="nlp ml" data-tags="language factory transformer attention embeddings tokens encoder decoder artificial intelligence language model">
-    <a class="row" href="./language-factory/">
-        <span class="num">19</span>
-        <span class="body">
-            <span class="title">The Language Factory</span>
-            <span class="desc">
-                Step inside a giant AI factory! Build language machines,
-                explore word meanings, connect attention networks and
-                discover how AI learns to understand language.
-            </span>
-        </span>
-        <span class="meta">AI Adventure</span>
-        <span class="go" aria-hidden="true">
-            <svg><use href="#i-arrow"/></svg>
-        </span>
-    </a>
-
-    <template>
-        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-
-            <!-- Factory structure -->
-            <path class="s m"
-                  d="M55 105L200 25L345 105L200 185Z"/>
-
-            <path class="s m"
-                  d="M55 105V195L200 275L345 195V105"/>
-
-            <path class="s m"
-                  d="M55 195L200 275L345 195"/>
-
-            <!-- Input tokens -->
-            <path class="s m"
-                  d="M95 90L125 73L155 90L125 108Z"/>
-
-            <path class="s m"
-                  d="M95 90V113L125 130L155 113V90"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  d="M125 130V157L175 185"/>
-
-            <!-- Processing machine -->
-            <path class="s m"
-                  d="M165 105L220 75L275 105L220 137Z"/>
-
-            <path class="s m"
-                  d="M165 105V155L220 187L275 155V105"/>
-
-            <path class="s m"
-                  d="M220 137V187"/>
-
-            <!-- Attention connections -->
-            <path class="s m"
-                  style="stroke-dasharray:2 7;stroke-width:2"
-                  d="M185 112L220 132L255 112"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.4s"
-                  d="M185 112L220 132L255 112"/>
-
-            <circle class="fa" cx="185" cy="112" r="5"/>
-            <circle class="fa" cx="220" cy="132" r="5"/>
-            <circle class="fa" cx="255" cy="112" r="5"/>
-
-            <!-- Output tokens -->
-            <path class="s m"
-                  d="M275 145L305 128L335 145L305 162Z"/>
-
-            <path class="s m"
-                  d="M275 145V168L305 185L335 168V145"/>
-
-            <!-- Flow from machine to output -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="stroke-width:4.5;animation-delay:.8s"
-                  d="M275 155L305 172"/>
-
-            <!-- Language signal -->
-            <path class="s m"
-                  d="M305 65L325 53L345 65L345 85L325 97L305 85Z"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:1.1s"
-                  d="M315 75L322 82L336 67"/>
-
-            <circle class="s ac ping" cx="305" cy="172" r="7"/>
-
-            <circle class="fa" cx="125" cy="157" r="6"/>
-            <circle class="fa" cx="175" cy="185" r="6"/>
-            <circle class="fa" cx="305" cy="172" r="6"/>
-
-        </svg>
-    </template>
-</li>
-<li class="item" data-cat="ai ml games" data-tags="tic tac toe bot creator artificial intelligence game strategy algorithms logic decision making minimax coding programming machine learning">
-
-    <a class="row" href="./tictactoe/">
-        <span class="num">20</span>
-
-        <span class="body">
-            <span class="title">Tic-Tac-Toe Bot Studio</span>
-            <span class="desc">
-                Build your own intelligent game-playing bots! Design strategies,
-                combine logic blocks, challenge other bots and discover how AI
-                makes decisions through the classic game of Tic-Tac-Toe.
-            </span>
-        </span>
-
-        <span class="meta">AI Adventure</span>
-
-        <span class="go" aria-hidden="true">
-            <svg><use href="#i-arrow"/></svg>
-        </span>
-    </a>
-
-    <template>
-        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-
-            <!-- Isometric game board -->
-            <path class="s m"
-                  d="M65 100L200 30L335 100L200 170Z"/>
-
-            <path class="s m"
-                  d="M65 100V200L200 275L335 200V100"/>
-
-            <path class="s m"
-                  d="M65 200L200 275L335 200"/>
-
-            <!-- Board grid -->
-            <path class="s m"
-                  d="M155 53L155 222"/>
-
-            <path class="s m"
-                  d="M245 77L245 246"/>
-
-            <path class="s m"
-                  d="M110 123L290 123"/>
-
-            <path class="s m"
-                  d="M110 175L290 175"/>
-
-            <!-- X symbol -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  d="M105 94L132 108L105 122L132 136"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.3s"
-                  d="M132 94L105 108L132 122L105 136"/>
-
-            <!-- O symbol -->
-            <ellipse class="s m"
-                     cx="200" cy="105"
-                     rx="17" ry="10"/>
-
-            <ellipse class="s ac draw"
-                     pathLength="1"
-                     cx="200" cy="105"
-                     rx="17" ry="10"/>
-
-            <!-- Second X -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.5s"
-                  d="M267 139L291 151L267 163"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.7s"
-                  d="M291 139L267 151L291 163"/>
-
-            <!-- Winning connection -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="stroke-width:4;animation-delay:1s"
-                  d="M105 108L200 105L291 151"/>
-
-            <circle class="fa ping" cx="200" cy="105" r="6"/>
-            <circle class="fa" cx="291" cy="151" r="5"/>
-
-            <!-- Bot character -->
-            <path class="s m"
-                  d="M305 38L335 22L365 38V72L335 89L305 72Z"/>
-
-            <path class="s ac"
-                  d="M314 45L335 34L356 45V65L335 77L314 65Z"/>
-
-            <circle class="fa" cx="327" cy="53" r="3"/>
-            <circle class="fa" cx="343" cy="53" r="3"/>
-
-            <path class="s m"
-                  d="M327 65Q335 72 343 65"/>
-
-            <!-- Bot antenna -->
-            <path class="s m"
-                  d="M335 22V12"/>
-
-            <circle class="fa ping" cx="335" cy="10" r="5"/>
-
-            <!-- Strategy signal -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:1.2s"
-                  d="M305 90L280 105L267 139"/>
-
-            <circle class="fa" cx="280" cy="105" r="4"/>
-
-            <!-- Floating logic nodes -->
-            <circle class="s ac ping" cx="75" cy="55" r="9"/>
-            <circle class="fa" cx="75" cy="55" r="3"/>
-
-            <circle class="s m" cx="255" cy="30" r="7"/>
-            <circle class="fa" cx="255" cy="30" r="3"/>
-
-        </svg>
-    </template>
-</li>
-<li class="item" data-cat="ai ml games" data-tags="rock paper scissors bot creator artificial intelligence game strategy pattern recognition prediction frequency algorithms coding programming machine learning simulation fizz">
-
-    <a class="row" href="./RPS/">
-        <span class="num">21</span>
-
-        <span class="body">
-            <span class="title">Rock Paper Scissors Bot Creator</span>
-            <span class="desc">
-                Build a robot brain with Fizz! Pick a strategy, snap logic pieces
-                together or write real code, then train your bot, battle other
-                bots and discover how computers spot patterns and predict moves.
-            </span>
-        </span>
-
-        <span class="meta">AI Adventure</span>
-
-        <span class="go" aria-hidden="true">
-            <svg><use href="#i-arrow"/></svg>
-        </span>
-    </a>
-
-    <template>
-        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-
-            <!-- Rock (faceted, isometric) -->
-            <path class="s m"
-                  d="M68 208L96 180L132 188L148 216L122 244L86 238Z"/>
-            <path class="s m"
-                  d="M96 180L106 212L148 216"/>
-            <path class="s m"
-                  d="M106 212L86 238"/>
-
-            <!-- Paper (isometric sheet with folded corner) -->
-            <path class="s m"
-                  d="M252 192L318 176L346 216L280 234Z"/>
-            <path class="s m"
-                  d="M318 176L322 198L346 216"/>
-            <path class="s m"
-                  d="M270 206L308 197M274 217L300 211"/>
-
-            <!-- Scissors (two crossing blades + rings) -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  d="M168 42L216 112"/>
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.3s"
-                  d="M216 42L168 112"/>
-            <circle class="s m" cx="224" cy="126" r="9"/>
-            <circle class="s m" cx="160" cy="126" r="9"/>
-            <circle class="fa" cx="192" cy="77" r="4"/>
-
-            <!-- Beats-cycle: rock > scissors > paper > rock -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.6s"
-                  d="M104 172Q108 118 152 92"/>
-            <circle class="fa" cx="152" cy="92" r="4"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.9s"
-                  d="M238 96Q304 108 310 166"/>
-            <circle class="fa" cx="310" cy="166" r="4"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:1.2s"
-                  d="M262 250Q202 270 144 250"/>
-            <circle class="fa ping" cx="144" cy="250" r="5"/>
-
-            <!-- Bot character -->
-            <path class="s m"
-                  d="M305 38L335 22L365 38V72L335 89L305 72Z"/>
-
-            <path class="s ac"
-                  d="M314 45L335 34L356 45V65L335 77L314 65Z"/>
-
-            <circle class="fa" cx="327" cy="53" r="3"/>
-            <circle class="fa" cx="343" cy="53" r="3"/>
-
-            <path class="s m"
-                  d="M327 65Q335 72 343 65"/>
-
-            <!-- Bot antenna -->
-            <path class="s m"
-                  d="M335 22V12"/>
-
-            <circle class="fa ping" cx="335" cy="10" r="5"/>
-
-            <!-- Prediction signal: bot reads the pattern -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:1.5s"
-                  d="M305 90L272 104L238 96"/>
-            <circle class="fa" cx="272" cy="104" r="4"/>
-
-            <!-- Floating logic nodes -->
-            <circle class="s ac ping" cx="70" cy="58" r="9"/>
-            <circle class="fa" cx="70" cy="58" r="3"/>
-
-            <circle class="s m" cx="262" cy="34" r="7"/>
-            <circle class="fa" cx="262" cy="34" r="3"/>
-
-        </svg>
-    </template>
-</li>
-
-<li class="item" data-cat="ai ml games" data-tags="chess bot creator artificial intelligence strategy minimax algorithms decision making prediction game programming coding machine learning simulation tournament">
-
-    <a class="row" href="./ChessBotCreator/">
-        <span class="num">22</span>
-
-        <span class="body">
-            <span class="title">Chess Bot Creator</span>
-            <span class="desc">
-                Build a chess-playing robot with Fizz! Choose strategies,
-                snap logic pieces together or write Python code, then
-                challenge your bot, run tournaments and discover how
-                computers think several moves ahead.
-            </span>
-        </span>
-
-        <span class="meta">AI Adventure</span>
-
-        <span class="go" aria-hidden="true">
-            <svg><use href="#i-arrow"/></svg>
-        </span>
-    </a>
-
-    <template>
-        <svg class="fig" viewBox="0 0 400 300" aria-hidden="true">
-
-            <!-- Chess board: isometric grid -->
-            <path class="s m"
-                  d="M74 158L190 105L322 158L204 214Z"/>
-
-            <!-- Board grid -->
-            <path class="s m"
-                  d="M106 173L222 120
-                     M139 187L254 135
-                     M172 201L287 150"/>
-
-            <path class="s m"
-                  d="M113 140L245 193
-                     M151 123L278 177
-                     M190 105L322 158"/>
-
-            <!-- Chess pieces: pawns -->
-            <circle class="s ac" cx="113" cy="139" r="7"/>
-            <path class="s ac"
-                  d="M107 148L119 148L124 165L102 165Z"/>
-
-            <circle class="s ac" cx="286" cy="150" r="7"/>
-            <path class="s ac"
-                  d="M280 159L292 159L297 176L275 176Z"/>
-
-            <!-- Knight: central hero piece -->
-            <path class="s m"
-                  d="M175 102L181 67L204 48
-                     L228 57L243 82
-                     L234 99L222 108
-                     L222 121L178 121Z"/>
-
-            <path class="s ac"
-                  d="M181 67L204 48L228 57
-                     L218 78L198 91L175 102"/>
-
-            <!-- Knight details -->
-            <circle class="fa" cx="215" cy="68" r="3"/>
-            <path class="s m" d="M194 100L217 91"/>
-
-            <!-- Knight base -->
-            <path class="s ac"
-                  d="M169 121L231 121L239 134L161 134Z"/>
-
-            <path class="s m"
-                  d="M161 134L239 134L247 145L153 145Z"/>
-
-            <!-- Bot character -->
-            <path class="s m"
-                  d="M306 35L334 20L362 35V68L334 84L306 68Z"/>
-
-            <path class="s ac"
-                  d="M315 42L334 32L353 42V62L334 73L315 62Z"/>
-
-            <circle class="fa" cx="327" cy="50" r="3"/>
-            <circle class="fa" cx="341" cy="50" r="3"/>
-
-            <path class="s m"
-                  d="M326 61Q334 68 342 61"/>
-
-            <!-- Bot antenna -->
-            <path class="s m" d="M334 20V10"/>
-            <circle class="fa ping" cx="334" cy="8" r="5"/>
-
-            <!-- Thinking / prediction paths -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  d="M242 91Q276 65 306 58"/>
-
-            <circle class="fa ping" cx="276" cy="68" r="4"/>
-
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.5s"
-                  d="M244 145Q283 178 316 153"/>
-
-            <circle class="fa" cx="316" cy="153" r="4"/>
-
-            <!-- Strategic move arrows -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:.9s"
-                  d="M113 130Q119 82 166 78"/>
-
-            <path class="s ac"
-                  d="M157 72L166 78L157 84"/>
-
-            <!-- Floating logic nodes -->
-            <circle class="s ac ping" cx="69" cy="65" r="9"/>
-            <circle class="fa" cx="69" cy="65" r="3"/>
-
-            <circle class="s m" cx="265" cy="32" r="7"/>
-            <circle class="fa" cx="265" cy="32" r="3"/>
-
-            <!-- Algorithm signal -->
-            <path class="s ac draw"
-                  pathLength="1"
-                  style="animation-delay:1.3s"
-                  d="M70 74L70 105L105 120"/>
-
-            <circle class="fa ping" cx="105" cy="120" r="4"/>
-
-        </svg>
-    </template>
-</li>
-
-
-                    </ol>
-
-                <aside class="preview" id="preview" aria-hidden="true">
-                    <a class="plate" id="plate" href="./" tabindex="-1">
-                        <div class="plate-bar top"><span id="fig-no">Lab 1</span><span id="fig-cat"></span></div>
-                        <div class="stage" id="stage"></div>
-                        <div class="plate-bar bottom"><span id="fig-title"></span><span class="lets">Let's go! →</span></div>
-                    </a>
-                </aside>
-
-            </div>
-
-            <div class="empty" id="empty" hidden>
-                <p>Hmm, I can't find that one.</p>
-                <button type="button" id="reset">Show all the labs</button>
-            </div>
-
-        </section>
+        </search>
+
+        <p class="banner" id="draft-banner" hidden><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Draft games are only visible to teachers.</p>
+
+        <p class="readout" id="readout" role="status"></p>
+
+        <div id="sections"></div>
+
+        <div class="empty" id="empty" hidden>
+            <h2>No activities match</h2>
+            <p>Try a different search word or remove a filter.</p>
+            <button class="btn" id="reset" type="button">Clear search and filters</button>
+        </div>
+
+        <noscript>
+            <p>Turn on JavaScript to search and filter. All activities:</p>
+            <ul>
+                <li><a href="./Dance_Bot/">Dance Bot</a></li>
+                <li><a href="./machine-learning-lab/ml-lab-project/">Machine Learning Lab</a></li>
+                <li><a href="./cluster-galaxy/">Cluster Galaxy</a></li>
+                <li><a href="./cosmic-quest/">Cosmic Quest</a></li>
+                <li><a href="./robot-detective/">Robot Detective</a></li>
+                <li><a href="./Wildwood/">Wildwood</a></li>
+                <li><a href="./Recommender_System/">Recommendation Lab</a></li>
+                <li><a href="./Chatbot/">Chatbot Lab</a></li>
+                <li><a href="./text-machine/">Text Machine</a></li>
+                <li><a href="./language-factory/">The Language Factory</a></li>
+                <li><a href="./Detective-Atlas/">Detective Atlas: The Signal Files</a></li>
+                <li><a href="./the-vault/">The Vault</a></li>
+                <li><a href="./Admiral_Penguin/">Admiral Penguin: Sorting Academy</a></li>
+                <li><a href="./the-last-signal/">The Last Signal</a></li>
+                <li><a href="./city-that-thinks/">The City That Thinks</a></li>
+                <li><a href="./WonderPaws/">WonderPaws</a></li>
+                <li><a href="./TULIP/">T.U.L.I.P</a></li>
+                <li><a href="./rover-lab/">Rover Lab</a></li>
+                <li><a href="./self-driving-lab/">Self Driving Lab</a></li>
+                <li><a href="./tictactoe/">Tic-Tac-Toe Bot Studio</a></li>
+                <li><a href="./RPS/">Rock Paper Scissors Bot Creator</a></li>
+                <li><a href="./ChessBotCreator/">Chess Bot Creator</a></li>
+            </ul>
+        </noscript>
     </main>
 
-    <footer class="wrap">
-        <div class="foot">
-            <span>Built for curious minds. Driven by experimentation.</span>
-            <a href="#top" onclick="window.scrollTo({top:0});return false;">Back to top ↑</a>
-        </div>
-    </footer>
-
+    <script src="./js/catalogue.js"></script>
     <script src="./script.js"></script>
-    <script src="/shared/anti-debug.js"></script>
 </body>
 </html>
