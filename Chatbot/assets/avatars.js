@@ -5,17 +5,17 @@
 (function () {
   'use strict';
 
-  const INK = '#292638';
+  const INK = '#1F3533';
   const eyes = (y, dx = 9, r = 3.6) => [32 - dx, 32 + dx].map(x =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x + 1.2}" cy="${y - 1.3}" r="1.2" fill="#fff"/>`).join('');
   const smile = (y, w = 6) => `<path d="M${32 - w} ${y}q${w} ${w} ${w * 2} 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`;
   const cheeks = y => `<circle cx="17" cy="${y}" r="3" fill="#FF7A9C" opacity=".45"/><circle cx="47" cy="${y}" r="3" fill="#FF7A9C" opacity=".45"/>`;
 
   const ART = {
-    '🤖': ['Robot', '#E8DEFC',
-      `<path d="M32 16V9" stroke="#5426B5" stroke-width="3"/><circle cx="32" cy="9" r="3.5" fill="#8955E8"/>
-       <rect x="10" y="28" width="6" height="14" rx="3" fill="#5426B5"/><rect x="48" y="28" width="6" height="14" rx="3" fill="#5426B5"/>
-       <rect x="14" y="16" width="36" height="36" rx="12" fill="#8955E8"/><rect x="19" y="23" width="26" height="22" rx="9" fill="#fff"/>
+    '🤖': ['Robot', '#D6F3EF',
+      `<path d="M32 16V9" stroke="#00796B" stroke-width="3"/><circle cx="32" cy="9" r="3.5" fill="#00A896"/>
+       <rect x="10" y="28" width="6" height="14" rx="3" fill="#00796B"/><rect x="48" y="28" width="6" height="14" rx="3" fill="#00796B"/>
+       <rect x="14" y="16" width="36" height="36" rx="12" fill="#00A896"/><rect x="19" y="23" width="26" height="22" rx="9" fill="#fff"/>
        ${eyes(32, 7)}${smile(38, 4)}`],
     '🦊': ['Fox', '#FFE9D6',
       `<path d="M12 10l15 10-15 14zM52 10L37 20l15 14z" fill="#E8722C"/>
@@ -26,10 +26,10 @@
       `<path d="M14 40q-6 14 6 13M25 46q-2 14 7 9M39 46q2 14-7 9M50 40q6 14-6 13" fill="none" stroke="#D9558A" stroke-width="7" stroke-linecap="round"/>
        <ellipse cx="32" cy="30" rx="21" ry="20" fill="#EC6A9E"/>${eyes(31, 8)}${smile(38, 4)}${cheeks(38)}`],
     '🚀': ['Rocket', '#DDE6FF',
-      `<path d="M20 38l-9 14 12-4zM44 38l9 14-12-4z" fill="#5426B5"/>
+      `<path d="M20 38l-9 14 12-4zM44 38l9 14-12-4z" fill="#00796B"/>
        <path d="M27 49q5 14 10 0z" fill="#FFB02E"/>
-       <path d="M32 7c11 8 15 20 12 42H20C17 27 21 15 32 7z" fill="#fff" stroke="#B78AFF" stroke-width="2"/>
-       <path d="M32 7c5 4 8 7 10 12H22c2-5 5-8 10-12z" fill="#8955E8"/>
+       <path d="M32 7c11 8 15 20 12 42H20C17 27 21 15 32 7z" fill="#fff" stroke="#5ED6C6" stroke-width="2"/>
+       <path d="M32 7c5 4 8 7 10 12H22c2-5 5-8 10-12z" fill="#00A896"/>
        ${eyes(30, 5, 3)}${smile(37, 4)}`],
     '🐉': ['Dragon', '#DDF4E8',
       `<path d="M17 22l-4-14 14 9zM47 22l4-14-14 9z" fill="#F2C14E"/>
@@ -42,7 +42,7 @@
        <circle cx="23" cy="29" r="10" fill="#fff"/><circle cx="41" cy="29" r="10" fill="#fff"/>
        ${eyes(29, 9, 4.2)}<path d="M28 37h8l-4 7z" fill="#F2A93B"/>`],
     '👾': ['Alien', '#E3F6D8',
-      `<path d="M22 19L17 9M42 19l5-10" stroke="#5C9E31" stroke-width="3"/><circle cx="17" cy="9" r="3.5" fill="#8955E8"/><circle cx="47" cy="9" r="3.5" fill="#8955E8"/>
+      `<path d="M22 19L17 9M42 19l5-10" stroke="#5C9E31" stroke-width="3"/><circle cx="17" cy="9" r="3.5" fill="#00A896"/><circle cx="47" cy="9" r="3.5" fill="#00A896"/>
        <path d="M32 16c14 0 23 9 21 20-2 12-13 20-21 20s-19-8-21-20c-2-11 7-20 21-20z" fill="#7CC242"/>
        <ellipse cx="23" cy="33" rx="6" ry="8" fill="${INK}"/><ellipse cx="41" cy="33" rx="6" ry="8" fill="${INK}"/>
        <circle cx="25" cy="30" r="2" fill="#fff"/><circle cx="43" cy="30" r="2" fill="#fff"/>${smile(46, 4)}`],
@@ -54,10 +54,10 @@
     '🌟': ['Star', '#FFF3C4',
       `<path d="M32 6l7.5 16.5L57 25 44 37.5 47.5 56 32 47l-15.500 9L20 37.500 7 25l17.500-2.500z" fill="#FFD23F" stroke="#E9B50F" stroke-width="2" stroke-linejoin="round"/>
        ${eyes(31, 6, 3.2)}${smile(37, 5)}`],
-    '🦄': ['Unicorn', '#F1E4FF',
-      `<path d="M32 2l5 18H27z" fill="#FFD23F"/><path d="M14 14l12 8-11 10zM50 14l-12 8 11 10z" fill="#fff" stroke="#B78AFF" stroke-width="2"/>
-       <path d="M47 22q13 8 8 28l-9-6z" fill="#8955E8"/><path d="M17 22Q4 30 9 50l9-6z" fill="#EC6A9E"/>
-       <ellipse cx="32" cy="37" rx="18" ry="20" fill="#fff" stroke="#B78AFF" stroke-width="2"/>
+    '🦄': ['Unicorn', '#E3F7F4',
+      `<path d="M32 2l5 18H27z" fill="#FFD23F"/><path d="M14 14l12 8-11 10zM50 14l-12 8 11 10z" fill="#fff" stroke="#5ED6C6" stroke-width="2"/>
+       <path d="M47 22q13 8 8 28l-9-6z" fill="#00A896"/><path d="M17 22Q4 30 9 50l9-6z" fill="#EC6A9E"/>
+       <ellipse cx="32" cy="37" rx="18" ry="20" fill="#fff" stroke="#5ED6C6" stroke-width="2"/>
        <ellipse cx="32" cy="48" rx="11" ry="7" fill="#F6D9F0"/>${eyes(34, 8)}${smile(49, 4)}`]
   };
 

@@ -29,6 +29,7 @@
   const ST = [
     { id: 'dancer', group: 'Basics', icon: '🧑‍🎤', title: 'Meet your dancer', sum: 'Make a character that is all yours.', steps: [
       { tab: 'me', target: '#stage', info: true, text: 'This is your <b>dancer</b>. They will perform every dance you make. Let us make them look the way you want.' },
+      { tab: 'me', target: '#stage', needs3d: true, init: () => ({ t: DL.Stage3D ? DL.Stage3D.turns : 0 }), done: b => !!DL.Stage3D && DL.Stage3D.turns - b.t > 1.5, text: 'Your stage is <b>3D</b>! <b>Drag</b> across it to walk around your dancer and see them from the side and the back. Double-tap to face the front again.' },
       { tab: 'me', target: '.presets', init: () => ({ c: JSON.stringify(S().char) }), done: b => JSON.stringify(S().char) !== b.c, text: 'Pick a ready-made character, or change the <b>head</b>, <b>hat</b> or <b>colours</b>. Change something!' },
       { tab: 'me', target: '#chName', info: true, text: () => 'Give your dancer a <b>name</b> if you like.' + (App.cfg.allowPhotos ? ' You can even use your own drawing as the head: choose <b>Head, then Photo</b>, and pick a picture. It never leaves this computer.' : '') },
       { tab: 'me', target: parentOf('[data-act="stage"]'), init: () => ({ s: S().stage }), done: b => S().stage !== b.s, text: 'Now pick a <b>stage</b> for your dancer to perform on.' }
@@ -94,6 +95,7 @@
       { target: '#campBtn', info: true, text: 'Come back to <b>Training Camp</b> any time to replay a stage.' }
     ] }
   ];
+  if (!DL.Stage3D) ST.forEach(s => { s.steps = s.steps.filter(x => !x.needs3d); });
   const stages = () => ST.filter(s => !(s.full && JR));
 
   /* ---------- state ---------- */
@@ -148,6 +150,11 @@
     }
   }
   function coach() {
+    drawCoach();
+    const box = $('coach'), s = sign();
+    if (!box.hidden && s) box.querySelector('.cbody').appendChild(s);
+  }
+  function drawCoach() {
     const box = $('coach');
     if (!cur) { box.hidden = true; box.innerHTML = ''; document.body.classList.remove('tut-on'); return; }
     box.hidden = false; document.body.classList.add('tut-on');
@@ -176,8 +183,10 @@
     coach(); highlight();
   }
   App.onRender(update);
+  if (DL.Stage3D) DL.Stage3D.onSpin = () => { if (cur && !cur.ok && step().needs3d) update(); };
 
   /* ---------- menu, welcome and "start the game" screens ---------- */
+  const sign = () => (window.TuringSignature ? window.TuringSignature.create() : null);
   function openOv(view) {
     const ov = $('campOv'); lastFocus = document.activeElement;
     const list = stages(), done = list.filter(s => P.done[s.id]).length;
@@ -197,6 +206,8 @@
         <div class="camp-act"><button class="btn primary" data-c="finish">Start the main game</button><button class="btn" data-c="close">Close</button></div>`;
     }
     ov.innerHTML = `<div class="camp-card" role="dialog" aria-modal="true" aria-labelledby="campT">${html}</div>`;
+    const s = sign();
+    if (s) { const wrap = document.createElement('div'); wrap.className = 'camp-sign'; wrap.appendChild(s); ov.firstElementChild.appendChild(wrap); }
     ov.hidden = false;
     const f = ov.querySelector('button'); if (f) f.focus();
   }

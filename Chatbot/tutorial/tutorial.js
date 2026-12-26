@@ -333,7 +333,8 @@
   function scrollToElement(node) {
     if (!node) return;
     const sheet = matchMedia('(max-width: 899px)').matches;
-    const bottom = innerHeight - (sheet && coach ? coach.offsetHeight : 0);
+    const foot = document.getElementById('siteFoot');
+    const bottom = innerHeight - (sheet && coach ? coach.offsetHeight : 0) - (foot ? foot.offsetHeight : 0);
     const r = node.getBoundingClientRect();
     if (r.top >= 8 && r.bottom <= bottom - 8) return;
     const spare = Math.max(0, bottom - r.height);

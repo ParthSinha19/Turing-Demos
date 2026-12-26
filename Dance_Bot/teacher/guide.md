@@ -73,6 +73,7 @@ Extension: **Brain battle** (switch brain, teach, run the same exam) and **My da
 
 - Students' work saves automatically in the browser on that device. Use *Save project file* to move work between devices or to submit it. The brain itself is not saved; teach it again after opening.
 - Photos for the dancer's head are optional (`allowPhotos`), shrunk to 160 px and never uploaded.
+- The stage is 3D: students can drag it to look around their dancer. Older machines without 3D graphics show a flat stage, and the lesson works the same.
 - Sound is off by default. The speaker button turns it on.
 - To reset a shared device between classes: Project tab (Extras in Junior), *Start again from scratch*. To show the Training Camp welcome again, clear the site's data for the page.
 - Training Camp swaps in practice labels (Happy and Sleepy). Students' own work is backed up first and can be restored from the last screen.

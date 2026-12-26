@@ -177,6 +177,7 @@
   let token = 0;
   function renderRobot() {
     el('robot').innerHTML = Ch.svg(S.char, PFX);
+    if (DL.Stage3D) DL.Stage3D.setChar(S.char);
     Ch.setPose(PFX, REST);
     $('#nametag').textContent = S.char.name;
     $('#stage').dataset.theme = S.stage;
@@ -436,7 +437,7 @@
     const emoji = c.head === 'emoji' ? `<div class="fld"><span>Head emoji</span><div class="emojis">${Ch.HEAD_EMOJI.map(x => `<button class="em ${c.emoji === x ? 'on' : ''}" data-act="chEmoji" data-id="${x}" aria-label="Emoji ${x}">${x}</button>`).join('')}</div><div class="own"><label class="note" for="chEmoji">or type your own</label><input id="chEmoji" value="${esc(c.emoji)}" autocomplete="off"></div></div>` : '';
     const photo = c.head === 'photo' && CFG.allowPhotos ? `<div class="fld"><span>Your picture</span><input type="file" id="chPhoto" accept="image/*" data-chg="photo" aria-label="Choose a picture or drawing for the head"><p class="note">Draw a character on paper, take a photo of it, and use it as the head. The picture is shrunk and kept only on this device.</p>${c.photo ? '<div class="row" style="margin:0"><button class="btn sm" data-act="chPhotoClear">Remove picture</button></div>' : ''}</div>` : '';
     return `<p class="hint">Make a dancer that is all yours. Every change shows on the stage straight away, and your character can do every move.</p>
-    <div class="card sec"><h3>Start from a character</h3><div class="presets">${Ch.PRESETS.map((p, i) => `<button class="btn sm" data-act="preset" data-id="${i}">${esc(p.head === 'emoji' ? p.emoji : '')} ${esc(p.name)}</button>`).join('')}<button class="btn sm" data-act="randomChar">🎲 Surprise me</button></div></div>
+    <div class="card sec"><h3>Start from a character</h3><div class="presets">${Ch.PRESETS.map((p, i) => `<button class="btn sm" data-act="preset" data-id="${i}">${DL.Stage3D ? `<img class="mini" alt="" src="${DL.Stage3D.portrait(p)}">` : esc(p.head === 'emoji' ? p.emoji : '')} ${esc(p.name)}</button>`).join('')}<button class="btn sm" data-act="randomChar">🎲 Surprise me</button></div></div>
     <div class="card sec"><h3>Design your dancer</h3>
       <div class="fld"><label for="chName">Name</label><input id="chName" maxlength="18" value="${esc(c.name)}" autocomplete="off"></div>
       ${grp('Head', 'head', O.head)}${emoji}${photo}${grp('Body', 'body', O.body)}${grp('Arms and legs', 'limbs', O.limbs)}

@@ -2,7 +2,9 @@
 
 A classroom lab where students **design their own labels**, build dances from 50 moves, and **teach a robot to recognise them**. It shows how supervised machine learning really works: training data, labels, features, testing on unseen examples, mistakes, and why more or better data matters.
 
-Static site. No build step, no server, no accounts. Double-click `index.html` or host the folder anywhere (GitHub Pages workflow included).
+A Turing Education experience, with a 3D stage and dancer.
+
+Static site. No build step to run it, no server, no accounts. Double-click `index.html` or host the folder anywhere (GitHub Pages workflow included).
 
 ## Two modes, plus Training Camp
 
@@ -45,6 +47,10 @@ Training Camp uses its own practice labels (Happy and Sleepy). A student's own g
 | **Lab** | "What the robot thinks each label means" set beside the student's own clue. |
 | **Package** | Light and dark themes, optional sound, save and open project files, teacher settings in `js/config.js`, printable worksheet, lesson guide, link parameters. |
 
+## The 3D stage
+
+Drag the stage (or use the arrow keys) to look around the dancer, double-click to face front. Computers without WebGL get the flat stage automatically; add `?3d=0` to force it. The 3D is visual only: moves, brains and saved projects work exactly as before.
+
 ## Run it
 
 - **Locally:** open `index.html` in any modern browser. Works offline (fonts fall back to system fonts if offline).
@@ -75,7 +81,10 @@ js/config.js          teacher settings
 js/ml.js              both brains + explanations (no DOM, unit-testable)
 js/moves.js           50 moves and their pose frames
 js/packs.js           label packs, colour and emoji palettes
-js/character.js       customisable SVG rig and photo handling
+js/character.js       character options, flat SVG rig (fallback) and photo handling
+js/stage3d.bundle.js  the 3D stage and dancer, built from src/stage3d.js
+src/stage3d.js        3D source. After editing: npm install && npm run bundle
+js/turing-signature.js  "A Turing Education experience" signature
 js/app.js             state, rendering, actions
 js/tutorial.js        Training Camp stages, coach card, welcome and menus
 teacher/guide.md      lesson plan, vocabulary, misconceptions, questions

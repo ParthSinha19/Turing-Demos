@@ -1,4 +1,4 @@
-/* Fun effects: confetti, beat-synced stage lights, music notes, button sparks and a mouse-tilt 3D stage.
+/* Fun effects: confetti, beat-synced stage lights, music notes, button sparks and (flat stage only) a mouse tilt.
    Pure decoration. It watches the app through DL.App and never changes any state.
    Turn off with the ✨ button, ?fx=0, or the operating system's "reduce motion" setting. */
 (function () {
@@ -64,7 +64,7 @@
     add({ x: x + rnd(-40, 40), y, vx: rnd(-1, 1), vy: rnd(-3.4, -2), g: -.01, drag: .99, r: 0, vr: rnd(-.04, .04), s: rnd(20, 30), t, life: 70 });
     kick();
   }
-  const robotXY = () => { const r = $('robot').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.35]; };
+  const robotXY = () => { if (DL.Stage3D) return DL.Stage3D.robotXY(); const r = $('robot').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.35]; };
   const bigShow = () => { const [x, y] = robotXY(); confetti(x, y, 90, 15); confetti(innerWidth * .2, innerHeight * .7, 40, 14); confetti(innerWidth * .8, innerHeight * .7, 40, 14); };
 
   /* ---------- the beat: stage lights and notes follow each dance move ---------- */
@@ -83,7 +83,7 @@
   /* ---------- 3D tilt: the whole stage leans towards the pointer ---------- */
   if (stage && scene && !reduce) {
     stage.addEventListener('pointermove', e => {
-      if (!on) return;
+      if (!on || DL.Stage3D) return;
       const r = stage.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
       scene.style.setProperty('--ty', (px * 16).toFixed(1) + 'deg');

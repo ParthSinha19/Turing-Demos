@@ -1,0 +1,13 @@
+{
+  "name": "dance-lab",
+  "private": true,
+  "description": "Only needed to rebuild js/stage3d.bundle.js after editing src/stage3d.js. The lab itself has no build step.",
+  "scripts": {
+    "bundle": "esbuild src/stage3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=js/stage3d.bundle.js"
+  },
+  "devDependencies": {
+    "@fontsource/bagel-fat-one": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

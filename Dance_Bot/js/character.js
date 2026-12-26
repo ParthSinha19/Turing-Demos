@@ -171,6 +171,7 @@
   }
 
   function setPose(p, f) {
+    if (p === 'rb-' && DL.Stage3D) DL.Stage3D.pose(f);
     const [la, ra, ll, rl, y, r, sx] = f, s = sx == null ? 1 : sx;
     const g = id => document.getElementById(p + id), set = (e, t) => { if (e) e.style.transform = t; };
     set(g('armL'), `rotate(${la}deg)`); set(g('armR'), `rotate(${-ra}deg)`);

@@ -4,17 +4,17 @@
   --te-blue:#4361EE;
 
   /* Product identity: Turing Play */
-  --tp-purple-deep:#32127A;
-  --tp-purple:#5426B5;
-  --tp-purple-accent:#8955E8;
-  --tp-purple-light:#B78AFF;
-  --tp-lavender:#F2EDFC;
-  --tp-bg:#F7F7FA;
+  --tp-purple-deep:#004D47;
+  --tp-purple:#00796B;
+  --tp-purple-accent:#00A896;
+  --tp-purple-light:#5ED6C6;
+  --tp-lavender:#E3F7F4;
+  --tp-bg:#F5FBFA;
   --tp-card:#FFFFFF;
-  --tp-text:#292638;
-  --tp-text-secondary:#777383;          /* large text, or small text on white */
-  --tp-text-secondary-strong:#625E70;   /* small text on lavender or the page background */
-  --tp-border:#E7E3ED;
+  --tp-text:#1F3533;
+  --tp-text-secondary:#5F7573;          /* large text, or small text on white */
+  --tp-text-secondary-strong:#4B615F;   /* small text on lavender or the page background */
+  --tp-border:#D5EAE7;
 
   /* Not part of the brand palette: needed to show "correct / done" */
   --tp-success:#1D7F5C;
@@ -23,7 +23,7 @@
   --tp-radius-lg:20px;
   --tp-radius-md:14px;
   --tp-radius-sm:10px;
-  --tp-shadow:0 1px 2px rgba(41,38,56,.05), 0 8px 24px rgba(50,18,122,.07);
+  --tp-shadow:0 1px 2px rgba(31,53,51,.05), 0 8px 24px rgba(0,77,71,.07);
   --tp-font:'Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 @font-face{font-family:'Lexend';font-weight:400;font-display:swap;src:url(../assets/fonts/lexend-latin-400-normal.woff2) format('woff2');}
