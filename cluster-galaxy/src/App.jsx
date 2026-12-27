@@ -1,11 +1,30 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ALIENS, FEATURE_KEYS, FEATURE_META, STAGES, STAGE4_TRAIN, STAGE4_TEST, STAGE5_TRAIN, STAGE5_TEST, featureValue, humanFeatureValue } from './data/aliens.js';
-import { trainKModes, predictCluster, distance, matchMessage } from './cluster.js';
+import { trainKModes, predictCluster, matchMessage } from './cluster.js';
+import Signature from './Signature.jsx';
+import StuckHelper from './StuckHelper.jsx';
+
+import Stage from './world/Stage.jsx';
+import Intro from './Intro.jsx';
+import PlanetView from './world/PlanetView.jsx';
+import { LEVELS } from './data/curriculum.js';
+import { useMedia } from './useMedia.js';
 
 const SAVE_KEY = 'cluster-galaxy-save-v1';
 const groupPaint = ['#72e8df', '#ff90c8', '#b7ef72', '#ffc96b', '#a99aff'];
 let gameMuted = true;
 let audioContext;
+// Missions completed so far, and whether a pop-up is covering the mission.
+const MissionContext = createContext({ completedCount: 0, modalOpen: false });
+
+function loadCompleted() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!Array.isArray(stored?.completed)) return [];
+    return [...new Set(stored.completed.filter((n) => Number.isInteger(n) && n >= 1 && n <= 5))];
+  } catch { return []; /* local progress is optional; the game still works without it */ }
+}
+
 function playSound(kind = 'tap') {
   if (gameMuted || typeof window === 'undefined') return;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -56,6 +75,8 @@ function Icon({ name, size = 18 }) {
   return <svg {...shared}>{paths[name] || paths.spark}</svg>;
 }
 
+const aShape = (shape) => `${shape === 'oval' ? 'an' : 'a'} ${shape}`;
+
 function Alien({ alien, size = 'md', selected = false, onClick, draggable = false, onDragStart, compact = false, showName = true }) {
   if (!alien) return null;
   const isRound = alien.shape === 'round';
@@ -68,9 +89,11 @@ function Alien({ alien, size = 'md', selected = false, onClick, draggable = fals
         : 'M29 27 H71 Q79 27 79 35 V65 Q79 73 71 73 H29 Q21 73 21 65 V35 Q21 27 29 27Z';
   const eyePositions = alien.eyes === 1 ? [50] : alien.eyes === 2 ? [40, 60] : [33, 50, 67];
   const eyeY = alien.shape === 'triangle' ? 48 : alien.shape === 'square' ? 47 : 46;
+  const Tag = onClick || draggable ? 'button' : 'span';
   return (
-    <button
-      type="button"
+    <Tag
+      type={Tag === 'button' ? 'button' : undefined}
+      role={Tag === 'button' ? undefined : 'img'}
       className={`alien-card alien-card--${size} ${selected ? 'is-selected' : ''} ${compact ? 'alien-card--compact' : ''}`}
       onClick={onClick}
       draggable={draggable}
@@ -91,7 +114,7 @@ function Alien({ alien, size = 'md', selected = false, onClick, draggable = fals
       </svg>
       {showName && <span className="alien-name">{alien.name}</span>}
       {selected && <span className="alien-selected-check"><Icon name="check" size={12}/></span>}
-    </button>
+    </Tag>
   );
 }
 
@@ -129,15 +152,40 @@ function Captain({ children, compact = false }) {
   </div>;
 }
 
+function TeacherNote({ stage, onClose }) {
+  const level = LEVELS[stage - 1];
+  const { does, ask, watch, offscreen } = level.teacher;
+  useEffect(() => {
+    const close = (event) => event.key === 'Escape' && onClose();
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [onClose]);
+  return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <section className="help-modal teacher-note" role="dialog" aria-modal="true" aria-labelledby="teacher-title">
+      <button className="icon-button modal-close" onClick={onClose} aria-label="Close teacher note"><Icon name="close"/></button>
+      <div className="modal-kicker"><Icon name="book"/> TEACHER NOTE · MISSION {stage} · {STAGES[stage - 1].time.toUpperCase()}</div>
+      <h2 id="teacher-title">{level.idea}</h2>
+      <h3>Learning outcome</h3><p>“{level.outcome}”</p>
+      <h3>The machine learning link</h3><p>{level.ml}</p>
+      <h3>In the game</h3><p>{does}</p>
+      <h3>Ask the class</h3><ul>{ask.map((q) => <li key={q}>{q}</li>)}</ul>
+      <h3>Watch for</h3><p>{watch}</p>
+      <h3>Away from the screen</h3><p>{offscreen}</p>
+      <button className="button button--primary button--wide" onClick={onClose}>Close note</button>
+    </section>
+  </div>;
+}
+
 function Modal({ type, stage, onClose }) {
   if (!type) return null;
   const learning = type === 'learn';
+  if (type === 'teacher') return <TeacherNote stage={stage} onClose={onClose}/>;
   const steps = {
-    1: ['Tap an alien to scan it.', 'Look at its body shape and other features.', 'Find a different alien with the same shape.'],
-    2: ['Choose the rule you want to follow.', 'Tap an alien, then tap a matching cargo bay.', 'Try a new rule. The same aliens can form new groups.'],
-    3: ['Tap a creature to select it.', 'Tap a group to place it there. Make a new group at any time.', 'Choose the pattern you noticed and share your discovery.'],
-    4: ['Choose at least two features for the computer to notice.', 'Train the model and look at the groups it makes.', 'Guess where unseen aliens belong, ask the model, then improve it.'],
-    5: ['Choose features that seem useful for this new population.', 'Train, test at least three unseen aliens, then change your settings.', 'Test again and send your field report to the Science Council.'],
+    1: ['Look at the body shape of the star friend.', 'Tap a creature with the same body shape.', 'Light all three campfires.'],
+    2: ['Pick a sorting rule at the bottom.', 'Tap a creature, then tap the gate it belongs to.', 'Finish two different rules.'],
+    3: ['Tap a creature, then tap a campfire.', 'Add more campfires if you spot another pattern.', 'Say what you noticed and share it.'],
+    4: ['Choose at least two features, then train.', 'Tap the village you think a late arrival belongs to, then ask the computer.', 'House three arrivals, change a setting and train again.'],
+    5: ['Choose features that seem useful, then train.', 'House three late arrivals, change a setting and test again.', 'Send your field report.'],
   };
   return <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <section className="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
@@ -155,67 +203,37 @@ function Modal({ type, stage, onClose }) {
   </div>;
 }
 
-function TopBar({ onMap, onHelp, onLearn, muted, setMuted, activeStage = 0, completedCount = 0 }) {
+function TopBar({ onMap, onHelp, onLearn, onTeacher, muted, setMuted, activeStage = 0, completedCount = 0 }) {
   return <header className="topbar">
     <button className="brand-mark" onClick={onMap} aria-label="Back to galaxy map"><span className="brand-emblem"><Icon name="spark" size={20}/></span><span>CLUSTER <b>GALAXY</b><small>GALACTIC DISCOVERY AGENCY</small></span></button>
     <div className="topbar-right">
       <div className="mini-progress"><span>MISSION LOG</span><div className="mini-progress-track"><i style={{ width: `${Math.min(100, completedCount / 5 * 100)}%` }}/></div><b>{completedCount}/5</b></div>
-      {activeStage > 0 && <><button className="utility-button" onClick={onHelp}><Icon name="spark"/> <span>Show me how</span></button><button className="utility-button" onClick={onLearn}><Icon name="book"/> <span>What am I learning?</span></button></>}
+      {activeStage > 0 && <><button className="utility-button" onClick={onHelp}><Icon name="spark"/> <span>Show me how</span></button><button className="utility-button" onClick={onLearn}><Icon name="book"/> <span>What am I learning?</span></button><button className="utility-button" onClick={onTeacher} aria-label="Teacher note"><Icon name="info"/> <span>Teacher note</span></button></>}
       <button className="sound-button" onClick={() => { const next = !muted; gameMuted = next; setMuted(next); if (next === false) playSound('tap'); }} aria-label={muted ? 'Sound off. Turn sound on' : 'Sound on. Turn sound off'}><Icon name={muted ? 'mute' : 'speaker'} size={19}/></button>
     </div>
   </header>;
 }
 
-function Intro({ onStart, onContinue, hasSave }) {
-  const [briefing, setBriefing] = useState(false);
-  return <div className="intro-screen">
-    <div className="intro-nav"><div className="agency-stamp"><span className="stamp-dot"/><span>GALACTIC DISCOVERY AGENCY</span><b>FIELD DIVISION 07</b></div><span className="intro-top-label">A STORY ABOUT FINDING PATTERNS</span></div>
-    <div className="intro-main">
-      <div className="intro-copy">
-        <div className="eyebrow"><span className="eyebrow-line"/> YOUR FIRST SPACE MISSION</div>
-        <h1>Somewhere out there,<br/>everything is <em>connected.</em></h1>
-        <p className="intro-lede">A new galaxy. A ship full of questions. And a whole universe of curious little creatures to meet.</p>
-        <p className="intro-subcopy">Join Captain Nova and discover how a computer can spot patterns — one alien at a time.</p>
-        <div className="intro-actions"><button className="button button--primary button--hero" onClick={onStart}>Begin expedition <Icon name="arrow" size={20}/></button>{hasSave && <button className="button button--ghost" onClick={onContinue}>Continue mission log</button>}</div>
-        <div className="intro-facts"><span><Icon name="star" size={16}/> 5 story missions</span><span><Icon name="ship" size={17}/> Your own spaceship</span><span><Icon name="spark" size={16}/> No time limits</span></div>
-      </div>
-      <div className="intro-scene">
-        <div className="orbit orbit--one"/><div className="orbit orbit--two"/><div className="planet planet--hero"><div/><span/></div>
-        <div className="planet planet--moon"/><div className="planet planet--tiny"/>
-        <div className="scene-star scene-star--a">✦</div><div className="scene-star scene-star--b">✦</div><div className="scene-star scene-star--c">✧</div>
-        <div className="ship-wrap"><SpaceShip large/></div>
-        <div className="scene-alien scene-alien--one"><Alien alien={ALIENS[0]} size="hero" showName={false}/></div>
-        <div className="scene-alien scene-alien--two"><Alien alien={ALIENS[6]} size="hero" showName={false}/></div>
-        <div className="scene-alien scene-alien--three"><Alien alien={ALIENS[9]} size="hero" showName={false}/></div>
-        <div className="scene-signal"><span/><span/><span/> A SIGNAL FROM NOVA</div>
-        <div className="scene-caption"><div className="caption-pin"/><div><b>UNKNOWN LIFE FORMS DETECTED</b><small>Mission 01 // Planet Nova</small></div></div>
-      </div>
-    </div>
-    <div className="intro-bottom"><span>DISCOVER · GROUP · TEST · IMPROVE</span><span>MADE FOR CURIOUS MINDS <i>✦</i> AGES 7–9</span></div>
-    {briefing && <Modal type="guide" stage={1} onClose={() => setBriefing(false)}/>}
-  </div>;
-}
-
 function GalaxyMap({ completed, onLaunch, onReset }) {
   return <div className="map-screen">
     <div className="map-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> THE GALACTIC DISCOVERY AGENCY</div><h1>Your galaxy <em>awaits.</em></h1><p>Five missions are waiting. Take your time, explorer — every discovery counts.</p></div><div className="map-stat"><div className="map-stat-orb"><Icon name="star" size={26}/></div><div><b>{completed.length} of 5</b><span>missions complete</span></div></div></div>
-    <div className="galaxy-route"><div className="route-path"/><div className="route-path route-path--second"/>
+    <div className="map-worlds"><PlanetView locked={STAGES.map((_, i) => i > 0 && !completed.includes(i))}/></div>
+    <div className="galaxy-route galaxy-route--row">
       {STAGES.map((stage, i) => {
         const unlocked = i === 0 || completed.includes(i);
         const done = completed.includes(stage.id);
         return <button key={stage.id} className={`mission-planet mission-planet--${stage.colour} ${unlocked ? '' : 'is-locked'} ${done ? 'is-done' : ''} mission-planet--pos-${i + 1}`} onClick={() => unlocked && onLaunch(stage.id)} disabled={!unlocked} aria-label={`${stage.title}${done ? ', complete' : unlocked ? ', start mission' : ', locked'}`}>
-          <div className="mission-orb"><PlanetArt index={i} locked={!unlocked}/>{done && <span className="planet-done"><Icon name="check" size={15}/></span>}<span className="mission-orbit"/></div>
-          <div className="mission-info"><span className="mission-number">MISSION 0{stage.id} <i>{done ? 'COMPLETE' : !unlocked ? 'LOCKED' : stage.time.toUpperCase()}</i></span><b>{stage.title}</b><small>{stage.subtitle}</small></div>
+          <span className="mission-badge"><Icon name={done ? 'check' : stage.icon} size={20}/></span>
+          <div className="mission-info"><span className="mission-number">MISSION 0{stage.id} <i>{done ? 'COMPLETE' : !unlocked ? 'LOCKED' : stage.time.toUpperCase()}</i></span><b>{stage.title}</b><small>{LEVELS[i].idea}</small></div>
         </button>;
       })}
-      <div className="map-you-are-here"><span className="pilot-dot"/> YOU ARE HERE</div>
-      <div className="map-ship"><SpaceShip/></div>
     </div>
     <div className="map-bottom"><div className="captain-note captain-note--map"><div className="captain-bot" aria-hidden="true"><svg viewBox="0 0 70 70"><rect x="11" y="17" width="48" height="39" rx="14" fill="#d7ddff" stroke="#7774c7" strokeWidth="3"/><rect x="17" y="24" width="36" height="24" rx="9" fill="#29294e"/><ellipse cx="27" cy="34" rx="4" ry="5" fill="#73eee0"/><ellipse cx="43" cy="34" rx="4" ry="5" fill="#73eee0"/><path d="M28 42q7 6 14 0" stroke="#73eee0" strokeWidth="2.5" fill="none" strokeLinecap="round"/><path d="M35 8v9" stroke="#b9f6eb" strokeWidth="4"/><circle cx="35" cy="7" r="4" fill="#ffcf7b"/></svg></div><div className="captain-speech"><div className="captain-name">CAPTAIN NOVA <span>• SHIP’S AI</span></div><p>{completed.length === 0 ? 'Our sensors are picking up something curious. Let’s land on Nova and take a closer look!' : completed.length === 5 ? 'Every mission complete, Chief Scientist! The galaxy has never looked so full of patterns.' : `Great work, explorer! ${completed.length} mission${completed.length === 1 ? '' : 's'} complete. Your next discovery is waiting just ahead.`}</p></div></div><div className="map-bottom-side"><span className="map-tip-label"><Icon name="info" size={15}/> YOUR MISSION LOG SAVES ON THIS DEVICE</span><button className="text-button" onClick={onReset}>Reset progress</button></div></div>
   </div>;
 }
 
-function StageHeader({ stage, onMap, completedCount }) {
+function StageHeader({ stage, onMap }) {
+  const { completedCount } = useContext(MissionContext);
   return <div className="stage-header">
     <button className="back-to-map" onClick={onMap}><Icon name="back"/> Galaxy map</button>
     <div className="stage-heading"><div className={`stage-icon stage-icon--${stage.colour}`}><Icon name={stage.icon} size={22}/></div><div><div className="eyebrow">MISSION 0{stage.id} <span className="eyebrow-divider">/</span> {stage.planet.toUpperCase()}</div><h1>{stage.title}</h1><p>{stage.subtitle}</p></div></div>
@@ -224,25 +242,27 @@ function StageHeader({ stage, onMap, completedCount }) {
 }
 
 function StoryScene({ stage, onStart }) {
+  const { openTeacherNote } = useContext(MissionContext);
   const stories = {
-    1: { title: 'A little hello from Planet Nova', body: 'The Discovery has landed. Strange little creatures are hiding among the rocks. Captain Nova needs your help to scan them and spot shared features.', mission: 'Scan. Compare. Find three matching shapes.', label: 'FIRST CONTACT', colour: 'mint' },
-    2: { title: 'Cargo chaos at Tidy-9', body: 'The research station’s specimens are mixed up. The cargo robot needs a sorting rule — but it cannot choose one for you.', mission: 'Choose a rule. Sort the specimens. Try another rule.', label: 'THE GREAT SPACE SORT', colour: 'orange' },
-    3: { title: 'The tribes of Planet Mosaic', body: 'Nobody knows which creatures travel together. The records have names, but no group labels. Can you notice a pattern?', mission: 'Make your own groups. Tell the council what you noticed.', label: 'MYSTERY OF THE TRIBES', colour: 'pink' },
-    4: { title: 'The lab computer has an idea', body: 'Captain Nova’s computer can make groups from the features you choose. The scientists need you to test it on creatures it has never seen.', mission: 'Choose features. Train. Test. Improve.', label: 'TRAIN, TEST & IMPROVE', colour: 'blue' },
-    5: { title: 'A message from the Science Council', body: 'A new population has appeared beyond the map. You are in charge now. Build a model, challenge it with new specimens, and prepare your field report.', mission: 'Lead the experiment. Check unseen aliens. Explain your discovery.', label: 'CHIEF GALAXY SCIENTIST', colour: 'gold' },
+    1: { title: 'The Great Scattering', body: 'A cosmic storm has swept across five worlds and split up the creature families. On Planet Nova the campfires have gone cold. Families here share a body shape. Can you bring them back together?', mission: 'Match the body shapes. Light three campfires.', label: 'FIRST CONTACT', colour: 'mint' },
+    2: { title: 'The sorting gates of Tidy-9', body: 'The storm dumped creatures all over the research station. Its rescue gates can send them home, but a gate only works with a clear rule. The robot cannot choose one. You can.', mission: 'Choose a rule. Fill the gates. Then try another rule.', label: 'THE GREAT SPACE SORT', colour: 'orange' },
+    3: { title: 'The lost villages of Mosaic', body: 'On Planet Mosaic the records blew away. Nobody knows which creatures lived together. There are no labels and no answer sheet, only clues.', mission: 'Light campfires. Build villages. Say what you noticed.', label: 'MYSTERY OF THE TRIBES', colour: 'pink' },
+    4: { title: 'The ship computer wakes', body: 'There are too many creatures to sort by hand. Your ship’s computer can build villages from the features you choose. Then late arrivals will show whether its idea holds up.', mission: 'Choose features. Train. Test. Improve.', label: 'TRAIN, TEST & IMPROVE', colour: 'blue' },
+    5: { title: 'The last mixed-up world', body: 'One world remains, far beyond the map. This time you lead the rescue. Build the villages, test them with newcomers, and report what you learned.', mission: 'Lead the experiment. Explain your discovery.', label: 'CHIEF GALAXY SCIENTIST', colour: 'gold' },
   };
   const story = stories[stage.id];
   return <div className="story-backdrop" role="presentation">
     <section className={`story-scene story-scene--${story.colour}`} role="dialog" aria-modal="true" aria-labelledby="story-title">
       <div className="story-scene-top"><div className="agency-stamp"><span className="stamp-dot"/><span>GALACTIC DISCOVERY AGENCY</span><b>MISSION BRIEFING / 0{stage.id}</b></div><span className="story-file-tag">NEW TRANSMISSION</span></div>
-      <div className="story-scene-body"><div className="story-copy"><div className="eyebrow"><span className="eyebrow-line"/> {story.label}</div><h2 id="story-title">{story.title}</h2><p>{story.body}</p><div className="story-objective"><span><Icon name="star" size={17}/></span><div><small>YOUR MISSION</small><b>{story.mission}</b></div></div><div className="story-cta-row"><button className="button button--primary" onClick={onStart}>Begin mission <Icon name="arrow"/></button><button className="story-skip" onClick={onStart}>Skip story</button></div></div>
-        <div className="story-art"><div className="story-art-orbit story-art-orbit--one"/><div className="story-art-orbit story-art-orbit--two"/><div className="story-art-planet"><PlanetArt index={stage.id - 1}/></div><div className="story-art-ship"><SpaceShip/></div><div className="story-art-alien story-art-alien--one"><Alien alien={ALIENS[(stage.id * 3) % ALIENS.length]} size="hero" showName={false}/></div><div className="story-art-alien story-art-alien--two"><Alien alien={ALIENS[(stage.id * 5 + 4) % ALIENS.length]} size="hero" showName={false}/></div><span className="story-art-star story-art-star--one">✦</span><span className="story-art-star story-art-star--two">✧</span><div className="story-transmission"><i/><span>CAPTAIN NOVA // ONLINE</span></div></div></div>
+      <div className="story-scene-body"><div className="story-copy"><div className="eyebrow"><span className="eyebrow-line"/> {story.label}</div><h2 id="story-title">{story.title}</h2><p>{story.body}</p><div className="story-learn"><small>YOU WILL LEARN</small><b>{LEVELS[stage.id - 1].outcome}</b></div><div className="story-objective"><span><Icon name="star" size={17}/></span><div><small>YOUR MISSION</small><b>{story.mission}</b></div></div><div className="story-cta-row"><button className="button button--primary" onClick={onStart}>Begin mission <Icon name="arrow"/></button><button className="story-skip" onClick={onStart}>Skip story</button><button className="story-skip" onClick={openTeacherNote}>Teacher note</button></div></div>
+        <div className="story-art"><PlanetView focus={stage.id - 1} mood="storm" label={`Planet ${stage.planet}, with its creatures tumbled by the storm`} fallback={<div className="story-art-planet"><PlanetArt index={stage.id - 1}/></div>}/><div className="story-transmission"><i/><span>PLANET {stage.planet.toUpperCase()} // MIXED UP</span></div></div></div>
       <div className="story-scene-bottom"><span>THE DISCOVERY · DEEP SPACE EXPLORATION VESSEL</span><span>NO TIMER. NO WRONG WAY TO BE CURIOUS.</span></div>
     </section>
   </div>;
 }
 
-function MissionShell({ stage, onMap, completedCount, children }) {
+function MissionShell({ stage, onMap, help, children }) {
+  const { modalOpen } = useContext(MissionContext);
   const [storyOpen, setStoryOpen] = useState(() => {
     try { return localStorage.getItem(`cluster-galaxy-briefing-${stage.id}`) !== 'seen'; } catch { return true; }
   });
@@ -250,7 +270,13 @@ function MissionShell({ stage, onMap, completedCount, children }) {
     try { localStorage.setItem(`cluster-galaxy-briefing-${stage.id}`, 'seen'); } catch { /* story may be replayed next visit if storage is unavailable */ }
     setStoryOpen(false);
   };
-  return <div className="mission-screen"><StageHeader stage={stage} onMap={onMap} completedCount={completedCount}/>{children}{storyOpen && <StoryScene stage={stage} onStart={closeStory}/>}</div>;
+  // Bring a full-screen 3D world into view once the briefing is out of the way.
+  useEffect(() => {
+    if (storyOpen) return undefined;
+    const frame = requestAnimationFrame(() => document.querySelector('.nova-stage')?.scrollIntoView({ block: 'end' }));
+    return () => cancelAnimationFrame(frame);
+  }, [storyOpen]);
+  return <div className="mission-screen"><StageHeader stage={stage} onMap={onMap}/>{children}<StuckHelper help={help} paused={storyOpen || modalOpen}/>{storyOpen && <StoryScene stage={stage} onStart={closeStory}/>}</div>;
 }
 
 function FeatureGlyph({ feature }) {
@@ -267,44 +293,79 @@ function FeaturePill({ feature, alien, selected = false, onClick }) {
   </button>;
 }
 
+const flatArt = (alien) => <Alien alien={alien} size="md" showName={false}/>;
+
+/** Screen shape and motion preference, shared by every 3D mission. */
+function useWorldSettings() {
+  return { tall: useMedia('(max-aspect-ratio: 1/1)'), still: useMedia('(prefers-reduced-motion: reduce)') };
+}
+
+function Speech({ children, goal, goalLabel }) {
+  return <div className="nova-hud">
+    <div className="nova-speech"><b>CAPTAIN NOVA</b><p>{children}</p></div>
+    <div className="nova-goal" role="status"><b>{goal}</b><small>{goalLabel}</small></div>
+  </div>;
+}
+
+const row = (count, gap, i) => (i - (count - 1) / 2) * gap;
+const grid = (i, columns, gapX, gapZ, x, z) => [x + row(columns, gapX, i % columns), z + Math.floor(i / columns) * gapZ];
+
 function MissionOne({ onComplete }) {
   const aliens = ALIENS.slice(0, 10);
-  const [challenge, setChallenge] = useState(0);
+  const [pairs, setPairs] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
-  const [matches, setMatches] = useState(0);
-  const [feedback, setFeedback] = useState({ type: 'tip', text: 'Tap any alien to scan it. Then find another with the same body shape.' });
-  const target = aliens[challenge % 8];
+  const [refusedId, setRefusedId] = useState(null);
+  const [misses, setMisses] = useState(0);
+  const [feedback, setFeedback] = useState({ type: 'tip', text: 'Tap a creature whose body is the same shape as your star friend’s.' });
+  const { tall, still } = useWorldSettings();
+  const matches = pairs.length;
+  const done = matches >= 3;
+  const target = done ? null : aliens[matches];
   const selected = aliens.find((a) => a.id === selectedId);
+
   const handleSelect = (alien) => {
-    if (matches >= 3) { setFeedback('You have found three matching shapes. Your field guide is ready for the next mission!'); return; }
+    if (!target || alien.id === target.id) return;
     setSelectedId(alien.id);
-    if (alien.id === target.id) {
-      setFeedback({ type: 'tip', text: `This is our example, ${target.name}! Choose a different alien to compare with it.` });
-      return;
-    }
     if (alien.shape === target.shape) {
       playSound('success');
-      setMatches((n) => n + 1);
-      setChallenge((n) => n + 1);
-      setFeedback({ type: 'good', text: `You spotted it! ${alien.name} and ${target.name} both have ${target.shape} bodies. Their other features can be different.` });
+      setRefusedId(null);
+      setPairs((old) => [...old, [target.id, alien.id]]);
+      setFeedback({ type: 'good', text: `You found them! ${target.name} and ${alien.name} both have ${target.shape} bodies. A campfire is lit!` });
     } else {
-      setFeedback({ type: 'hint', text: `Look at the outline of ${target.name}'s body. ${alien.name} has a ${alien.shape} body — can you find a ${target.shape} one?` });
+      setMisses((n) => n + 1);
+      setRefusedId(alien.id);
+      setFeedback({ type: 'hint', text: `${alien.name} shakes its head. It has ${aShape(alien.shape)} body, and ${target.name} has ${aShape(target.shape)} one.` });
     }
   };
-  return <MissionShell stage={STAGES[0]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} completedCount={0}>
-    <div className="mission-layout mission-layout--field">
-      <section className="mission-main-panel">
-        <div className="panel-heading"><div><span className="section-kicker">PLANET NOVA · SCAN BAY</span><h2>Meet the locals</h2><p>Every alien has features — little details we can notice.</p></div><div className="counter-badge"><Icon name="scan" size={17}/><b>{matches}/3</b><span>shape matches</span></div></div>
-        <Captain>Let’s scan <b>{target.name}</b> first. Its body is <b>{target.shape}</b>. Can you find a different alien with that same shape?</Captain>
-        <div className="scan-target-row"><div className="scan-target-art"><Alien alien={target} size="lg" selected showName={false}/><span className="scan-ring"/></div><div className="scan-target-copy"><span className="target-label"><Icon name="scan" size={14}/> YOUR EXAMPLE ALIEN</span><h3>{target.name}</h3><p>Look closely at the outside edge of its body.</p><div className="shape-clue"><span className={`shape-sample shape-sample--${target.shape}`}/><span><small>BODY SHAPE</small><b>{target.shape[0].toUpperCase() + target.shape.slice(1)}</b></span></div></div><div className="scan-sweep"/></div>
-        <div className="subsection-title"><div><b>Alien field guide</b><span>Choose a different creature to compare</span></div><span className="subsection-count">{aliens.length} specimens</span></div>
-        <div className="alien-grid alien-grid--ten">{aliens.map((alien) => <Alien key={alien.id} alien={alien} size="md" selected={selectedId === alien.id} onClick={() => handleSelect(alien)} />)}</div>
-        <div className={`feedback-strip feedback-strip--${feedback.type}`}><span className="feedback-symbol"><Icon name={feedback.type === 'good' ? 'check' : feedback.type === 'hint' ? 'info' : 'spark'} size={18}/></span><p>{feedback.text}</p><span className="feedback-pips"><i/><i/><i/></span></div>
-        {selected && <div className="inspection-drawer"><div className="inspection-title"><div><span className="section-kicker">SCANNER REPORT</span><h3>{selected.name}’s features</h3></div><span className="scan-status"><i/> SCAN COMPLETE</span></div><div className="feature-row">{FEATURE_KEYS.map((key) => <FeaturePill feature={key} alien={selected} key={key}/>)}</div><p className="inspection-footnote">A feature is a detail we can see or count. Two aliens can share one feature and still be different in other ways.</p></div>}
-        <div className="mission-footer"><div className="footer-progress"><span>YOUR DISCOVERY LOG</span><div className="tiny-track"><i style={{ width: `${Math.min(100, matches / 3 * 100)}%` }}/></div><b>{matches >= 3 ? 'Ready!' : `${3 - matches} more to find`}</b></div>{matches >= 3 ? <button className="button button--primary" onClick={() => onComplete(1)}>Unlock the cargo bay <Icon name="arrow"/></button> : <span className="footer-hint">Hint: focus on the body outline, not the colour.</span>}</div>
-      </section>
-      <aside className="mission-aside"><div className="aside-panel field-guide-panel"><div className="aside-panel-top"><span className="aside-icon"><Icon name="book" size={19}/></span><span>FIELD GUIDE 01</span><i className="tiny-status">LIVE</i></div><h3>What should I look for?</h3><p>Take a closer look at these five features.</p><div className="guide-feature-list">{FEATURE_KEYS.map((key, i) => <div className="guide-feature-item" key={key}><span className={`guide-feature-symbol guide-feature-symbol--${key}`}>{key === 'color' ? <i/> : key === 'shape' ? <Icon name="cluster" size={16}/> : key === 'eyes' ? <FeatureGlyph feature="eyes"/> : key === 'wings' ? <FeatureGlyph feature="wings"/> : <Icon name="spark" size={15}/>}</span><span><b>{FEATURE_META[key].label}</b><small>{["The colour of its body", "The outline of its body", "How many eyes it has", "Whether wings are there", "Little feelers on its head"][i]}</small></span></div>)}</div><div className="field-guide-tip"><Icon name="spark" size={16}/><span><b>Nova’s tip</b> One matching feature does not make two aliens exactly the same.</span></div></div><div className="aside-mini-card"><div className="mini-planet-mini"><PlanetArt index={0} small/></div><div><small>YOUR DESTINATION</small><b>Planet Nova</b><span>First contact established</span></div></div><div className="aside-objective"><span className="objective-star"><Icon name="star" size={17}/></span><div><b>Mission objective</b><p>Notice features and find 3 matching shapes. There is no time limit.</p></div></div></aside>
-    </div>
+
+  const partner = target && aliens.find((a) => a.id !== target.id && a.shape === target.shape && !pairs.flat().includes(a.id));
+  const help = done
+    ? { progress: 'done', text: 'All three campfires are lit! Press “Send the signal” to carry on.', target: '[data-help="next"]' }
+    : { progress: `match-${matches}`, misses, text: `${target.name} has ${aShape(target.shape)} body. Tap a different creature with ${aShape(target.shape)} body. Colour does not matter.`, more: `Try ${partner.name}. Look: its outline is ${partner.shape}, just like ${target.name}.`, target: `[data-help="${partner.id}"]` };
+
+  const layout = tall
+    ? { pad: [-0.6, 4.6], spots: [[-2.4, 1.3], [0, 1.3], [2.4, 1.3], [-2.4, -1.9], [0, -1.9], [2.4, -1.9], [-2.4, -5.1], [0, -5.1], [2.4, -5.1], [2.2, 4.6]], camps: [[-2.4, -8.2], [0, -8.6], [2.4, -8.2]], frame: { x: 3.6, far: -9, near: 5.8 } }
+    : { pad: [0, 1.5], spots: [[-6.2, 1.9], [-4.1, 2.9], [-2.1, 3.7], [2.1, 3.7], [4.1, 2.9], [6.2, 1.9], [-4.6, -0.6], [-2.2, -1.4], [2.2, -1.4], [4.6, -0.6]], camps: [[-4.6, -4.4], [0, -5.1], [4.6, -4.4]], frame: { x: 7.4, far: -5.4, near: 4.6 } };
+  const reunited = pairs.flat();
+  const creatures = aliens.map((alien, index) => {
+    const camp = pairs.findIndex((pair) => pair.includes(alien.id));
+    const isTarget = alien.id === target?.id;
+    let spot = layout.spots[index];
+    if (camp >= 0) spot = [layout.camps[camp][0] + (pairs[camp][0] === alien.id ? -1 : 1) * (tall ? 0.62 : 1.05), layout.camps[camp][1] + 0.45];
+    else if (isTarget) spot = layout.pad;
+    return { alien, spot, example: isTarget, tag: reunited.includes(alien.id) ? null : isTarget ? `★ ${alien.name}` : alien.name, selected: selectedId === alien.id, refused: refusedId === alien.id, onSelect: reunited.includes(alien.id) || isTarget || done ? undefined : handleSelect };
+  });
+  const zones = layout.camps.map((pos, i) => ({ key: `camp-${i}`, kind: 'camp', pos, color: '#ffc96b', lit: i < matches }));
+
+  return <MissionShell stage={STAGES[0]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} help={help}>
+    <Stage label="Planet Nova" creatures={creatures} zones={zones} pad={target ? layout.pad : null} frame={layout.frame} tall={tall} still={still} art={flatArt}>
+      <Speech goal={`${matches}/3`} goalLabel="campfires lit">{done ? 'Three families together again! Now we can send a signal to the next world.' : <>The storm split up the families. <strong>★ {target.name}</strong> has a <strong>{target.shape}</strong> body. Who has the same shape?</>}</Speech>
+      <div className="nova-bottom">
+        {selected && !done && <div className="nova-scan"><b>SCAN: {selected.name}</b><ul>{FEATURE_KEYS.map((key) => <li key={key}><small>{FEATURE_META[key].short}</small>{humanFeatureValue(selected, key)}</li>)}</ul></div>}
+        <p className={`nova-feedback nova-feedback--${feedback.type}`} aria-live="polite">{feedback.text}</p>
+        {done && <button data-help="next" className="button button--primary button--hero" onClick={() => onComplete(1)}>Send the signal <Icon name="arrow" size={19}/></button>}
+      </div>
+    </Stage>
   </MissionShell>;
 }
 
@@ -317,14 +378,15 @@ function MissionTwo({ onComplete }) {
   const [placements, setPlacements] = useState({});
   const [completedRules, setCompletedRules] = useState([]);
   const [feedback, setFeedback] = useState('Choose an alien, then tap the cargo bay where it belongs.');
-  const [showRuleHint, setShowRuleHint] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const { tall, still } = useWorldSettings();
   const sortedValues = useMemo(() => [...new Set(SORT_ALIENS.map((a) => sortCategory(a, rule)))], [rule]);
   const placedCount = Object.keys(placements).length;
   const correctCount = SORT_ALIENS.filter((a) => placements[a.id] === sortCategory(a, rule)).length;
   const allCorrect = correctCount === SORT_ALIENS.length;
   const ruleNames = { wings: 'Wings', shape: 'Body shape', color: 'Body colour' };
   const changeRule = (nextRule) => {
-    setRule(nextRule); setPlacements({}); setSelectedId(null); setFeedback(`New rule: sort by ${ruleNames[nextRule].toLowerCase()}. The same aliens, a new way to group them!`); setShowRuleHint(false);
+    setRule(nextRule); setPlacements({}); setSelectedId(null); setFeedback(`New rule: sort by ${ruleNames[nextRule].toLowerCase()}. The same aliens, a new way to group them!`);
   };
   const place = (value, alienId = selectedId) => {
     if (!alienId) { setFeedback('First choose an alien from the specimen tray.'); return; }
@@ -334,7 +396,7 @@ function MissionTwo({ onComplete }) {
     setPlacements((old) => ({ ...old, [alienId]: value }));
     setSelectedId(null);
     if (expected === value) { playSound('success'); setFeedback(`Good sorting! ${alien.name} belongs in “${sortLabel(value, rule)}” for this rule.`); }
-    else setFeedback(`Nearly! Check ${alien.name}’s ${ruleNames[rule].toLowerCase()}. You can move it to another bay.`);
+    else { setMisses((n) => n + 1); setFeedback(`Nearly! Check ${alien.name}’s ${ruleNames[rule].toLowerCase()}. You can move it to another bay.`); }
     if (expected === value && SORT_ALIENS.every((a) => a.id === alienId || oldPlacementCorrect(a, placements, rule))) {
       setCompletedRules((old) => old.includes(rule) ? old : [...old, rule]);
     }
@@ -342,31 +404,40 @@ function MissionTwo({ onComplete }) {
   function oldPlacementCorrect(alien, oldPlacements, activeRule) { return oldPlacements[alien.id] === sortCategory(alien, activeRule); }
   const chooseRule = (next) => { if (next !== rule) changeRule(next); };
   const rulesDone = completedRules.length;
-  return <MissionShell stage={STAGES[1]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} completedCount={1}>
-    <div className="mission-layout mission-layout--sorting">
-      <section className="mission-main-panel">
-        <div className="panel-heading"><div><span className="section-kicker">RESEARCH STATION · CARGO BAY</span><h2>Every alien has a place.</h2><p>Sort this collection by one clear rule. Then try a different rule.</p></div><div className="counter-badge"><Icon name="sort" size={17}/><b>{rulesDone}/2</b><span>rules mastered</span></div></div>
-        <Captain>A sorting rule is like a little instruction: “put every alien with wings together”. You pick the rule — then look at each creature carefully.</Captain>
-        <div className="rule-selector"><div className="rule-selector-label"><span className="section-kicker">YOUR SORTING RULE</span><b>What should the cargo bays look at?</b></div><div className="rule-tabs">{Object.entries(ruleNames).map(([key, label]) => <button key={key} className={`rule-tab ${rule === key ? 'is-active' : ''} ${completedRules.includes(key) ? 'is-done' : ''}`} onClick={() => chooseRule(key)}><span className={`rule-tab-icon rule-tab-icon--${key}`}>{key === 'wings' ? <FeatureGlyph feature="wings"/> : key === 'shape' ? <Icon name="cluster" size={16}/> : <i/>}</span><span>{label}</span>{completedRules.includes(key) && <Icon name="check" size={14}/>}</button>)}</div><p className="rule-explain">{rule === 'wings' ? 'Look for wings. There are only two places to choose from.' : rule === 'shape' ? 'Compare each body outline. Aliens with the same shape go together.' : 'Match the body colour. Colourful creatures can still share other features.'}</p></div>
-        <div className="cargo-bays" style={{ '--bay-count': sortedValues.length }}>
-          {sortedValues.map((value, index) => {
-            const items = SORT_ALIENS.filter((a) => placements[a.id] === value);
-            const isCorrectBay = items.length > 0 && items.every((a) => sortCategory(a, rule) === value);
-            return <div key={value} role="button" tabIndex={0} aria-label={`Cargo bay ${index + 1}: ${sortLabel(value, rule)}`} className={`cargo-bay cargo-bay--${index % 4} ${isCorrectBay ? 'cargo-bay--good' : ''} ${selectedId ? 'cargo-bay--ready' : ''}`} onClick={() => place(value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); place(value); } }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); place(value, e.dataTransfer.getData('text/plain')); }}>
-              <div className="cargo-bay-top"><span className="bay-number">BAY 0{index + 1}</span><span className="bay-count">{items.length}</span></div><div className="bay-category"><span className={`bay-category-symbol bay-category-symbol--${rule}`}>{rule === 'color' ? <i style={{ background: ALIENS.find((a) => a.color === value)?.colorHex || '#aaa' }}/> : rule === 'shape' ? <span className={`shape-sample shape-sample--${value}`}/> : value === 'Has wings' ? <FeatureGlyph feature="wings"/> : <Icon name="close" size={13}/>}</span><b>{sortLabel(value, rule)}</b></div>
-              <div className="bay-drop-zone">{items.length ? <div className="bay-mini-aliens">{items.map((alien) => <span key={alien.id} title={alien.name}><Alien alien={alien} size="xs" showName={false} onClick={(e) => e?.stopPropagation?.()}/></span>)}</div> : <><span className="drop-target"><Icon name="plus" size={18}/></span><small>{selectedId ? 'Place selected alien here' : 'Tap to place an alien'}</small></>}</div>
-              {items.length > 0 && <span className="bay-footer-label">{isCorrectBay ? 'MATCHING RULE' : 'CHECK THIS BAY'}</span>}
-            </div>;
-          })}
-        </div>
-        <div className="feedback-strip feedback-strip--tip"><span className="feedback-symbol"><Icon name="info" size={18}/></span><p>{feedback}</p><button className="feedback-action" onClick={() => setShowRuleHint(!showRuleHint)}>{showRuleHint ? 'Hide hint' : 'Need a hint?'}</button></div>
-        {showRuleHint && <div className="hint-card"><Icon name="spark"/><p>{rule === 'wings' ? 'Look at the sides of the alien’s body. Winged aliens have little wings sticking out.' : rule === 'shape' ? 'Imagine drawing around the body with a pencil. Do the outlines match?' : 'Ignore the eyes and wings for now. Look only at the colour filling the body.'}</p></div>}
-        <div className="subsection-title"><div><b>Specimen tray</b><span>Tap one to select it, or drag it to a bay</span></div><span className="subsection-count">{SORT_ALIENS.length - correctCount} to check</span></div>
-        <div className="alien-grid alien-grid--tray">{SORT_ALIENS.map((alien) => <div key={alien.id} className={`tray-item ${placements[alien.id] === sortCategory(alien, rule) ? 'tray-item--placed' : ''}`}><Alien alien={alien} size="sm" selected={selectedId === alien.id} onClick={() => { setSelectedId(alien.id); setFeedback(`${alien.name} selected. Choose a bay that matches ${ruleNames[rule].toLowerCase()}.`); }} draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', alien.id); setSelectedId(alien.id); }}/>{placements[alien.id] === sortCategory(alien, rule) && <span className="tray-check"><Icon name="check" size={11}/></span>}</div>)}</div>
-        <div className="mission-footer"><div className="footer-progress"><span>CARGO CHECK</span><div className="tiny-track"><i style={{ width: `${correctCount / SORT_ALIENS.length * 100}%` }}/></div><b>{correctCount}/{SORT_ALIENS.length} sorted</b></div>{allCorrect ? <div className="footer-success"><Icon name="check"/> Rule complete!</div> : <span className="footer-hint">{rulesDone > 0 ? 'Great! Try a different rule to earn your badge.' : 'Complete this rule, then try another one.'}</span>}{rulesDone >= 2 && <button className="button button--primary" onClick={() => onComplete(2)}>Open the mystery planet <Icon name="arrow"/></button>}</div>
-      </section>
-      <aside className="mission-aside"><div className="aside-panel station-panel"><div className="station-illustration"><div className="station-ring"/><div className="station-core"><Icon name="sort" size={29}/></div><span className="station-dot station-dot--one"/><span className="station-dot station-dot--two"/><span className="station-dot station-dot--three"/></div><span className="section-kicker">RESEARCH STATION 09</span><h3>The cargo bays</h3><p>Each bay holds one kind of answer for your chosen rule. You decide how to organise the collection.</p><div className="station-rule-progress">{Object.entries(ruleNames).map(([key, label]) => <div key={key} className={completedRules.includes(key) ? 'is-complete' : key === rule ? 'is-current' : ''}><span>{completedRules.includes(key) ? <Icon name="check" size={13}/> : <i/>}</span><b>{label}</b><small>{completedRules.includes(key) ? 'Done' : key === rule ? 'In progress' : 'Try this rule'}</small></div>)}</div></div><div className="aside-objective"><span className="objective-star"><Icon name="spark" size={17}/></span><div><b>Science discovery</b><p>Sorting follows a rule you already know. Clustering is different — the computer must find the patterns itself.</p></div></div><div className="aside-mini-card"><div className="mini-planet-mini"><PlanetArt index={1} small/></div><div><small>NEXT STOP</small><b>Planet Mosaic</b><span>Unknown groups detected</span></div></div></aside>
-    </div>
+  const wrong = SORT_ALIENS.find((a) => placements[a.id] && placements[a.id] !== sortCategory(a, rule));
+  const nextAlien = SORT_ALIENS.find((a) => a.id === selectedId && placements[a.id] !== sortCategory(a, rule)) || wrong || SORT_ALIENS.find((a) => !placements[a.id]);
+  const otherRule = Object.keys(ruleNames).find((key) => !completedRules.includes(key));
+  const bayOf = (alien) => sortedValues.indexOf(sortCategory(alien, rule));
+  const progress = `${rule}-${correctCount}-${rulesDone}`;
+  let help;
+  if (rulesDone >= 2) help = { progress: 'done', text: 'Two rules mastered! Press “Open the mystery planet”.', target: '[data-help="next"]' };
+  else if (allCorrect) help = { progress, text: `This rule is finished. Now press a different rule, such as “${ruleNames[otherRule]}”.`, target: `[data-help="rule-${otherRule}"]` };
+  else if (selectedId === nextAlien.id) help = { progress, misses, text: `Good, ${nextAlien.name} is selected. Now tap a cargo bay. Look at its ${ruleNames[rule].toLowerCase()} first.`, more: `${nextAlien.name} goes in the “${sortLabel(sortCategory(nextAlien, rule), rule)}” bay.`, target: `[data-help="bay-${bayOf(nextAlien)}"]` };
+  else help = { progress, misses, text: wrong ? `${nextAlien.name} is in the wrong bay. Tap ${nextAlien.name} in the specimen tray, then tap a better bay.` : `Tap ${nextAlien.name} in the specimen tray, then tap the bay that matches its ${ruleNames[rule].toLowerCase()}.`, more: `${nextAlien.name} goes in the “${sortLabel(sortCategory(nextAlien, rule), rule)}” bay.`, target: `[data-help="${nextAlien.id}"]` };
+  const bayPos = (index) => (tall
+    ? [index % 2 ? 2.1 : -2.1, sortedValues.length > 2 ? -7 + Math.floor(index / 2) * 3.6 : -5.4]
+    : [row(sortedValues.length, Math.min(5.4, 12 / Math.max(1, sortedValues.length - 1)), index), -4.2]);
+  const creatures = SORT_ALIENS.map((alien, index) => {
+    const bay = sortedValues.indexOf(placements[alien.id]);
+    let spot = tall ? grid(index, 3, 2.3, 2.3, 0, 0.6) : grid(index, 6, 2.4, 2.7, 0, 1.1);
+    if (bay >= 0) {
+      const place = SORT_ALIENS.filter((a) => placements[a.id] === placements[alien.id]).indexOf(alien);
+      spot = grid(place, 3, tall ? 1 : 1.25, tall ? 0.95 : 1.15, bayPos(bay)[0], bayPos(bay)[1] + 0.9);
+    }
+    const wrongBay = bay >= 0 && placements[alien.id] !== sortCategory(alien, rule);
+    return { alien, spot, tag: alien.name, small: bay >= 0, selected: selectedId === alien.id, refused: wrongBay, onSelect: () => { setSelectedId(alien.id); setFeedback(`${alien.name} selected. Choose the gate that matches ${ruleNames[rule].toLowerCase()}.`); } };
+  });
+  const zones = sortedValues.map((value, index) => ({ key: `bay-${index}`, kind: 'gate', pos: bayPos(index), color: rule === 'color' ? ALIENS.find((a) => a.color === value).colorHex : groupPaint[index], lit: allCorrect, label: sortLabel(value, rule), active: false, onSelect: () => place(value) }));
+
+  return <MissionShell stage={STAGES[1]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} help={help}>
+    <Stage label="Sorting gates of Tidy-9" creatures={creatures} zones={zones} ground="#8a5a7a" inset={[175, 160]} frame={tall ? { x: 3.6, far: -8.2, near: 7.6 } : { x: 7, far: -4.6, near: 4.6 }} tall={tall} still={still} art={flatArt}>
+      <Speech goal={`${rulesDone}/2`} goalLabel="rules mastered">The gates can send everyone home, but they need a <strong>rule</strong>. Tap a creature, then tap its gate. Sorting by <strong>{ruleNames[rule].toLowerCase()}</strong>.</Speech>
+      <div className="nova-bottom">
+        <p className="nova-feedback" aria-live="polite">{feedback}</p>
+        <div className="nova-controls" role="group" aria-label="Sorting rule">{Object.entries(ruleNames).map(([key, label]) => <button key={key} data-help={`rule-${key}`} className={`nova-chip ${rule === key ? 'is-on' : ''}`} onClick={() => chooseRule(key)}>{completedRules.includes(key) ? '✓ ' : ''}{label}</button>)}<span className="nova-count">{correctCount}/{SORT_ALIENS.length} sorted</span></div>
+        {rulesDone >= 2 && <button data-help="next" className="button button--primary" onClick={() => onComplete(2)}>Open the gates home <Icon name="arrow"/></button>}
+      </div>
+    </Stage>
   </MissionShell>;
 }
 
@@ -383,6 +454,7 @@ function MissionThree({ onComplete }) {
   const [reason, setReason] = useState('features');
   const [feedback, setFeedback] = useState('Tap a creature, then tap a group. Make your own discovery!');
   const [reported, setReported] = useState(false);
+  const { tall, still } = useWorldSettings();
   const assignedIds = groups.flatMap((g) => g.ids);
   const unassigned = aliens.filter((a) => !assignedIds.includes(a.id));
   const placedTotal = assignedIds.length;
@@ -398,7 +470,7 @@ function MissionThree({ onComplete }) {
   const createGroup = () => {
     const name = newName.trim() || `New group ${groups.length + 1}`;
     if (groups.length >= 5) { setFeedback('Five groups is plenty for this mission. Try moving aliens between them.'); return; }
-    setGroups((old) => [...old, { id: `group-${Date.now()}`, name, colour: groupPaint[old.length % groupPaint.length], ids: [] }]);
+    setGroups((old) => [...old, { id: `group-${Date.now()}`, name, colour: groupPaint.find((c) => !old.some((g) => g.colour === c)) || groupPaint[0], ids: [] }]);
     setNewName(''); setFeedback(`“${name}” is ready. Which aliens belong together?`); setReported(false);
   };
   const saveName = (groupId) => {
@@ -412,32 +484,50 @@ function MissionThree({ onComplete }) {
     setFeedback(`${name} has been removed. Its aliens are back in the tray, ready for a new pattern.`); setReported(false);
   };
   const reasonText = { color: 'I noticed aliens with the same colour.', shape: 'I noticed aliens with similar body shapes.', features: 'I looked at more than one feature.', other: 'I noticed a different pattern.' };
-  return <MissionShell stage={STAGES[2]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} completedCount={2}>
-    <div className="mission-layout mission-layout--clustering">
-      <section className="mission-main-panel">
-        <div className="panel-heading"><div><span className="section-kicker">PLANET MOSAIC · MYSTERY ZONE</span><h2>No labels. No rules. Just clues.</h2><p>Can you discover which aliens seem to belong together?</p></div><div className="counter-badge"><Icon name="cluster" size={17}/><b>{placedTotal}/{aliens.length}</b><span>aliens grouped</span></div></div>
-        <Captain>Nobody has named these tribes yet. You get to look for patterns. There can be several good ways to group the same creatures!</Captain>
-        <div className="cluster-workspace">
-          <div className="cluster-workspace-heading"><div><span className="section-kicker">YOUR DISCOVERY BOARD</span><b>Make your own groups</b></div><span className="freeform-label"><Icon name="spark" size={14}/> NO SINGLE RIGHT ANSWER</span></div>
-          <div className="group-board" style={{ '--group-count': groups.length }}>
-            {groups.map((group, index) => {
-              const members = aliens.filter((a) => group.ids.includes(a.id));
-              return <section key={group.id} className="discovery-group" style={{ '--group-colour': group.colour }} onClick={(e) => { if (e.target.closest('button, input, form')) return; if (selectedId) placeAlien(group.id); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); placeAlien(group.id, e.dataTransfer.getData('text/plain')); }}>
-                <div className="discovery-group-head"><span className="group-orb"/><div className="group-name-wrap">{editingId === group.id ? <form onSubmit={(e) => { e.preventDefault(); saveName(group.id); }}><input autoFocus value={draftName} maxLength={24} onChange={(e) => setDraftName(e.target.value)} aria-label="New group name"/><button type="submit" className="tiny-action" aria-label="Save group name"><Icon name="check" size={13}/></button></form> : <><b>{group.name}</b><button className="tiny-action" onClick={() => { setEditingId(group.id); setDraftName(group.name); }} aria-label={`Rename ${group.name}`}><Icon name="edit" size={13}/></button></>}</div><span className="group-member-count">{members.length}</span>{groups.length > 2 && <button className="tiny-action tiny-action--danger" onClick={() => removeGroup(group.id)} aria-label={`Remove ${group.name}`}><Icon name="trash" size={12}/></button>}</div>
-                <div className={`group-drop-area ${members.length ? 'has-members' : ''}`}>{members.length ? <div className="group-member-grid">{members.map((a) => <Alien key={a.id} alien={a} size="sm" selected={selectedId === a.id} onClick={() => setSelectedId(a.id)} draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', a.id); setSelectedId(a.id); }}/>)}</div> : <div className="empty-group-prompt"><span className="empty-group-icon"><Icon name="plus" size={17}/></span><b>Drop a creature here</b><small>or select one below</small></div>}</div>
-                <div className="group-drop-foot"><span>{index === 0 ? 'PATTERN A' : index === 1 ? 'PATTERN B' : `PATTERN ${String.fromCharCode(65 + index)}`}</span><button onClick={() => placeAlien(group.id)} disabled={!selectedId} className="add-to-group">Add selected <Icon name="arrow" size={13}/></button></div>
-              </section>;
-            })}
-            <div className="new-group-card"><span className="new-group-icon"><Icon name="plus" size={19}/></span><b>Create a group</b><small>Have you spotted another pattern?</small><form onSubmit={(e) => { e.preventDefault(); createGroup(); }}><input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={24} placeholder="Name your group" aria-label="New group name"/><button className="button button--small button--outline" type="submit" disabled={groups.length >= 5}>Create group</button></form></div>
-          </div>
+  const picked = aliens.find((a) => a.id === selectedId);
+  const nextAlien = unassigned[0];
+  const progress = `${placedTotal}-${enoughGroups}-${reported}`;
+  let help;
+  if (reported) help = { progress, text: 'Your discovery is shared! Press “Claim Pattern Finder badge”.', target: '[data-help="next"]' };
+  else if (placedTotal >= 10 && enoughGroups) help = { progress, text: 'Great groups! Pick the idea that matches them, then press “Share my discovery”.', target: '[data-help="next"]' };
+  else if (picked) help = { progress, text: `${picked.name} is selected. Now tap the group where the others are most like ${picked.name}.`, more: 'There is no wrong answer. You could put one body shape in Group A and another in Group B.', target: '[data-help="group-0"]' };
+  else if (placedTotal >= 10) help = { progress, text: 'You need at least two groups. Tap an alien in your big group, then tap an empty group.', more: 'Look for aliens that are different from the rest, maybe another body shape, and give them their own group.', target: `[data-help="group-${Math.max(0, groups.findIndex((g) => !g.ids.length))}"]` };
+  else help = { progress, text: `Tap an unsorted alien, then tap a group. Sort at least 10. You have sorted ${placedTotal}.`, more: `Start with ${nextAlien.name}. Which aliens share its body shape or colour? Put them together.`, target: `[data-help="${nextAlien.id}"]` };
+  const campPos = (index) => (tall
+    ? [index % 2 ? 2.4 : -2.4, -7.6 + Math.floor(index / 2) * 3.8]
+    : [row(groups.length, Math.min(7, 15 / Math.max(1, groups.length - 1)), index), -4.6]);
+  const creatures = aliens.map((alien, index) => {
+    const camp = groups.findIndex((g) => g.ids.includes(alien.id));
+    let spot = tall ? grid(index, 4, 1.8, 1.7, 0, 3.4) : grid(index, 7, 2.2, 1.9, 0, 2.4);
+    if (camp >= 0) {
+      const place = groups[camp].ids.indexOf(alien.id);
+      const columns = !tall && groups.length < 3 && groups[camp].ids.length > 9 ? 4 : 3;
+      spot = grid(place, columns, tall ? 1.05 : groups.length > 3 ? 1.15 : 1.7, tall ? 0.95 : 1.75, campPos(camp)[0], campPos(camp)[1] + 0.9);
+    }
+    return { alien, spot, tag: alien.name, small: camp >= 0, selected: selectedId === alien.id, onSelect: () => { setSelectedId(alien.id); setFeedback(`${alien.name} selected. Which campfire has creatures like this one?`); } };
+  });
+  const zones = groups.map((group, index) => ({ key: `group-${index}`, kind: 'camp', pos: campPos(index), color: group.colour, lit: group.ids.length > 0, label: group.name, detail: `${group.ids.length} here`, onSelect: () => placeAlien(group.id) }));
+  const ready = placedTotal >= 10 && enoughGroups;
+
+  return <MissionShell stage={STAGES[2]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} help={help}>
+    <Stage label="Villages of Planet Mosaic" creatures={creatures} zones={zones} ground="#5b4a93" inset={[135, 225]} frame={tall ? { x: 3.8, far: -9, near: 9.4 } : { x: 7.8, far: -5.6, near: 5.3, lift: 0.74 }} tall={tall} still={still} art={flatArt}>
+      <Speech goal={`${placedTotal}/${aliens.length}`} goalLabel="found a village">The records blew away. <strong>You</strong> decide who belongs together. Tap a creature, then tap a campfire.</Speech>
+      <div className="nova-bottom">
+        <p className="nova-feedback" aria-live="polite">{feedback}</p>
+        {ready && !reported && <div className="nova-controls" role="group" aria-label="What pattern did you notice?">{Object.entries({ color: 'Same colour', shape: 'Similar shapes', features: 'More than one feature', other: 'A different pattern' }).map(([key, label]) => <button key={key} className={`nova-chip ${reason === key ? 'is-on' : ''}`} aria-pressed={reason === key} onClick={() => setReason(key)}>{label}</button>)}</div>}
+        <div className="nova-controls">
+          <form className="nova-form" onSubmit={(e) => { e.preventDefault(); if (editingId) saveName(editingId); else createGroup(); }}>
+            <input value={editingId ? draftName : newName} onChange={(e) => (editingId ? setDraftName : setNewName)(e.target.value)} maxLength={24} placeholder={editingId ? 'New name' : 'Name a new village'} aria-label={editingId ? 'New village name' : 'Name a new village'}/>
+            <button type="submit" className="nova-chip" disabled={!editingId && groups.length >= 5}>{editingId ? 'Save name' : '+ Campfire'}</button>
+          </form>
+          {groups.map((group) => <span key={group.id} className="nova-village" style={{ '--zone': group.colour }}><button onClick={() => { setEditingId(group.id); setDraftName(group.name); }} aria-label={`Rename ${group.name}`}><Icon name="edit" size={12}/> {group.name}</button>{groups.length > 2 && <button onClick={() => removeGroup(group.id)} aria-label={`Remove ${group.name}`}><Icon name="trash" size={12}/></button>}</span>)}
         </div>
-        <div className="feedback-strip feedback-strip--tip"><span className="feedback-symbol"><Icon name="spark" size={18}/></span><p>{feedback}</p><span className="feedback-pips"><i/><i/><i/></span></div>
-        <div className="subsection-title"><div><b>Unsorted aliens</b><span>Tap to select, then choose a group — or drag them in</span></div><span className="subsection-count">{unassigned.length} waiting</span></div>
-        <div className="alien-grid alien-grid--unassigned">{unassigned.map((alien) => <Alien key={alien.id} alien={alien} size="sm" selected={selectedId === alien.id} onClick={() => { setSelectedId(alien.id); setFeedback(`${alien.name} selected. Which group shares a pattern with this creature?`); }} draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', alien.id); setSelectedId(alien.id); }}/>)}</div>
-        <div className="pattern-report"><div className="report-heading"><span className="report-icon"><Icon name="book"/></span><div><span className="section-kicker">YOUR SCIENCE NOTE</span><h3>What pattern did you notice?</h3></div></div><p>There is no single correct answer. Choose the idea that best describes your groups.</p><div className="reason-options">{Object.entries({ color: 'Same colour', shape: 'Similar shapes', features: 'More than one feature', other: 'A different pattern' }).map(([key, label]) => <button key={key} className={`reason-option ${reason === key ? 'is-selected' : ''}`} onClick={() => { setReason(key); setReported(false); }}><span className="reason-radio">{reason === key && <i/>}</span>{label}</button>)}</div><div className="mission-footer"><div className="footer-progress"><span>DISCOVERY BOARD</span><div className="tiny-track"><i style={{ width: `${placedTotal / aliens.length * 100}%` }}/></div><b>{placedTotal}/{aliens.length} placed</b></div>{!reported ? <button className="button button--primary" disabled={placedTotal < 10 || !enoughGroups} onClick={() => { setReported(true); setFeedback(reasonText[reason] + ' Other explorers might notice a different pattern, too.'); }}>Share my discovery <Icon name="arrow"/></button> : <button className="button button--primary" onClick={() => onComplete(3)}>Claim Pattern Finder badge <Icon name="arrow"/></button>}</div>{placedTotal < 10 && <small className="subtle-hint">Group at least 10 creatures to finish. You can always move them later.</small>}</div>
-      </section>
-      <aside className="mission-aside"><div className="aside-panel mystery-panel"><div className="mystery-scene"><div className="mystery-planet"/><div className="mystery-satellite"/><div className="mystery-star mystery-star--one">✦</div><div className="mystery-star mystery-star--two">✧</div><div className="mystery-scan-line"/></div><span className="section-kicker">MYSTERY SPECIMENS</span><h3>What is clustering?</h3><p>Clustering means discovering groups of similar things when no one has supplied the group names.</p><div className="clustering-mini-example"><span className="mini-cluster mini-cluster--a"><i/><i/><i/></span><span className="mini-cluster mini-cluster--b"><i/><i/><i/></span><span className="mini-cluster mini-cluster--c"><i/><i/></span><div><b>Similar things...</b><small>can form a cluster</small></div></div></div><div className="aside-objective"><span className="objective-star"><Icon name="info" size={17}/></span><div><b>Your groups, your idea</b><p>Try colour, shape, or several features together. Moving an alien is part of exploring.</p></div></div><div className="aside-mini-card"><div className="mini-planet-mini"><PlanetArt index={2} small/></div><div><small>REWARD AHEAD</small><b>Pattern Finder</b><span>Unlock the Galaxy Lab</span></div></div></aside>
-    </div>
+        {!ready && <small className="nova-note">Put at least 10 creatures into 2 or more villages to finish.</small>}
+        {ready && (!reported
+          ? <button data-help="next" className="button button--primary" onClick={() => { setReported(true); setFeedback(reasonText[reason] + ' Other explorers might notice a different pattern, too.'); }}>Share my discovery <Icon name="arrow"/></button>
+          : <button data-help="next" className="button button--primary" onClick={() => onComplete(3)}>Claim Pattern Finder badge <Icon name="arrow"/></button>)}
+      </div>
+    </Stage>
   </MissionShell>;
 }
 
@@ -445,10 +535,6 @@ function prettyValue(feature, value) {
   if (feature === 'color' || feature === 'shape') return String(value).charAt(0).toUpperCase() + String(value).slice(1);
   if (feature === 'eyes') return `${value} ${value === '1' ? 'eye' : 'eyes'}`;
   return value === 'Yes' ? 'Yes' : 'No';
-}
-
-function ClusterSwatch({ index, small = false }) {
-  return <span className={`cluster-swatch cluster-swatch--${index % 5} ${small ? 'cluster-swatch--small' : ''}`}><i/><i/><i/></span>;
 }
 
 function ModelLab({ finalMission = false, onComplete }) {
@@ -466,11 +552,14 @@ function ModelLab({ finalMission = false, onComplete }) {
   const [modelVersion, setModelVersion] = useState(0);
   const [reportChoice, setReportChoice] = useState('checked');
   const [reportSent, setReportSent] = useState(false);
-  const [showTrainingSet, setShowTrainingSet] = useState(false);
+  const { tall, still } = useWorldSettings();
   const [showWhy, setShowWhy] = useState(false);
   const testAlien = testSet[testIndex];
   const testedCount = Object.keys(testResults).length;
-  const hasChangedSettings = !!model && (features.join('|') !== model.features.join('|') || k !== model.k);
+  const needed = Math.min(3, testSet.length);
+  const remaining = Math.max(0, needed - testedCount);
+  const shownCount = Math.min(testedCount, needed);
+  const hasChangedSettings = !!model && ([...features].sort().join('|') !== [...model.features].sort().join('|') || k !== model.k);
   const canTrain = !model || testedCount >= Math.min(3, testSet.length);
   const readyForCompletion = !!model && !!previousModel && testedCount >= Math.min(3, testSet.length) && (!finalMission || reportSent);
 
@@ -505,7 +594,7 @@ function ModelLab({ finalMission = false, onComplete }) {
     if (!model || guess === null) return;
     const prediction = predictCluster(testAlien, model);
     playSound('success');
-    setTestResults((old) => ({ ...old, [testAlien.id]: prediction }));
+    setTestResults((old) => ({ ...old, [testAlien.id]: { ...prediction, guess } }));
     const match = matchMessage(prediction.distance, model.features.length);
     setFeedback(`The computer placed ${testAlien.name} in Group ${prediction.cluster + 1}. ${match.detail} Look at the listed features to see why.`);
   };
@@ -513,73 +602,91 @@ function ModelLab({ finalMission = false, onComplete }) {
   const oldPrediction = previousModel ? previousTestResults[testAlien.id] : null;
   const newPrediction = model ? testResults[testAlien.id] : null;
   const testCluster = newPrediction?.cluster;
-  const clusterMembers = model ? model.members : [];
   const reportOptions = [
     ['checked', 'The new groups fit my chosen features better.'],
     ['features', 'Changing the features changed the groups, so I compared the same test aliens.'],
     ['surprise', 'Some results still surprised me, so I would investigate more.'],
   ];
 
-  return <MissionShell stage={STAGES[finalMission ? 4 : 3]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} completedCount={finalMission ? 4 : 3}>
-    <div className="lab-intro-row"><Captain>{finalMission ? 'This is your own science mission. Pick the features you think matter, then test the computer fairly. Remember: a different result is not always a worse result.' : 'The ship computer can build groups from the features you choose. But is its idea useful? We need to test it on aliens it has never seen.'}</Captain><div className="lab-stage-stamp"><span><Icon name="lab" size={20}/></span><div><small>{finalMission ? 'FINAL FIELD MISSION' : 'RESEARCH PROTOCOL'}</small><b>{finalMission ? 'Chief Scientist' : 'Model Lab'}</b></div></div></div>
-    <div className="lab-workflow"><div className={`workflow-step ${!model ? 'is-current' : 'is-done'}`}><span>{model ? <Icon name="check" size={15}/> : '01'}</span><div><b>Choose & train</b><small>Build a model</small></div></div><i className="workflow-link"/><div className={`workflow-step ${model && testedCount < 3 ? 'is-current' : testedCount >= 3 ? 'is-done' : ''}`}><span>{testedCount >= 3 ? <Icon name="check" size={15}/> : '02'}</span><div><b>Test</b><small>Try unseen aliens</small></div></div><i className="workflow-link"/><div className={`workflow-step ${previousModel && testedCount >= 3 ? 'is-current' : readyForCompletion ? 'is-done' : ''}`}><span>{previousModel && testedCount >= 3 ? <Icon name="check" size={15}/> : '03'}</span><div><b>Improve</b><small>Try again</small></div></div></div>
-    <div className="lab-grid">
-      <section className="model-console panel-card">
-        <div className="panel-card-header"><div><span className="section-kicker">01 / MODEL SETTINGS</span><h2>Teach the computer</h2></div><span className="console-led"><i/> READY</span></div>
-        <p className="panel-lede">Choose what the computer should pay attention to. Changing the features can change its groups.</p>
-        <div className="settings-label"><b>Which features matter?</b><span>{features.length} selected</span></div>
-        <div className="feature-toggle-grid">{FEATURE_KEYS.map((feature) => <button key={feature} className={`feature-toggle ${features.includes(feature) ? 'is-selected' : ''}`} onClick={() => toggleFeature(feature)}><span className={`toggle-feature-icon toggle-feature-icon--${feature}`}>{feature === 'color' ? <i/> : feature === 'shape' ? <Icon name="cluster" size={17}/> : feature === 'eyes' ? <FeatureGlyph feature="eyes"/> : feature === 'wings' ? <FeatureGlyph feature="wings"/> : <Icon name="spark" size={16}/>}</span><span><b>{FEATURE_META[feature].label}</b><small>{features.includes(feature) ? 'Included' : 'Not included'}</small></span><span className="toggle-check">{features.includes(feature) && <Icon name="check" size={13}/>}</span></button>)}</div>
-        <div className="settings-divider"/>
-        <div className="settings-label"><b>How many groups?</b><span>Choose 2 or 3</span></div>
-        <div className="cluster-count-picker">{[2, 3].map((value) => <button key={value} className={`cluster-count-option ${k === value ? 'is-selected' : ''}`} onClick={() => { setK(value); setReportSent(false); setFeedback(`${value} groups selected. Train again when you are ready to try this setting.`); }}><ClusterSwatch index={value - 1}/><span><b>{value} groups</b><small>{value === 2 ? 'Two larger patterns' : 'More, smaller patterns'}</small></span><span className="radio-dot">{k === value && <i/>}</span></button>)}</div>
-        <div className="training-data-fold"><button className="fold-toggle" onClick={() => setShowTrainingSet(!showTrainingSet)}><span><Icon name="book" size={16}/> Training collection <b>{trainingSet.length} aliens</b></span><Icon name={showTrainingSet ? 'close' : 'arrow'} size={16}/></button>{showTrainingSet && <div className="training-mini-grid">{trainingSet.map((alien) => <div key={alien.id} title={alien.name}><Alien alien={alien} size="xs" showName={false}/><small>{alien.name}</small></div>)}</div>}<p>These aliens help form the groups. The test collection below stays separate.</p></div>
-        {hasChangedSettings && <div className="pending-settings"><Icon name="info" size={16}/><span>Settings changed. Train again to use these choices. Your current model still uses {model.features.length} features.</span></div>}
-        <button className="button button--train" onClick={train} disabled={!canTrain || features.length < 2}><span className="train-button-icon"><Icon name={model ? 'refresh' : 'lab'} size={19}/></span><span><b>{model ? 'Train an improved model' : 'Train my model'}</b><small>{!model ? 'Build groups from the selected features' : testedCount < 3 ? `Test ${3 - testedCount} more alien${3 - testedCount === 1 ? '' : 's'} before retraining` : 'Keep the same test aliens for a fair comparison'}</small></span><Icon name="arrow" size={18}/></button>
-        {model && <div className="model-meta"><span><i/> MODEL VERSION {modelVersion}</span><span>{model.iterations} learning rounds</span><span>REPRODUCIBLE RUN</span></div>}
-      </section>
+  const untested = testSet.findIndex((alien) => !testResults[alien.id]);
+  const progress = `${modelVersion}-${testedCount}-${guess !== null}-${hasChangedSettings}-${reportSent}`;
+  const aliensWord = remaining === 1 ? 'alien' : 'aliens';
+  let help;
+  if (readyForCompletion) help = { progress, text: `You did it! Press “${finalMission ? 'Finish expedition' : 'Unlock the last world'}”.`, target: '[data-help="next"]' };
+  else if (!model) help = { progress, text: 'First teach the computer. Keep at least two features ticked, then press “Train my model”.', more: 'The features already ticked are a good place to start. Just press the Train button.', target: '[data-help="train"]' };
+  else if (remaining > 0 && testResults[testAlien.id]) help = { progress, text: `${testAlien.name} is tested. Choose another alien that says “Not tested yet”. ${remaining} more to go.`, target: `[data-help="specimen-${untested}"]` };
+  else if (remaining > 0 && guess === null) help = { progress, text: `Which group is ${testAlien.name} most like? Pick a group. ${remaining} ${aliensWord} left to test.`, more: `Compare ${testAlien.name}’s features with each “Group pattern”. Pick the group with the most matches. Any guess is fine!`, target: '[data-help="guess"]' };
+  else if (remaining > 0) help = { progress, text: 'Great guess! Now press “Ask the computer”.', target: '[data-help="ask"]' };
+  else if (!previousModel && !hasChangedSettings) help = { progress, text: 'Now try to improve the model. Change something: tick or untick a feature, or choose a different number of groups.', more: `For example, try ${model.k === 3 ? '2 groups' : '3 groups'} and see what changes.`, target: '[data-help="settings"]' };
+  else if (!previousModel) help = { progress, text: 'You changed the settings. Press “Train an improved model”.', target: '[data-help="train"]' };
+  else help = { progress, text: 'Choose the sentence that fits your experiment, then press “Send field report”.', target: '[data-help="report"]' };
+  const villageCount = model ? model.k : k;
+  const villagePos = (index) => (tall
+    ? [villageCount === 3 && index === 2 ? 0 : index % 2 ? 2.6 : -2.6, villageCount === 3 && index === 2 ? -1.4 : -7.4]
+    : [row(villageCount, villageCount === 3 ? 6 : 7, index), -3.2]);
+  const padPos = tall ? [0, 6.4] : [0, 3.8];
+  const inVillage = (index, place) => grid(place, 4, tall ? 0.95 : 1.4, tall ? 0.95 : 1.35, villagePos(index)[0], villagePos(index)[1] + 0.9);
+  const guests = testSet.filter((a) => testResults[a.id]);
+  const trained = trainingSet.map((alien, index) => {
+    let spot = tall ? grid(index, 4, 1.8, 1.6, 0, 0) : grid(index, 6, 2.2, 1.7, 0, -1.8);
+    if (model) spot = inVillage(model.assignments[index], model.members[model.assignments[index]].indexOf(alien));
+    return { alien, spot };
+  });
+  const arrivals = guests.map((alien) => {
+    const home = testResults[alien.id].cluster;
+    const place = model.members[home].length + guests.filter((a) => testResults[a.id].cluster === home).indexOf(alien);
+    return { alien, spot: inVillage(home, place), tag: `${alien.name} ✓`, selected: alien.id === testAlien.id };
+  });
+  const waiting = testResults[testAlien.id] ? [] : [{ alien: testAlien, spot: padPos, tag: `★ ${testAlien.name}`, example: true }];
+  const zones = Array.from({ length: villageCount }, (_, index) => ({
+    key: index === 0 ? 'guess' : `village-${index}`, kind: 'camp', pos: villagePos(index), color: groupPaint[index], lit: !!model,
+    label: model ? `Group ${index + 1}` : null,
+    detail: model && model.features.map((f) => prettyValue(f, model.modes[index][f])).join(' · '),
+    active: guess === index,
+    onSelect: model && !newPrediction ? () => setGuess(index) : undefined,
+  }));
+  const verdict = newPrediction && matchMessage(newPrediction.distance, model.features.length);
 
-      <section className="model-output panel-card">
-        <div className="panel-card-header"><div><span className="section-kicker">02 / WHAT THE MODEL FOUND</span><h2>{model ? 'Your computer’s groups' : 'Waiting for your model'}</h2></div><span className={`model-status ${model ? 'model-status--trained' : ''}`}><i/>{model ? 'TRAINED' : 'NOT TRAINED'}</span></div>
-        {!model ? <div className="model-empty-state"><div className="computer-illustration"><div className="computer-screen"><span/><span/><span/><div className="computer-face"><i/><i/><b/></div></div><div className="computer-neck"/><div className="computer-foot"/><div className="computer-spark computer-spark--one">✦</div><div className="computer-spark computer-spark--two">✧</div></div><h3>Ready to find a pattern?</h3><p>Choose your features on the left, then press <b>Train my model</b>. The aliens will move into groups based on your choices.</p><div className="empty-state-tips"><span><Icon name="check" size={14}/> You choose the features</span><span><Icon name="check" size={14}/> Your settings change the result</span></div></div> : <>
-          <div className="model-summary-row"><div><span>FEATURES USED</span><b>{model.features.length}</b><small>{model.features.map((f) => FEATURE_META[f].short).join(' · ')}</small></div><div><span>GROUPS MADE</span><b>{model.k}</b><small>from {trainingSet.length} training aliens</small></div><div><span>TRAINING ROUNDS</span><b>{model.iterations}</b><small>repeatable process</small></div></div>
-          <div className="model-clusters">{clusterMembers.map((members, i) => <div key={i} className="model-cluster-card" style={{ '--cluster-color': groupPaint[i] }}><div className="model-cluster-head"><ClusterSwatch index={i}/><div><b>Group {i + 1}</b><small>{members.length} {members.length === 1 ? 'alien' : 'aliens'}</small></div><span className="cluster-count-pill">{members.length}</span></div><div className="model-cluster-aliens">{members.slice(0, 5).map((alien) => <span key={alien.id} title={alien.name}><Alien alien={alien} size="xs" showName={false}/></span>)}{members.length > 5 && <span className="more-aliens">+{members.length - 5}</span>}</div><div className="cluster-pattern"><small>GROUP PATTERN</small><div>{model.features.map((feature) => <span key={feature}>{FEATURE_META[feature].short}: <b>{prettyValue(feature, model.modes[i][feature])}</b></span>)}</div></div></div>)}</div>
-          <button className="fold-toggle fold-toggle--why" onClick={() => setShowWhy(!showWhy)}><span><Icon name="info" size={16}/> How did it decide?</span><Icon name={showWhy ? 'close' : 'arrow'} size={16}/></button>{showWhy && <div className="algorithm-note"><b>Inside the model</b><p>The computer compares each alien with each group’s typical features. It puts the alien in the closest group, updates each group’s most common feature values, then repeats. It only uses the features you selected.</p><p>It does not know the “correct” tribe. You decide if the pattern is useful.</p></div>}
-        </>}
-      </section>
+  return <MissionShell stage={STAGES[finalMission ? 4 : 3]} onMap={() => window.dispatchEvent(new CustomEvent('cg-map'))} help={help}>
+    <div className="lab-world">
+      <Stage label={finalMission ? 'The last world' : 'The ship computer’s landing field'} creatures={[...trained, ...arrivals, ...waiting]} zones={zones} pad={padPos} ground={finalMission ? '#7a6348' : '#3f6699'} frame={tall ? { x: 3.8, far: -9, near: 8.2 } : { x: 8, far: -5, near: 5 }} tall={tall} still={still} art={flatArt}>
+        <Speech goal={`${shownCount}/${needed}`} goalLabel="late arrivals housed">{!model
+          ? (finalMission ? <>This world is <strong>yours</strong>. Choose what the computer should notice, then train it.</> : <>Too many to sort by hand! Choose what the computer should notice, then press <strong>Train</strong>.</>)
+          : newPrediction ? <>The computer sent <strong>{testAlien.name}</strong> to <strong>Group {testCluster + 1}</strong>. Pick the next late arrival.</>
+            : <><strong>★ {testAlien.name}</strong> has just landed. Tap the village you think it belongs to, then ask the computer.</>}</Speech>
+        <div className="nova-bottom"><p className="nova-feedback" aria-live="polite">{feedback}</p></div>
+      </Stage>
+
+      <aside className="lab-panel" aria-label="Ship computer">
+        <h2>1 · Teach the computer</h2>
+        <div className="nova-controls" data-help="settings">{FEATURE_KEYS.map((feature) => <button key={feature} className={`nova-chip ${features.includes(feature) ? 'is-on' : ''}`} aria-pressed={features.includes(feature)} onClick={() => toggleFeature(feature)}>{FEATURE_META[feature].label}</button>)}</div>
+        <div className="nova-controls">{[2, 3].map((value) => <button key={value} className={`nova-chip cluster-count-option ${k === value ? 'is-on is-selected' : ''}`} aria-pressed={k === value} onClick={() => { setK(value); setReportSent(false); setFeedback(`${value} groups selected. Train again when you are ready to try this setting.`); }}>{value} groups</button>)}</div>
+        {hasChangedSettings && <p className="lab-note">Settings changed. Train again to use them.</p>}
+        <button data-help="train" className="button button--primary button--wide" onClick={train} disabled={!canTrain || features.length < 2}>{model ? 'Train an improved model' : 'Train my model'}</button>
+        {model && !canTrain && <p className="lab-note">House {remaining} more {aliensWord} before retraining.</p>}
+
+        <h2>2 · Late arrivals</h2>
+        <div className="nova-controls">{testSet.map((alien, index) => <button key={alien.id} data-help={`specimen-${index}`} className={`nova-chip ${testIndex === index ? 'is-on' : ''}`} onClick={() => goToTest(index)}>{testResults[alien.id] ? '✓ ' : ''}{alien.name}</button>)}</div>
+        <ul className="lab-facts">{(model ? model.features : FEATURE_KEYS).map((feature) => <li key={feature}><small>{FEATURE_META[feature].short}</small><b>{prettyValue(feature, featureValue(testAlien, feature))}</b></li>)}</ul>
+        {!newPrediction && <button data-help="ask" className="button button--outline button--wide" onClick={askModel} disabled={!model || guess === null}>{guess === null ? 'Tap a village to guess' : `My guess: Group ${guess + 1}. Ask the computer`}</button>}
+        {newPrediction && <div className={`lab-result lab-result--${verdict.tone}`}><b>{verdict.title}</b><p>You said Group {newPrediction.guess + 1}, the computer said Group {testCluster + 1}. {newPrediction.distance} of {model.features.length} features differ.{oldPrediction ? ` The last model said Group ${oldPrediction.cluster + 1}; group numbers can change.` : ''}</p></div>}
+
+        {model && <button className="text-button" onClick={() => setShowWhy(!showWhy)}>{showWhy ? 'Hide' : 'How did it decide?'}</button>}
+        {showWhy && model && <p className="lab-note">It compares each creature with each village’s usual features, moves it to the closest one, updates the village, and repeats. It only uses the features you chose. It does not know a “correct” answer.</p>}
+
+        {finalMission && previousModel && testedCount >= needed && <div className="lab-report" data-help="report"><h2>3 · Field report</h2>{reportOptions.map(([key, label]) => <button key={key} className={`nova-chip ${reportChoice === key ? 'is-on' : ''}`} aria-pressed={reportChoice === key} onClick={() => { setReportChoice(key); setReportSent(false); }}>{label}</button>)}{reportSent ? <p className="lab-note">✓ Field report sent to the Science Council.</p> : <button className="button button--primary button--wide" onClick={() => setReportSent(true)}>Send field report</button>}</div>}
+        {readyForCompletion && <button data-help="next" className="button button--primary button--wide" onClick={() => onComplete(finalMission ? 5 : 4)}>{finalMission ? 'Finish expedition' : 'Unlock the last world'} <Icon name="arrow"/></button>}
+      </aside>
     </div>
-
-    <section className="test-bench panel-card">
-      <div className="test-bench-top"><div><span className="section-kicker">03 / THE UNSEEN TEST COLLECTION</span><h2>Meet an alien the model has never seen.</h2><p>These specimens were kept out of training. Guess first, ask the computer, then compare the clues.</p></div><div className="test-count-badge"><span><Icon name="scan" size={19}/></span><div><b>{testedCount}/{Math.min(3, testSet.length)}</b><small>tested with this model</small></div></div></div>
-      <div className="test-bench-content">
-        <div className="test-specimen-list">{testSet.map((alien, index) => <button key={alien.id} className={`test-specimen-tab ${testIndex === index ? 'is-active' : ''} ${testResults[alien.id] ? 'is-tested' : ''}`} onClick={() => goToTest(index)}><span className="test-tab-alien"><Alien alien={alien} size="xs" showName={false}/></span><span><b>{alien.name}</b><small>{testResults[alien.id] ? `Placed in Group ${testResults[alien.id].cluster + 1}` : 'Not tested yet'}</small></span><span className="test-tab-status">{testResults[alien.id] ? <Icon name="check" size={14}/> : <Icon name="arrow" size={14}/>}</span></button>)}</div>
-        <div className="test-specimen-card">
-          <div className="unseen-ribbon"><Icon name="spark" size={13}/> UNSEEN BY MODEL</div>
-          <div className="test-alien-focus"><div className="test-orbit-ring"/><Alien alien={testAlien} size="hero" showName={false}/><div className="specimen-id">SPECIMEN {String(testIndex + 1).padStart(2, '0')}</div></div>
-          <div className="test-focus-name"><span className="section-kicker">NEW SPECIMEN</span><h3>{testAlien.name}</h3><p>Make your own prediction before asking the computer.</p></div>
-          <div className="test-feature-chips">{model ? model.features.map((feature) => <span key={feature}><small>{FEATURE_META[feature].short}</small><b>{prettyValue(feature, featureValue(testAlien, feature))}</b></span>) : <span className="no-model-hint">Train a model to inspect the features it uses.</span>}</div>
-        </div>
-        <div className="test-prediction-panel">
-          <div className="prediction-step-title"><span>YOUR TURN</span><h3>Which group do you predict?</h3><p>Choose a group. It’s a prediction, not a test score.</p></div>
-          {model ? <div className="guess-options">{model.modes.map((_, i) => <button key={i} className={`guess-option ${guess === i ? 'is-selected' : ''}`} onClick={() => setGuess(i)}><ClusterSwatch index={i}/><span>Group {i + 1}</span><span className="radio-dot">{guess === i && <i/>}</span></button>)}</div> : <div className="locked-explainer"><Icon name="lock"/><span>Train the model first to see its groups.</span></div>}
-          <button className="button button--ask" onClick={askModel} disabled={!model || guess === null}><span><Icon name="lab" size={18}/></span> Ask the computer <Icon name="arrow" size={16}/></button>
-          {newPrediction && <div className="prediction-result"><div className="prediction-result-head"><span className="result-computer-icon"><Icon name="lab" size={17}/></span><div><small>COMPUTER’S PREDICTION</small><b>Group {testCluster + 1}</b></div><ClusterSwatch index={testCluster}/></div><div className={`match-verdict match-verdict--${matchMessage(newPrediction.distance, model.features.length).tone}`}><b>{matchMessage(newPrediction.distance, model.features.length).title}</b><p>{matchMessage(newPrediction.distance, model.features.length).detail}</p></div><div className="comparison-lines"><div><span>Your guess</span><b>Group {guess + 1}</b></div><div><span>Computer’s guess</span><b>Group {testCluster + 1}</b></div><div><span>Features that differ</span><b>{newPrediction.distance} of {model.features.length}</b></div></div>{guess === testCluster ? <p className="prediction-reaction reaction-good"><Icon name="check" size={15}/> You and the computer made the same prediction.</p> : <p className="prediction-reaction"><Icon name="info" size={15}/> Different predictions! Compare the features — neither guess is a mark.</p>}{oldPrediction && <div className="old-model-note"><b>Last model:</b> this alien was placed in Group {oldPrediction.cluster + 1}. Group numbers can change when the model is retrained.</div>}</div>}
-          {!newPrediction && model && <div className="prediction-nudge"><Icon name="spark" size={15}/> Look at the group patterns in the panel above before choosing.</div>}
-        </div>
-      </div>
-      {previousModel && <div className="model-comparison"><div className="comparison-title"><span className="comparison-icon"><Icon name="refresh" size={17}/></span><div><span className="section-kicker">MODEL EXPERIMENT</span><h3>Before and after</h3></div><span className="comparison-version">V{modelVersion - 1} <Icon name="arrow" size={13}/> V{modelVersion}</span></div><div className="before-after-grid"><div><span className="before-after-label">PREVIOUS MODEL</span><b>{previousModel.k} groups · {previousModel.features.length} features</b><small>{previousModel.features.map((f) => FEATURE_META[f].short).join(', ')}</small></div><div><span className="before-after-label">CURRENT MODEL</span><b>{model.k} groups · {model.features.length} features</b><small>{model.features.map((f) => FEATURE_META[f].short).join(', ')}</small></div><div className="before-after-note"><Icon name="info" size={16}/><p>Check the same unseen aliens with both versions. A new grouping is not automatically better — ask whether its features are useful for your goal.</p></div></div><div className="comparison-table">{testSet.map((alien) => {const old=previousTestResults[alien.id]; const now=testResults[alien.id]; return <div className="comparison-row" key={alien.id}><span>{alien.name}</span><b>{old ? `Group ${old.cluster + 1}` : 'Not checked'}</b><Icon name="arrow" size={14}/><b>{now ? `Group ${now.cluster + 1}` : 'Not checked yet'}</b><span className="comparison-row-status">{now ? <Icon name="check" size={13}/> : '—'}</span></div>; })}</div></div>}
-      <div className="lab-feedback"><span><Icon name="spark" size={17}/></span><p>{feedback}</p>{testedCount >= 3 && !previousModel && <b className="feedback-ready">READY TO IMPROVE</b>}</div>
-      {finalMission && previousModel && testedCount >= 3 && <div className="field-report-card"><div className="report-heading"><span className="report-icon"><Icon name="book"/></span><div><span className="section-kicker">FINAL MISSION · FIELD REPORT</span><h3>What did your experiment teach you?</h3></div></div><p>Tell the Science Council how you tested and improved your model. There is no one perfect grouping.</p><div className="field-report-options">{reportOptions.map(([key, label]) => <button key={key} className={`field-report-option ${reportChoice === key ? 'is-selected' : ''}`} onClick={() => { setReportChoice(key); setReportSent(false); }}><span className="reason-radio">{reportChoice === key && <i/>}</span>{label}</button>)}</div>{reportSent ? <div className="report-sent-note"><Icon name="check" size={17}/> Field report ready. Chief Scientist, your expedition is complete!</div> : <button className="button button--primary" onClick={() => setReportSent(true)}>Send field report <Icon name="arrow"/></button>}</div>}
-      <div className="mission-footer lab-footer"><div className="footer-progress"><span>MODEL TESTING</span><div className="tiny-track"><i style={{ width: `${testedCount / Math.min(3, testSet.length) * 100}%` }}/></div><b>{testedCount}/{Math.min(3, testSet.length)} test aliens</b></div><span className="footer-hint">{!model ? 'Your model is waiting to be trained.' : !previousModel ? `Test ${Math.min(3, testSet.length) - testedCount} unseen aliens, then change your settings and retrain.` : `Test ${Math.min(3, testSet.length) - testedCount} aliens with the new model${finalMission && !reportSent ? ', then send your field report' : '.'}`}</span>{readyForCompletion && <button className="button button--primary" onClick={() => onComplete(finalMission ? 5 : 4)}>{finalMission ? 'Finish expedition' : 'Unlock Galaxy Mapper'} <Icon name="arrow"/></button>}</div>
-    </section>
   </MissionShell>;
 }
 
 function RewardScene({ stageId, onContinue }) {
   const rewardData = {
-    1: { badge: 'Feature Finder', title: 'First contact complete!', body: 'You scanned the locals and spotted a shared feature. Your Alien Field Guide is ready.', next: 'Cargo chaos awaits at Tidy-9.', accent: 'mint', reward: 'FIELD GUIDE UNLOCKED' },
-    2: { badge: 'Cargo Captain', title: 'Every crate, in place!', body: 'You sorted the same aliens by more than one rule. You discovered that the way we group things depends on the rule we choose.', next: 'A mysterious population is waiting on Planet Mosaic.', accent: 'orange', reward: 'CARGO BAY CLEARED' },
-    3: { badge: 'Pattern Finder', title: 'A pattern of your own!', body: 'You created groups without being given their names. Your discovery is one possible way to make sense of the galaxy.', next: 'The ship computer is waiting in the Galaxy Lab.', accent: 'pink', reward: 'PATTERN FINDER BADGE' },
-    4: { badge: 'Model Tester', title: 'You challenged the computer!', body: 'You trained a model, tested unseen aliens, changed the settings and tried again. That is how scientists learn what a model can do.', next: 'The Science Council has one final mission for you.', accent: 'blue', reward: 'GALAXY MAPPER UNLOCKED' },
+    1: { badge: 'Feature Finder', title: 'First contact complete!', body: 'The campfires of Planet Nova are burning again. You reunited three families by spotting a shared feature: body shape.', next: 'The storm threw more creatures into the cargo bays of Tidy-9.', accent: 'mint', reward: 'FIELD GUIDE UNLOCKED' },
+    2: { badge: 'Cargo Captain', title: 'Every crate, in place!', body: 'The gates of Tidy-9 are glowing. You sorted the same creatures by two rules, and saw that the groups depend on the rule we choose.', next: 'Planet Mosaic has lost all its village records.', accent: 'orange', reward: 'SORTING GATES OPEN' },
+    3: { badge: 'Pattern Finder', title: 'A pattern of your own!', body: 'Mosaic has villages again. You found groups without being told their names. That is clustering.', next: 'There are too many left to do by hand. Wake the ship computer.', accent: 'pink', reward: 'PATTERN FINDER BADGE' },
+    4: { badge: 'Model Tester', title: 'You challenged the computer!', body: 'You trained a model, tested unseen aliens, changed the settings and tried again. That is how scientists learn what a model can do.', next: 'The Science Council has one final mission for you.', accent: 'blue', reward: 'LAST WORLD UNLOCKED' },
     5: { badge: 'Chief Galaxy Scientist', title: 'The galaxy is full of patterns!', body: 'You led the experiment from features to clustering, tested your model on unseen aliens, and prepared a field report for the Science Council.', next: 'Your achievement certificate is ready.', accent: 'gold', reward: 'EXPEDITION COMPLETE' },
   };
   const stage = STAGES[stageId - 1];
@@ -588,7 +695,7 @@ function RewardScene({ stageId, onContinue }) {
     <div className="reward-top"><div className="agency-stamp"><span className="stamp-dot"/><span>GALACTIC DISCOVERY AGENCY</span><b>MISSION DEBRIEF / 0{stageId}</b></div><span className="reward-top-status"><Icon name="check" size={14}/> MISSION COMPLETE</span></div>
     <div className={`reward-scene reward-scene--${reward.accent}`}>
       <div className="reward-spark reward-spark--one">✦</div><div className="reward-spark reward-spark--two">✧</div><div className="reward-spark reward-spark--three">✦</div>
-      <div className="reward-badge-wrap"><div className="reward-orbit reward-orbit--one"/><div className="reward-orbit reward-orbit--two"/><div className="reward-medal"><div><Icon name={stage.icon} size={42}/></div><span className="medal-shine"/></div><div className="reward-mini-alien reward-mini-alien--left"><Alien alien={ALIENS[(stageId * 3) % ALIENS.length]} size="hero" showName={false}/></div><div className="reward-mini-alien reward-mini-alien--right"><Alien alien={ALIENS[(stageId * 7 + 2) % ALIENS.length]} size="hero" showName={false}/></div></div>
+      <div className="reward-badge-wrap"><PlanetView focus={stageId - 1} mood="home" label={`Planet ${stage.planet}, with its creature family back together`} fallback={<PlanetArt index={stageId - 1}/>}/><div className="reward-medal"><div><Icon name={stage.icon} size={34}/></div><span className="medal-shine"/></div></div>
       <div className="reward-copy"><span className="reward-kicker"><Icon name="spark" size={14}/> {reward.reward}</span><h1>{reward.title}</h1><p>{reward.body}</p><div className="reward-badge-name"><span><Icon name="star" size={16}/></span><div><small>NEW ACHIEVEMENT</small><b>{reward.badge}</b></div><Icon name="check" size={19}/></div><div className="reward-next"><span>NEXT TRANSMISSION</span><b>{reward.next}</b></div><button className="button button--primary button--hero" onClick={() => { playSound('complete'); onContinue(); }}>{stageId === 5 ? 'Receive my certificate' : 'Return to galaxy map'} <Icon name="arrow" size={19}/></button></div>
     </div>
     <div className="reward-bottom"><span>CAPTAIN NOVA <i>✦</i> VERY GOOD WORK, EXPLORER</span><span>THE GALAXY IS STILL FULL OF MYSTERIES</span></div>
@@ -600,8 +707,8 @@ function Finale({ completed, onMap, onReset }) {
   return <div className="finale-screen">
     <div className="finale-top"><div className="agency-stamp"><span className="stamp-dot"/><span>GALACTIC DISCOVERY AGENCY</span><b>MISSION ARCHIVE / 05</b></div><button className="utility-button" onClick={onMap}><Icon name="back"/> Galaxy map</button></div>
     <div className="finale-confetti finale-confetti--one">✦</div><div className="finale-confetti finale-confetti--two">✧</div><div className="finale-confetti finale-confetti--three">✦</div><div className="finale-confetti finale-confetti--four">✧</div>
-    <div className="finale-hero"><div className="finale-medal"><div className="medal-ring"><Icon name="star" size={49}/></div><span className="medal-ribbon medal-ribbon--left"/><span className="medal-ribbon medal-ribbon--right"/></div><div className="eyebrow"><span className="eyebrow-line"/> EXPEDITION COMPLETE</div><h1>You found a universe<br/>of <em>patterns.</em></h1><p>You explored, grouped, tested, and tried again. That is what real scientists do.</p><div className="finale-ships"><SpaceShip large/><span className="finale-alien finale-alien--one"><Alien alien={ALIENS[3]} size="hero" showName={false}/></span><span className="finale-alien finale-alien--two"><Alien alien={ALIENS[18]} size="hero" showName={false}/></span></div></div>
-    <section className="certificate-card"><div className="certificate-border"><div className="certificate-topline"><span>GDA • FIELD DIVISION 07</span><span>OFFICIAL DISCOVERY RECORD</span></div><div className="certificate-star"><Icon name="star" size={23}/></div><span className="certificate-kicker">CERTIFICATE OF GALACTIC DISCOVERY</span><h2>Chief Galaxy Scientist</h2><p className="certificate-small">Proudly awarded to</p><input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name on certificate" maxLength={36}/><p className="certificate-description">For showing curiosity, finding patterns, testing ideas, and improving a model with care.</p><div className="certificate-skills">{['FEATURE FINDER','PATTERN SPOTTER','MODEL TESTER'].map((label,i)=><span key={label}><i><Icon name={i===0?'scan':i===1?'cluster':'lab'} size={16}/></i>{label}</span>)}</div><div className="certificate-footer"><span>CLUSTER GALAXY</span><span>5 MISSIONS • 1 BIG DISCOVERY</span><span>CAPTAIN NOVA <b>✦</b></span></div></div><div className="certificate-actions"><button className="button button--primary" onClick={() => window.print()}><Icon name="book"/> Print certificate</button><button className="button button--outline" onClick={onMap}>Explore the galaxy again</button></div></section>
+    <div className="finale-hero"><div className="finale-medal"><div className="medal-ring"><Icon name="star" size={49}/></div><span className="medal-ribbon medal-ribbon--left"/><span className="medal-ribbon medal-ribbon--right"/></div><div className="eyebrow"><span className="eyebrow-line"/> EXPEDITION COMPLETE</div><h1>You found a universe<br/>of <em>patterns.</em></h1><p>You explored, grouped, tested, and tried again. That is what real scientists do.</p><div className="finale-worlds"><PlanetView label="All five worlds, back in order" fallback={<SpaceShip large/>}/></div></div>
+    <section className="certificate-card"><div className="certificate-border"><div className="certificate-topline"><span>GDA • FIELD DIVISION 07</span><span>OFFICIAL DISCOVERY RECORD</span></div><div className="certificate-star"><Icon name="star" size={23}/></div><span className="certificate-kicker">CERTIFICATE OF GALACTIC DISCOVERY</span><h2>Chief Galaxy Scientist</h2><p className="certificate-small">Proudly awarded to</p><input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name on certificate" maxLength={36}/><p className="certificate-description">For showing curiosity, finding patterns, testing ideas, and improving a model with care.</p><div className="certificate-skills">{['FEATURE FINDER','PATTERN SPOTTER','MODEL TESTER'].map((label,i)=><span key={label}><i><Icon name={i===0?'scan':i===1?'cluster':'lab'} size={16}/></i>{label}</span>)}</div><div className="certificate-footer"><span>CLUSTER GALAXY</span><span>5 MISSIONS • 1 BIG DISCOVERY</span><span>CAPTAIN NOVA <b>✦</b></span></div><div className="certificate-signature">© Turing Education</div></div><div className="certificate-actions"><button className="button button--primary" onClick={() => window.print()}><Icon name="book"/> Print certificate</button><button className="button button--outline" onClick={onMap}>Explore the galaxy again</button></div></section>
     <section className="recap-section"><div className="eyebrow"><span className="eyebrow-line"/> YOUR SCIENCE RECAP</div><h2>Five things you now know.</h2><div className="recap-grid">{[
       ['01','Features','Details help us describe things.'],['02','Similarity','Things can share some features but differ in others.'],['03','Clustering','A model can discover groups without group names.'],['04','Testing','Try a model on examples it did not train on.'],['05','Improving','Change the features and check what happens.'],
     ].map(([num,title,desc])=><div className="recap-card" key={num}><span>{num}</span><b>{title}</b><p>{desc}</p></div>)}</div></section>
@@ -610,12 +717,12 @@ function Finale({ completed, onMap, onReset }) {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState('intro');
+  const [completed, setCompleted] = useState(loadCompleted);
+  const [screen, setScreen] = useState(() => (completed.length === 5 ? 'final' : 'intro'));
   const [currentStage, setCurrentStage] = useState(1);
-  const [completed, setCompleted] = useState([]);
   const [modal, setModal] = useState(null);
   const [muted, setMuted] = useState(true);
-  const [hasSave, setHasSave] = useState(false);
+  const [hasSave, setHasSave] = useState(() => completed.length > 0);
   const [pendingRewardId, setPendingRewardId] = useState(null);
 
   useEffect(() => {
@@ -623,15 +730,6 @@ export default function App() {
   }, [muted]);
 
   useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-      if (stored && Array.isArray(stored.completed)) {
-        const cleaned = stored.completed.filter((n) => Number.isInteger(n) && n >= 1 && n <= 5);
-        setCompleted([...new Set(cleaned)]);
-        setHasSave(cleaned.length > 0);
-        if (cleaned.length === 5) setScreen('final');
-      }
-    } catch { /* local progress is optional; the game still works without it */ }
     const mapListener = () => setScreen('map');
     window.addEventListener('cg-map', mapListener);
     return () => window.removeEventListener('cg-map', mapListener);
@@ -641,6 +739,8 @@ export default function App() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ completed, updatedAt: new Date().toISOString() })); } catch { /* private browsing may block local storage */ }
     if (completed.length) setHasSave(true);
   }, [completed]);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [screen, currentStage]);
 
   const launchStage = (stageId) => {
     if (stageId > 1 && !completed.includes(stageId - 1)) return;
@@ -664,11 +764,12 @@ export default function App() {
   };
   const goMap = () => { setScreen('map'); setModal(null); };
 
-  return <div className="app-shell">
+  return <MissionContext.Provider value={{ completedCount: completed.length, modalOpen: !!modal, openTeacherNote: () => setModal('teacher') }}><div className="app-shell">
     <div className="ambient-stars ambient-stars--one"/><div className="ambient-stars ambient-stars--two"/><div className="ambient-glow ambient-glow--left"/><div className="ambient-glow ambient-glow--right"/>
-    {screen === 'intro' ? <Intro hasSave={hasSave} onStart={() => { setCurrentStage(1); setScreen('map'); }} onContinue={() => setScreen('map')}/> : screen === 'map' ? <><TopBar onMap={goMap} onHelp={() => setModal('guide')} onLearn={() => setModal('learn')} muted={muted} setMuted={setMuted} completedCount={completed.length}/><GalaxyMap completed={completed} onLaunch={launchStage} onReset={resetProgress}/></> : screen === 'final' ? <Finale completed={completed} onMap={goMap} onReset={resetProgress}/> : screen === 'reward' ? null : <><TopBar onMap={goMap} onHelp={() => setModal('guide')} onLearn={() => setModal('learn')} muted={muted} setMuted={setMuted} activeStage={currentStage} completedCount={completed.length}/>{currentStage === 1 ? <MissionOne key="stage-1" onComplete={completeStage}/> : currentStage === 2 ? <MissionTwo key="stage-2" onComplete={completeStage}/> : currentStage === 3 ? <MissionThree key="stage-3" onComplete={completeStage}/> : currentStage === 4 ? <ModelLab key="stage-4" onComplete={completeStage}/> : <ModelLab key="stage-5" finalMission onComplete={completeStage}/>}</>}
+    {screen === 'intro' ? <Intro hasSave={hasSave} onStart={() => setScreen('map')}/> : screen === 'map' ? <><TopBar onMap={goMap} onHelp={() => setModal('guide')} onLearn={() => setModal('learn')} muted={muted} setMuted={setMuted} completedCount={completed.length}/><GalaxyMap completed={completed} onLaunch={launchStage} onReset={resetProgress}/></> : screen === 'final' ? <Finale completed={completed} onMap={goMap} onReset={resetProgress}/> : screen === 'reward' ? null : <><TopBar onMap={goMap} onHelp={() => setModal('guide')} onLearn={() => setModal('learn')} onTeacher={() => setModal('teacher')} muted={muted} setMuted={setMuted} activeStage={currentStage} completedCount={completed.length}/>{currentStage === 1 ? <MissionOne key="stage-1" onComplete={completeStage}/> : currentStage === 2 ? <MissionTwo key="stage-2" onComplete={completeStage}/> : currentStage === 3 ? <MissionThree key="stage-3" onComplete={completeStage}/> : currentStage === 4 ? <ModelLab key="stage-4" onComplete={completeStage}/> : <ModelLab key="stage-5" finalMission onComplete={completeStage}/>}</>}
     {screen === 'reward' && <RewardScene stageId={pendingRewardId || 1} onContinue={finishReward}/> }
     {modal && <Modal type={modal} stage={currentStage} onClose={() => setModal(null)}/>}
-    <footer className="site-footer"><span>CLUSTER GALAXY <i>✦</i> A LITTLE GAME ABOUT BIG PATTERNS</span><span>YOUR PROGRESS STAYS ON THIS DEVICE</span></footer>
-  </div>;
+    {screen !== 'intro' && <footer className="site-footer"><span>CLUSTER GALAXY <i>✦</i> A LITTLE GAME ABOUT BIG PATTERNS</span><span>YOUR PROGRESS STAYS ON THIS DEVICE</span></footer>}
+    <Signature className="signature-badge"/>
+  </div></MissionContext.Provider>;
 }

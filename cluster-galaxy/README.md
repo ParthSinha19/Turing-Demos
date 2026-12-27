@@ -44,6 +44,10 @@ The training module uses deterministic farthest-first initialisation and a small
 - `src/styles.css` — custom space-adventure design system, responsive layouts, animations and print certificate.
 - `src/data/aliens.js` — stable alien IDs, feature data and level populations.
 - `src/cluster.js` — clustering model and unseen-specimen prediction.
+- `src/world/` — the 3D worlds (three.js). All five missions and the landing page use them; devices without WebGL2 get picture cards in the missions instead.
+- `src/Intro.jsx` — the scrolling story opening and the landing page.
+- `src/data/curriculum.js` — course outcomes and the teacher note for each mission.
+- `src/Signature.jsx` — the “© Turing Education” label shown on every screen.
 - `vite.config.js` — relative base path for static hosting.
 
 ## Progress
