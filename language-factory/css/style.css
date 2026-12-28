@@ -239,3 +239,7 @@ button.tok:hover { transform: translateY(-3px); }
   .map-hint { bottom: 120px; font-size: .9rem; }
   .letter { font-size: 1.3rem; min-width: 18px; }
 }
+
+/* Turing Education badge: sit above the chapter ribbon on the map. */
+body:has(#ribbon) .turing-badge { bottom: 112px; }
+body:has(#ribbon) .map-hint { bottom: 146px; }

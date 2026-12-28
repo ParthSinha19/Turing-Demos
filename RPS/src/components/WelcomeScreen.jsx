@@ -54,6 +54,7 @@ export default function WelcomeScreen({ onStart }) {
             <Icon name="map" size={28} /> Missions
           </button>
         </div>
+        <div data-turing-slot />
       </div>
 
       <div className="order-1 lg:order-2 relative h-[250px] sm:h-[400px] lg:h-[560px]">

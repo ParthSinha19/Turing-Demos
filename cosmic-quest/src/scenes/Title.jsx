@@ -52,7 +52,7 @@ export function TitleUI() {
         <SettingsButtons />
       </div>
       <div className="title-block">
-        <small>TURING EDUCATION PRESENTS</small>
+        <div data-turing-slot="left" />
         <h1>
           COSMIC
           <br />

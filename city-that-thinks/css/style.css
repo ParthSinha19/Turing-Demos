@@ -137,3 +137,6 @@ dialog::backdrop{background:rgba(4,6,20,.7);backdrop-filter:blur(5px)}dialog[ope
   #panel{border-left:0;border-top:1px solid var(--line);min-height:300px}.editor{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}.be-palette{max-height:130px}.legend{display:none}.playbar{flex-wrap:wrap;justify-content:center;width:calc(100% - 20px)}.camctl{grid-template-columns:repeat(3,36px)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.avatar{animation:none}}
+
+/* Keep the map legend above the Turing Education badge. */
+.legend{bottom:40px}

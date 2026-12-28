@@ -61,6 +61,7 @@ export function createScreens(app) {
         <button class="btn" id="how" type="button">❓ How to play</button>
       </div>
       <p style="margin-top:14px;font-size:.9rem;color:var(--ink-soft)">${esc(app.campaign.title)} · 10 chapters · works offline once loaded</p>
+      <div data-turing-slot></div>
     </div>`;
     screen.appendChild(el);
     const m = mascotSay(first ? "Hello, engineer! I'm <b>Bolt</b>. This factory can turn words into meaning, but its machines are broken. Will you help me fix them?" : `Welcome back, <b>${esc(app.save.state.player.name)}</b>! The machines missed you.`, { mood: 'cheer', colour: '#ff9f1c' });

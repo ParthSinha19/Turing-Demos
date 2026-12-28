@@ -56,6 +56,7 @@ function Menu() {
           </Btn>
         )}
       </div>
+      <div data-turing-slot="left" className="text-ink" />
     </div>
   );
 }

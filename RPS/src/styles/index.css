@@ -408,3 +408,6 @@ html[data-calm='true'] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Turing Education badge: sit above the phone tab dock. */
+@media (max-width: 767px) { body .turing-badge { bottom: calc(5rem + env(safe-area-inset-bottom)); } }

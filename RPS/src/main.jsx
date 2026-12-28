@@ -9,6 +9,7 @@ import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import App from './App.jsx';
 import './styles/index.css';
+import './turing-brand.js';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

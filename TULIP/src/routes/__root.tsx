@@ -122,6 +122,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  // Turing Education labels. Browser only, so loaded after hydration.
+  useEffect(() => { void import("../turing-brand.js"); }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

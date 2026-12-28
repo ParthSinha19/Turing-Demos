@@ -511,3 +511,7 @@ textarea.codearea{display:block;width:100%;min-height:260px;font-family:var(--mo
   .rookie .rk-eyes,.rookie-bob{animation:none!important}
 }
 [hidden]{display:none!important}
+
+/* Turing Education badge: clear of the side rail, and above the tab dock on small screens. */
+body .turing-badge{left:auto;right:8px}
+@media (max-width:980px){body .turing-badge{bottom:calc(84px + var(--safe-b))}}

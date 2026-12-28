@@ -323,3 +323,6 @@ small, .opt h3 { font-family: 'Orbitron', sans-serif; text-transform: uppercase;
 .ico { display: inline-block; vertical-align: -0.16em; flex: none; filter: drop-shadow(0 0 4px rgba(111, 227, 255, 0.35)); }
 .btn .ico { filter: none; }
 .tut-icon .ico, .reward-icon .ico { color: var(--hud); filter: drop-shadow(0 0 10px rgba(111, 227, 255, 0.6)); }
+
+/* Turing Education badge: bottom-right, clear of the left-hand panels. */
+body .turing-badge { left: auto; right: 8px; }

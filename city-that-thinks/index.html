@@ -57,11 +57,13 @@
 <dialog id="mapdlg" aria-labelledby="map-title">
   <div class="dlg-head"><h2 id="map-title">Mission map</h2><button class="icon-btn" id="map-close" aria-label="Close mission map">✕</button></div>
   <p class="dlg-sub">CIVIC has malfunctioned. Repair the city one problem at a time. Pick any unlocked mission, then choose a mode at the top.</p>
+  <div data-turing-slot></div>
   <div id="map-body" class="map-body"></div>
   <div class="dlg-foot"><label><input type="checkbox" id="unlock"> Unlock all missions (teachers)</label><button class="btn alt small" id="reset-progress">Reset progress</button></div>
 </dialog>
 <div id="live" class="sr" aria-live="polite"></div>
 <noscript>This game needs JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>
+<script src="js/turing-brand.js"></script>
 </body>
 </html>

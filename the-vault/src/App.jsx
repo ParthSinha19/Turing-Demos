@@ -36,7 +36,7 @@ function Landing({go}){
       <div className="llm-log" role="log" aria-live="polite">{log.map((m,i)=><div key={i} className={'lm '+m.f+(m.err?' err':'')}>{m.t}</div>)}
         {busy&&<div className="lm ai"><span className="dots" aria-label="NOVA is thinking"><i/><i/><i/></span></div>}</div>
       {broke&&<button className="btn big light" onClick={go}>OPEN THE BACKEND →</button>}</main>
-    <form className="llm-form" onSubmit={send}><input value={v} onChange={e=>setV(e.target.value)} placeholder="Message NOVA…" aria-label="Message NOVA" disabled={broke} maxLength={200} autoComplete="off"/><button className="btn light" disabled={broke||busy||!v.trim()}>Send</button></form></div>);
+    <form className="llm-form" onSubmit={send}><input value={v} onChange={e=>setV(e.target.value)} placeholder="Message NOVA…" aria-label="Message NOVA" disabled={broke} maxLength={200} autoComplete="off"/><button className="btn light" disabled={broke||busy||!v.trim()}>Send</button></form><div data-turing-slot /></div>);
 }
 
 function Briefing({done}){
