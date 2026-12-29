@@ -11,18 +11,19 @@
 </head>
 <body>
   <main id="title" class="title-screen">
-    <div class="title-card">
+    <canvas id="dome" aria-hidden="true"></canvas>
+    <div class="hero">
       <p class="eyebrow">Machine Learning Lab · The Glasshouse Institute</p>
       <h1>The Classification Challenge</h1>
       <p class="lead">A research robot called Dot can learn from examples. But it needs a teacher.</p>
       <form id="start-form">
         <label class="field">Your researcher name<input id="name" autocomplete="off" maxlength="24" placeholder="e.g. Sam"></label>
-        <p><strong>Choose your level to start</strong></p>
+        <p class="pick">Choose your level to step inside</p>
         <div id="levels" class="levels"></div>
       </form>
       <div id="returning"></div>
       <p class="foot"><a href="./teacher.html">Teacher notes</a> · Runs in your browser. No account, nothing is sent anywhere.</p>
-      <div data-turing-slot></div>
+      <div data-turing-slot="left"></div>
     </div>
   </main>
 
@@ -35,6 +36,7 @@
       <button id="btn-book" class="btn quiet">📓 Notebook</button>
       <button id="btn-help" class="btn quiet" aria-label="Help">❓</button>
     </header>
+    <div id="stage">
     <section id="map" aria-label="Research facility"></section>
     <section id="station" hidden aria-labelledby="station-title">
       <div class="station-head">
@@ -44,6 +46,7 @@
       </div>
       <div id="station-body"></div>
     </section>
+    </div>
     <aside id="coach" hidden aria-live="polite"></aside>
   </div>
 

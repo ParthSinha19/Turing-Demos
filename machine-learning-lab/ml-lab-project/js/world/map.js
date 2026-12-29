@@ -57,7 +57,7 @@ export function walkTo(id, done) {
   const lengths = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
   const total = lengths.reduce((a, b) => a + b, 0);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = still ? 0 : Math.min(1300, total * 1.6);
+  const duration = still ? 0 : Math.min(750, 180 + total);
   const run = ++anim;
   const start = performance.now();
   document.getElementById('walker')?.classList.add('walking');
@@ -65,7 +65,7 @@ export function walkTo(id, done) {
   const tick = () => {
     if (run !== anim) return;
     const t = duration ? Math.min(1, (performance.now() - start) / duration) : 1;
-    let d = t * total, i = 0;
+    let d = (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2) * total, i = 0;
     while (i < lengths.length - 1 && d > lengths[i]) d -= lengths[i++];
     const k = lengths[i] ? Math.min(1, d / lengths[i]) : 1;
     pos = { x: points[i].x + (points[i + 1].x - points[i].x) * k, y: points[i].y + (points[i + 1].y - points[i].y) * k };

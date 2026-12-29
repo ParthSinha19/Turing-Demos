@@ -1,6 +1,7 @@
 import { $, $$, esc, toast, dialog, speak } from './ui/dom.js';
 import { fern, dotBot } from './ui/art.js';
 import { demoFor } from './ui/demo.js';
+import * as motion from './ui/motion.js';
 import { coachStep } from './ui/coach.js';
 import { loadStore, save, profile, profileNames, useProfile, openProfile, deleteProfile, storageWorks } from './core/store.js';
 import { loadDataset } from './core/data.js';
@@ -21,7 +22,7 @@ import report from './stations/report.js';
 import notebook from './stations/notebook.js';
 
 const STATIONS = Object.fromEntries([board, discovery, workshop, training, testing, investigate, cluster, report, notebook].map((s) => [s.id, s]));
-const app = { station: null, missionId: null, data: null, ui: {}, resultCache: null };
+const app = { station: null, missionId: null, data: null, ui: {}, resultCache: null, landing: null, leaving: false };
 
 const mission = () => {
   if (!app.missionId) return null;
@@ -153,10 +154,17 @@ async function enter(id) {
   app.station = id;
   app.want = null;
   if (id !== 'board' && id !== 'notebook' && id !== 'cluster') ensurePrep();
-  $('#map').hidden = true;
-  $('#station').hidden = false;
+  const panel = $('#station');
+  const room = $('#map').hidden ? null : $(`#map [data-room="${id}"]`);
+  motion.stop(panel);
+  panel.hidden = false;
   if (station.enter) await station.enter(ctx);
   renderStation(true);
+  motion.originAt(panel, room);
+  const opening = motion.openPanel(panel);
+  // The map stays underneath until the room has covered it.
+  const hideMap = () => { if (app.station) $('#map').hidden = true; };
+  if (opening) opening.finished.then(hideMap, () => {}); else hideMap();
   renderHud();
   renderCoach();
   $('#station-title').focus();
@@ -172,17 +180,23 @@ function renderStation(top = false) {
   const a = document.activeElement?.closest?.('#station-body [data-act]');
   const focus = a ? `[data-act="${a.dataset.act}"]${a.dataset.id ? `[data-id="${CSS.escape(a.dataset.id)}"]` : ''}` : null;
   $('#station-title').textContent = station.title;
+  const before = top ? null : motion.positions(body, '.spec[data-id]');
   body.innerHTML = station.render(ctx);
   station.after?.(ctx);
   body.scrollTop = top ? 0 : y;
+  if (before) motion.glide(body, '.spec[data-id]', before);
   if (focus && !top) $(focus, body)?.focus({ preventScroll: true });
 }
 
 function showMap(focus = true) {
   app.station = null;
-  $('#station').hidden = true;
+  const panel = $('#station');
   $('#map').hidden = false;
   renderMap();
+  if (!panel.hidden) {
+    motion.originAt(panel, null);
+    motion.closePanel(panel, () => { if (!app.station) panel.hidden = true; });
+  }
   renderHud();
   renderCoach();
   if (focus) $(`[data-room="${nextRoom()}"]`)?.focus();
@@ -217,6 +231,9 @@ function renderCoach() {
   box.hidden = !s;
   document.body.classList.toggle('coaching', !!s);
   if (!s) return;
+  // Slide in only when there is something new to say.
+  if (box.dataset.text !== s.text) motion.fadeIn(box, 250, 10);
+  box.dataset.text = s.text;
   box.innerHTML = `${fern(54)}<div><p>${esc(s.text)}</p><button class="link" data-coach="say">🔊 Read</button> <button class="link" data-coach="demo">Show me</button> ${s.finish ? '<button class="btn" data-coach="finish">Start real missions</button>' : '<button class="link" data-coach="skip">Skip tour</button>'}</div>`;
   box.onclick = (e) => {
     const b = e.target.closest('[data-coach]');
@@ -266,8 +283,12 @@ async function startTour() {
 async function begin() {
   const p = profile();
   document.body.dataset.level = p.level;
+  app.landing?.stop();
   $('#title').hidden = true;
   $('#game').hidden = false;
+  $('#station').hidden = true;
+  $('#map').hidden = false;
+  motion.fadeIn($('#game'), 320);
   app.ui = {};
   app.want = null;
   app.station = null;
@@ -292,10 +313,39 @@ function renderTitle() {
   $('#game').hidden = true;
   $('#title').hidden = false;
   delete document.body.dataset.level;
+  app.landing?.start();
   const names = profileNames();
   $('#levels').innerHTML = Object.values(LEVELS).map((l) => `<button class="level-card" data-level="${l.id}" type="submit" value="${l.id}"><span>${l.emoji}</span><strong>${l.name}</strong><em>${l.years}</em><p>${l.blurb}</p></button>`).join('');
   $('#returning').innerHTML = names.length ? `<h3>Carry on researching</h3>${names.map((n) => `<span class="saved"><button class="chip" data-open="${esc(n)}">${esc(n)}</button><button class="chip x" data-delete="${esc(n)}" aria-label="Delete ${esc(n)}">✕</button></span>`).join('')}` : '';
   if (!storageWorks()) toast('This browser is blocking storage, so progress will not be kept after closing.');
+}
+
+// One fly-through at a time, then in.
+async function stepInside(openChosenProfile) {
+  if (app.leaving) return;
+  app.leaving = true;
+  const hero = $('.hero');
+  if (app.landing) {
+    motion.closePanel(hero, () => {});
+    await app.landing.dive();
+  }
+  openChosenProfile();
+  await begin();
+  motion.stop(hero);
+  app.leaving = false;
+}
+
+/** The 3D scene is a bonus: the page works without it. */
+async function startLanding() {
+  try {
+    const { createLanding } = await import('./world/landing.js');
+    app.landing = createLanding($('#dome'));
+    if (!$('#title').hidden) app.landing.start();
+    $('#levels').addEventListener('pointerover', () => app.landing.hop());
+  } catch (error) {
+    console.warn('3D landing scene unavailable:', error.message);
+    $('#dome').hidden = true;
+  }
 }
 
 function wire() {
@@ -303,12 +353,11 @@ function wire() {
     e.preventDefault();
     const lv = e.submitter?.value;
     if (!lv) return;
-    useProfile($('#name').value.trim().slice(0, 24) || 'Researcher', lv);
-    begin();
+    stepInside(() => useProfile($('#name').value.trim().slice(0, 24) || 'Researcher', lv));
   });
   $('#returning').addEventListener('click', (e) => {
     const o = e.target.closest('[data-open]'), d = e.target.closest('[data-delete]');
-    if (o) { openProfile(o.dataset.open); begin(); }
+    if (o) stepInside(() => openProfile(o.dataset.open));
     if (d) dialog(`<h3>Delete “${esc(d.dataset.delete)}”?</h3><p>All of this researcher’s progress and reports on this computer will be removed.</p>`, [{ label: 'Keep', quiet: true }, { label: 'Delete', run: () => { deleteProfile(d.dataset.delete); renderTitle(); } }]);
   });
   const body = $('#station-body');
@@ -358,3 +407,4 @@ function wire() {
 loadStore();
 wire();
 renderTitle();
+startLanding();

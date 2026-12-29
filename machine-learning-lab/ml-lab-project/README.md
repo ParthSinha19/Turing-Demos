@@ -23,3 +23,11 @@ On GitHub Pages the existing workflow copies this folder as it is (`package.json
 Reports print, or save as PDF, from the report screen.
 
 See [HANDOVER.md](HANDOVER.md) for architecture, testing and limitations, and [datasets/README.md](datasets/README.md) for data sources.
+
+## Motion and the 3D landing page
+
+- `js/world/landing.js` draws the title-screen dome with Three.js. The parts it needs are bundled in
+  `vendor/three.min.js` (MIT, see `vendor/THREE-LICENSE`), so nothing is fetched from another site and
+  there is still no build step. Without WebGL the title screen shows a painted background and works as before.
+- `js/ui/motion.js` and the `--ease-*` tokens in `css/game.css` hold the transitions. Keyboard actions do not
+  animate, and "reduce motion" keeps fades while removing movement.
