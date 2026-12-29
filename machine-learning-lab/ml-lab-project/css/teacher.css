@@ -1,0 +1,7 @@
+body { font: 16px/1.55 system-ui, sans-serif; color: #173b38; background: #fffaf0; max-width: 900px; margin: auto; padding: 20px; }
+h1, h2, h3 { line-height: 1.2; }
+h2 { border-bottom: 4px solid #2b7a5b; margin-top: 2.2em; padding-bottom: 4px; }
+article { border: 2px solid #c9ddd2; border-radius: 12px; padding: 0 16px 8px; margin: 14px 0; background: #fff; break-inside: avoid; }
+table { border-collapse: collapse; } th, td { border: 1px solid #c9ddd2; padding: 4px 10px; text-align: left; vertical-align: top; }
+nav a { margin-right: 14px; }
+@media print { .no-print { display: none; } body { background: #fff; max-width: none; } h2 { break-before: page; } }

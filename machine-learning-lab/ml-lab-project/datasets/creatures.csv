@@ -1,0 +1,43 @@
+name,art,legs,covering,habitat,movement,lays_eggs,colour,kind,pool
+Dog,🐕,4,fur,land,walk,no,brown,mammal,box
+Bat,🦇,2,fur,land,fly,no,black,mammal,box
+Dolphin,🐬,0,smooth skin,water,swim,no,grey,mammal,box
+Robin,🐦,2,feathers,land,fly,yes,brown,bird,box
+Penguin,🐧,2,feathers,both,swim,yes,black,bird,box
+Salmon,🐟,0,scales,water,swim,yes,grey,fish,box
+Clownfish,🐠,0,scales,water,swim,yes,orange,fish,box
+Lizard,🦎,4,scales,land,walk,yes,green,reptile,box
+Snake,🐍,0,scales,land,slither,yes,green,reptile,box
+Frog,🐸,4,moist skin,both,hop,yes,green,amphibian,box
+Bee,🐝,6,shell,land,fly,yes,orange,insect,box
+Ant,🐜,6,shell,land,walk,yes,black,insect,box
+Horse,🐎,4,fur,land,walk,no,brown,mammal,crate
+Whale,🐋,0,smooth skin,water,swim,no,blue,mammal,crate
+Ostrich,🪶,2,feathers,land,walk,yes,black,bird,crate
+Duck,🦆,2,feathers,both,swim,yes,brown,bird,crate
+Shark,🦈,0,scales,water,swim,no,grey,fish,crate
+Turtle,🐢,4,scales,both,swim,yes,green,reptile,crate
+Crocodile,🐊,4,scales,both,swim,yes,green,reptile,crate
+Gecko,🦎,4,scales,land,walk,yes,brown,reptile,crate
+Toad,🐸,4,moist skin,both,hop,yes,brown,amphibian,crate
+Newt,🦎,4,moist skin,both,swim,yes,brown,amphibian,crate
+Butterfly,🦋,6,shell,land,fly,yes,orange,insect,crate
+Ladybird,🐞,6,shell,land,fly,yes,red,insect,crate
+Lion,🦁,4,fur,land,walk,no,brown,mammal,test
+Seal,🦭,0,fur,both,swim,no,grey,mammal,test
+Eagle,🦅,2,feathers,land,fly,yes,brown,bird,test
+Swan,🦢,2,feathers,both,swim,yes,white,bird,test
+Trout,🐟,0,scales,water,swim,yes,brown,fish,test
+Sea turtle,🐢,4,scales,water,swim,yes,green,reptile,test
+Cobra,🐍,0,scales,land,slither,yes,brown,reptile,test
+Salamander,🦎,4,moist skin,both,walk,yes,black,amphibian,test
+Tree frog,🐸,4,moist skin,land,hop,yes,green,amphibian,test
+Beetle,🪲,6,shell,land,walk,yes,black,insect,test
+Dragonfly,🪰,6,shell,both,fly,yes,blue,insect,test
+Cricket,🦗,6,shell,land,hop,yes,green,insect,test
+Kangaroo,🦘,2,fur,land,hop,no,brown,mammal,sealed
+Owl,🦉,2,feathers,land,fly,yes,brown,bird,sealed
+Tuna,🐟,0,scales,water,swim,yes,blue,fish,sealed
+Iguana,🦎,4,scales,land,walk,yes,green,reptile,sealed
+Bullfrog,🐸,4,moist skin,both,hop,yes,green,amphibian,sealed
+Wasp,🐝,6,shell,land,fly,yes,orange,insect,sealed

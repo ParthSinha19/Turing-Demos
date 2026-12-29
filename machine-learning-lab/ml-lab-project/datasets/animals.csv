@@ -1,0 +1,34 @@
+name,art,legs,covering,habitat,movement,lays_eggs,colour,kind,pool
+Dog,🐕,4,fur,land,walk,no,brown,mammal,box
+Cat,🐈,4,fur,land,walk,no,black,mammal,box
+Horse,🐎,4,fur,land,walk,no,brown,mammal,box
+Rabbit,🐇,4,fur,land,hop,no,white,mammal,box
+Robin,🐦,2,feathers,land,fly,yes,brown,bird,box
+Eagle,🦅,2,feathers,land,fly,yes,brown,bird,box
+Parrot,🦜,2,feathers,land,fly,yes,red,bird,box
+Salmon,🐟,0,scales,water,swim,yes,grey,fish,box
+Clownfish,🐠,0,scales,water,swim,yes,orange,fish,box
+Bat,🦇,2,fur,land,fly,no,black,mammal,crate
+Dolphin,🐬,0,smooth skin,water,swim,no,grey,mammal,crate
+Whale,🐋,0,smooth skin,water,swim,no,blue,mammal,crate
+Seal,🦭,0,fur,both,swim,no,grey,mammal,crate
+Penguin,🐧,2,feathers,both,swim,yes,black,bird,crate
+Ostrich,🪶,2,feathers,land,walk,yes,black,bird,crate
+Duck,🦆,2,feathers,both,swim,yes,brown,bird,crate
+Shark,🦈,0,scales,water,swim,no,grey,fish,crate
+Goldfish,🐡,0,scales,water,swim,yes,orange,fish,crate
+Lion,🦁,4,fur,land,walk,no,brown,mammal,test
+Kangaroo,🦘,2,fur,land,hop,no,brown,mammal,test
+Orca,🐳,0,smooth skin,water,swim,no,black,mammal,test
+Fruit bat,🦇,2,fur,land,fly,no,brown,mammal,test
+Swan,🦢,2,feathers,both,swim,yes,white,bird,test
+Owl,🦉,2,feathers,land,fly,yes,brown,bird,test
+Emu,🪿,2,feathers,land,walk,yes,brown,bird,test
+Trout,🐟,0,scales,water,swim,yes,brown,fish,test
+Tuna,🐟,0,scales,water,swim,yes,blue,fish,test
+Mouse,🐁,4,fur,land,walk,no,grey,mammal,sealed
+Otter,🦦,4,fur,both,swim,no,brown,mammal,sealed
+Flamingo,🦩,2,feathers,both,walk,yes,red,bird,sealed
+Chicken,🐔,2,feathers,land,walk,yes,white,bird,sealed
+Cod,🐟,0,scales,water,swim,yes,brown,fish,sealed
+Ray,🐟,0,scales,water,swim,yes,grey,fish,sealed

@@ -1,0 +1,34 @@
+name,art,legs,covering,habitat,movement,lays_eggs,colour,kind,pool
+Pig,🐖,4,fur,land,walk,no,red,mammal,box
+Bear,🐻,4,fur,land,walk,no,brown,mammal,box
+Hedgehog,🦔,4,fur,land,walk,no,brown,mammal,box
+Pigeon,🕊️,2,feathers,land,fly,yes,grey,bird,box
+Peacock,🦚,2,feathers,land,walk,yes,blue,bird,box
+Chameleon,🦎,4,scales,land,walk,yes,green,reptile,box
+Python,🐍,0,scales,land,slither,yes,brown,reptile,box
+Carp,🐟,0,scales,water,swim,yes,orange,fish,box
+Perch,🐠,0,scales,water,swim,yes,green,fish,box
+Flying fox,🦇,2,fur,land,fly,no,brown,mammal,crate
+Manatee,🐋,0,smooth skin,water,swim,no,grey,mammal,crate
+Beaver,🦫,4,fur,both,swim,no,brown,mammal,crate
+Puffin,🐧,2,feathers,both,swim,yes,black,bird,crate
+Kiwi,🐦,2,feathers,land,walk,yes,brown,bird,crate
+Sea snake,🐍,0,scales,water,swim,no,black,reptile,crate
+Tortoise,🐢,4,scales,land,walk,yes,brown,reptile,crate
+Eel,🐟,0,scales,water,swim,yes,brown,fish,crate
+Pufferfish,🐡,0,scales,water,swim,yes,brown,fish,crate
+Elephant,🐘,4,smooth skin,land,walk,no,grey,mammal,test
+Porpoise,🐬,0,smooth skin,water,swim,no,grey,mammal,test
+Squirrel,🐿️,4,fur,land,hop,no,red,mammal,test
+Goose,🪿,2,feathers,both,swim,yes,white,bird,test
+Toucan,🐦,2,feathers,land,fly,yes,black,bird,test
+Alligator,🐊,4,scales,both,swim,yes,green,reptile,test
+Viper,🐍,0,scales,land,slither,yes,brown,reptile,test
+Pike,🐟,0,scales,water,swim,yes,green,fish,test
+Angelfish,🐠,0,scales,water,swim,yes,yellow,fish,test
+Platypus,🐾,4,fur,both,swim,yes,brown,mammal,sealed
+Deer,🦌,4,fur,land,walk,no,brown,mammal,sealed
+Hawk,🦅,2,feathers,land,fly,yes,brown,bird,sealed
+Gull,🕊️,2,feathers,both,fly,yes,white,bird,sealed
+Skink,🦎,4,scales,land,walk,yes,brown,reptile,sealed
+Catfish,🐟,0,scales,water,swim,yes,grey,fish,sealed
