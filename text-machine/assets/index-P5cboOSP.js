@@ -394,5 +394,626 @@ We watched the storm from the window.
 I looked at the sea.
 I walked along the beach.
 I watched the rain fall.
-`)}],$n=["The cat sat on the mat.","The cat sat on the chair.","The cat chased the mouse.","The cat drank the milk.","The dog chased the ball.","The dog ate its dinner.","The dog sat on the mat.","The dog ran across the garden.","The bird flew over the garden.","The bird flew into the tree.","The bird sat in the tree.","The bird sang a happy song.","The little rabbit hopped into the garden.","The little rabbit found a carrot.","The little rabbit ate the carrot.","The little robot opened the door.","The little robot picked up the box.","The little robot found a ball.","The robot opened the door.","The robot picked up the box.","The robot walked across the room.","The boat sailed across the lake.","The boat sailed across the sea.","The boat sailed across the river.","The fish swam across the lake.","The fish swam in the sea.","I put the book on the table.","I put the cup on the table.","I put the book on the shelf.","She put the book on the table.","The cup sat on the table.","She opened the door.","She opened the book.","She opened the box.","He read the book.","He kicked the ball.","The girl ate a red apple.","The boy found a shiny coin.","The sun rose over the sea.","The moon shone over the garden.","The frog jumped into the river.","The mouse ran into the box."],fa=new Set,ha=e=>e.filter(t=>fa.has(t)?!1:(fa.add(t),!0)),ot=[{id:"starter",name:"Starter mix",list:ha($n)},...fh.map(e=>({...e,list:ha(e.list)}))];ot.find(e=>e.id==="animals").list;ot.find(e=>e.id==="robots").list;const Lc=e=>{const t=new Set(e);return ot.filter(n=>n.list.every(r=>t.has(r)))},hh=["The little robot found a carrot.","The cat sat on the box.","The dog chased the mouse."],pa=[{prompt:"The cat sat on the",options:[{w:"mat",note:'A very popular ending. Lots of people say "the cat sat on the mat".'},{w:"moon",note:"What a fun idea! It is imaginative, but we do not often read about cats on the moon."},{w:"chair",note:"That makes sense. Cats do sit on chairs, so this one fits well."},{w:"river",note:"Creative! Cats usually avoid water, so this would be an unusual sentence."}]},{prompt:"The bird flew into the",options:[{w:"tree",note:"Great guess. Birds fly into trees all the time."},{w:"sky",note:'Good thinking. Birds love the sky, though we often say "up into the sky".'},{w:"window",note:"That can happen! It is a sensible if surprising ending."},{w:"pizza",note:"Ha! Imaginative, but it is very unlikely in real sentences."}]},{prompt:"She opened the",options:[{w:"door",note:"A very common ending. Doors are opened all the time."},{w:"book",note:"Lovely. Opening a book is also a common thing to read about."},{w:"box",note:"Sensible. A box might have something exciting inside."},{w:"ocean",note:"Interesting! It is hard to open an ocean, but stories can do anything."}]},{prompt:"The boat sailed across the",options:[{w:"sea",note:"A popular choice. Boats and seas go together."},{w:"lake",note:"That works too. Boats sail on lakes."},{w:"river",note:"Good answer. Rivers have boats too."},{w:"desert",note:"Surprising! A boat in the desert would be very strange, but it is a fun thought."}]}],ph=["I put the book on the","The little rabbit","She opened the"],mh=["The boat sailed across the","The little robot","The bird flew into the"],gh=["stupid","idiot","hate","kill","dumb","shut up"];function Mc(e){const t=e.toLowerCase();return!gh.some(n=>t.includes(n))}const Zs="Let's keep our sentences kind and classroom-friendly. Your text stays on this device.",Lr=[{name:"Predict",goal:"Guess the next word the way a person would.",learn:"People use meaning and experience to guess what comes next."},{name:"Learn",goal:"See the example sentences a tiny model learns from, then train it.",learn:"A text model learns word patterns from the examples it is given."},{name:"Context",goal:"Find out how the words already written change the prediction.",learn:"The model looks at the last few words to find patterns it has seen."},{name:"Choose",goal:"Compare picking the most common word with picking with a little randomness.",learn:"A model can have several possible next words and has to choose one."},{name:"Generate",goal:"Build a sentence one word at a time.",learn:"Repeating one prediction after another makes longer text."},{name:"Experiment",goal:"Change the training sentences and compare what the model writes.",learn:"Different examples can lead to different generated text."}],bo="<s>",gt="</s>",vh=2,yh=3;function hn(e){return e.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g)??[]}function Js(e){return e.split(/[.!?]+/).map(hn).filter(t=>t.length>0)}function wh(e){const t=e.map(n=>n.trim()).filter(Boolean);return t.length===0?{ok:!1,clean:t,message:"Add at least one example sentence first."}:t.some(n=>Js(n).some(r=>r.length>=2))?{ok:!0,clean:t}:{ok:!1,clean:t,message:"Each example needs at least two words so the model can find a pattern."}}function xh(e,t,n){let r=e.get(t);r||e.set(t,r=new Map),r.set(n,(r.get(n)??0)+1)}function Ic(e,t=vh){const n=e.flatMap(Js);if(n.length===0)throw new Error("No usable sentences to learn from.");const r=Array.from({length:t+1},()=>new Map),l=new Set;let o=0;for(const s of n){s.forEach(u=>l.add(u)),o+=s.length;const a=[...Array(t).fill(bo),...s,gt];for(let u=t;u<a.length;u++)for(let c=0;c<=t;c++)xh(r[c],a.slice(u-c,u).join(" "),a[u])}return{order:t,tables:r,sentences:n.length,tokens:o,vocabSize:l.size}}function kh(e){let t=0;return e.forEach(r=>t+=r),{candidates:[...e.entries()].map(([r,l])=>({word:r,count:l,prob:l/t})).sort((r,l)=>l.count-r.count||r.word.localeCompare(l.word)),total:t}}function nr(e,t){const n=[...Array(e.order).fill(bo),...t];for(let r=e.order;r>=0;r--){const l=n.slice(n.length-r);let o=e.tables[r].get(l.join(" ")),s=!1;if(o&&t.length<yh&&o.has(gt)&&o.size>1&&(o=new Map([...o].filter(([a])=>a!==gt)),s=!0),o&&o.size>0){const{candidates:a,total:u}=kh(o),c=r===e.order?"exact":r===0?"unigram":"backoff";return{candidates:a,total:u,contextLength:r,context:l.filter(v=>v!==bo),kind:c,endHeld:s}}}return{candidates:[],total:0,contextLength:0,context:[],kind:"none",endHeld:!1}}function Th(e){return e[0]}function Rc(e,t){if(!Number.isFinite(t)||t<=0)return e.map((l,o)=>o===0?1:0);const n=e.map(l=>Math.pow(l.prob,1/t)),r=n.reduce((l,o)=>l+o,0);return!(r>0)||!Number.isFinite(r)?e.map((l,o)=>o===0?1:0):n.map(l=>l/r)}function Sh(e,t,n){if(e.length===0)return;const r=Rc(e,t);let l=n();for(let o=0;o<e.length;o++)if(l-=r[o],l<0)return e[o];return e[e.length-1]}function zl(e){let t=e>>>0;return()=>{t=t+1831565813>>>0;let n=t;return n=Math.imul(n^n>>>15,n|1),n^=n+Math.imul(n^n>>>7,n|61),((n^n>>>14)>>>0)/4294967296}}function qs(e,t,n){const r=nr(e,t),l=n.mode==="common"?Th(r.candidates):Sh(r.candidates,n.temperature,n.rng);return{context:r.context,prediction:r,chosen:l}}function Oc(e,t,n){const r=[],l=[];let o="limit";for(let s=0;s<n.maxWords;s++){const a=qs(e,[...t,...l],n);if(r.push(a),!a.chosen){o="none";break}if(a.chosen.word===gt){o="end";break}l.push(a.chosen.word)}return{steps:r,words:l,stop:o}}function bs(e,t){if(e.length===0)return"";const n=e.join(" ");return n[0].toUpperCase()+n.slice(1)+(t?".":"")}const es=e=>e===gt?"(end of sentence)":e,ma=e=>`${Math.round(e*100)}%`;function ur(e){return jh(e)+(e.endHeld?" A sentence needs at least 3 words, so the model is not allowed to stop yet.":"")}function jh(e){const t=e.context.length?`"${e.context.join(" ")}"`:"the start of a sentence";switch(e.kind){case"exact":return`The model looked at ${t} and found it in its training sentences.`;case"backoff":return`The model has not seen those last two words together, so it used a shorter piece: ${t}.`;case"unigram":return"The model has not seen these words before, so it can only pick words by how common they are overall. That is a weak guess.";default:return"The model hasn't seen a useful pattern for these words yet. Try a different starting phrase or train it with more examples."}}function Ll({p:e,chosen:t,temp:n}){if(e.candidates.length===0)return i.jsx("p",{className:"note warn",children:ur(e)});const r=e.candidates.slice(0,8),l=n!==void 0&&n!==1?Rc(e.candidates,n):null;return i.jsxs("ul",{className:"bars","aria-label":"Possible next words",children:[r.map((o,s)=>i.jsxs("li",{className:o.word===t?"chosen":"",children:[i.jsxs("span",{className:"bw",children:[es(o.word),o.word===t?" ✓ chosen":""]}),i.jsx("span",{className:"track","aria-hidden":"true",children:i.jsx("span",{style:{width:`${Math.max(3,o.prob*100)}%`}})}),i.jsxs("span",{className:"bn",children:["seen ",o.count," of ",e.total," times · ",ma(o.prob),l?` · chance with this setting ${ma(l[s])}`:""]})]},o.word)),e.candidates.length>r.length&&i.jsxs("li",{className:"more",children:["…and ",e.candidates.length-r.length," more words"]})]})}function ei({words:e,n:t,genFrom:n,extra:r}){const l=Math.min(t,e.length);return i.jsxs("p",{className:"ctxline","aria-label":`Text so far: ${e.join(" ")}. Words used as context: ${e.slice(e.length-l).join(" ")}`,children:[e.map((o,s)=>i.jsx("span",{className:`chip${s>=e.length-l?" ctx":""}${n!==void 0&&s>=n?" gen":""}`,children:o},s)),i.jsx("span",{className:"chip blank",children:"…"}),r]})}function ti({S:e}){return i.jsxs("div",{className:"note warn",children:[i.jsx("p",{children:"First, teach the model using some example sentences."}),i.jsx("button",{className:"btn",onClick:()=>e.go(1),children:"Go to Learn"})]})}function cr({S:e}){return e.stale?i.jsxs("div",{className:"note warn",role:"alert",children:[i.jsx("p",{children:"You changed the examples. Train the model again so it can learn from the updated sentences."}),i.jsx("button",{className:"btn",onClick:e.train,children:"Train again"})]}):null}const rr={predictable:.5,balanced:1,varied:2},Dc={predictable:"More predictable",balanced:"Balanced",varied:"More varied"},oo={Short:8,Medium:16,Long:24},ni=()=>Math.floor(Math.random()*2**31),Nh=()=>{var e;return typeof window<"u"&&!!((e=window.matchMedia)!=null&&e.call(window,"(prefers-reduced-motion: reduce)").matches)},ts=(e,t)=>e==="common"?"Most common":`Different choices (${Dc[t].toLowerCase()})`;function Fc({mode:e,setMode:t,tk:n,setTk:r}){return i.jsxs("div",{className:"controls",children:[i.jsxs("div",{role:"group","aria-label":"How should the model choose?",className:"seg",children:[i.jsx("button",{"aria-pressed":e==="common",onClick:()=>t("common"),children:"Choose the Most Common"}),i.jsx("button",{"aria-pressed":e==="random",onClick:()=>t("random"),children:"Try Different Choices"})]}),e==="random"&&i.jsx("div",{role:"group","aria-label":"How much randomness?",className:"seg",children:Object.keys(rr).map(l=>i.jsx("button",{"aria-pressed":n===l,onClick:()=>r(l),children:Dc[l]},l))})]})}function Ch({onStart:e}){const t=L.useMemo(()=>Ic($n),[]),[n,r]=L.useState([]),[l]=L.useState(ni),o=L.useMemo(()=>zl(l),[l]),s=["the","little"],a=L.useMemo(()=>nr(t,[...s,...n]),[t,n]),u=()=>{const c=qs(t,[...s,...n],{mode:"random",temperature:1,rng:o});c.chosen&&c.chosen.word!==gt&&r([...n,c.chosen.word])};return i.jsxs("div",{className:"welcome",children:[i.jsx("h1",{children:"Inside the Text Machine"}),i.jsx("p",{className:"lead",children:"Let's discover how AI learns to write, one word at a time."}),i.jsxs("div",{className:"trio",children:[i.jsxs("div",{className:"card",children:[i.jsx("h3",{children:"Learn from examples"}),i.jsx("p",{children:"Computers can find patterns in lots of text."})]}),i.jsxs("div",{className:"card",children:[i.jsx("h3",{children:"Predict what comes next"}),i.jsx("p",{children:"The words already written help the model choose what to add."})]}),i.jsxs("div",{className:"card",children:[i.jsx("h3",{children:"Create something new"}),i.jsx("p",{children:"Try your own starting phrase and watch the sentence grow."})]})]}),i.jsx("button",{className:"btn primary big",onClick:e,children:"Start Exploring"}),i.jsxs("div",{className:"card preview",children:[i.jsx("h3",{children:"Quick peek"}),i.jsx(ei,{words:[...s,...n],n:2,genFrom:2}),i.jsx("p",{className:"muted",children:"The model looks at the last two words and picks a word it has seen after them."}),n.length<5?i.jsx("button",{className:"btn",onClick:u,disabled:a.candidates.length===0,children:"Add a word"}):i.jsxs(i.Fragment,{children:[i.jsx("p",{children:"That's the idea! Start exploring to train a model and try your own words."}),i.jsx("button",{className:"btn ghost",onClick:()=>r([]),children:"Try again"})]})]}),i.jsx("p",{className:"note small",children:"This lab uses a tiny text model that runs on this device. It helps demonstrate text-generation ideas; it is not the same model used by ChatGPT."})]})}function Eh({S:e}){var a;const[t,n]=L.useState(0),[r,l]=L.useState(null),o=pa[t],s=(a=o.options.find(u=>u.w===r))==null?void 0:a.note;return i.jsxs(i.Fragment,{children:[i.jsxs("p",{className:"bigsentence",children:[o.prompt," ",i.jsx("span",{className:"chip blank",children:"…"})]}),i.jsx("p",{children:i.jsx("b",{children:"What do you think comes next?"})}),i.jsx("div",{className:"cards",role:"group","aria-label":"Choose a word",children:o.options.map(u=>i.jsx("button",{className:"wordcard","aria-pressed":r===u.w,onClick:()=>{l(u.w),e.markDone(0)},children:u.w},u.w))}),r&&i.jsxs("div",{className:"note good",role:"status",children:[i.jsxs("p",{children:[i.jsxs("b",{children:["You chose “",r,"”."]})," ",s]}),i.jsx("p",{children:"More than one word can fit. A computer model can learn which words usually follow from lots of example sentences."}),i.jsx("button",{className:"btn",onClick:()=>{n((t+1)%pa.length),l(null)},children:"Try another example"})]}),e.done.has(0)&&i.jsx("p",{className:"callout",children:"People use experience and meaning to guess what comes next. A text model learns patterns from the text it has seen."})]})}function $c({S:e,id:t}){const[n,r]=L.useState(""),l=o=>{const s=o.trim();if(s){if(!Mc(s)){e.say(Zs);return}e.edit([...e.sentences,s]),r(""),e.say(e.model?"You added a new example. Train the model again so it can learn from the updated sentences.":"Example added. Now train the model.")}};return i.jsxs("div",{className:"add",children:[i.jsxs("form",{onSubmit:o=>{o.preventDefault(),l(n)},children:[i.jsx("label",{htmlFor:t,children:"Add your own sentence"}),i.jsxs("div",{className:"row",children:[i.jsx("input",{id:t,value:n,onChange:o=>r(o.target.value),placeholder:"The little frog jumped over the log.",maxLength:100}),i.jsx("button",{className:"btn",type:"submit",children:"Add sentence"})]})]}),i.jsxs("div",{className:"row wrap",children:[i.jsx("span",{className:"muted",children:"Or add one of these:"}),hh.map(o=>i.jsx("button",{className:"btn ghost",onClick:()=>l(o),children:o},o))]}),i.jsx("button",{className:"btn ghost",onClick:e.restore,children:"Restore original sentences"})]})}function _h({S:e}){const[t,n]=L.useState([]),[r,l]=L.useState(null),[o,s]=L.useState(null),a=Lc(e.sentences),u=new Set(a.flatMap(p=>p.list)),c=e.sentences.map((p,w)=>({s:p,i:w})).filter(p=>!u.has(p.s)),v=e.sentences.filter(p=>p.trim()).length,y=p=>{if(a.some(w=>w.id===p.id)){const w=new Set(p.list);e.edit(e.sentences.filter(z=>!w.has(z)))}else{const w=new Set(e.sentences);e.edit([...e.sentences,...p.list.filter(z=>!w.has(z))])}n([]),l(null)},g=()=>{const p=e.sentences.filter(w=>w.trim());for(let w=p.length-1;w>0;w--){const z=Math.floor(Math.random()*(w+1));[p[w],p[z]]=[p[z],p[w]]}n(p.slice(0,6)),l(null)},x=(p,w)=>{if(!Mc(w)){e.say(Zs);return}const z=[...e.sentences];z[p]=w,e.edit(z)};return i.jsxs(i.Fragment,{children:[i.jsxs("p",{children:[i.jsxs("b",{children:["Training sentences: ",v]}),". These sentences are the examples our tiny model can learn from. Tick the packs you want it to read."]}),i.jsx("p",{className:"muted",children:"A model trained on a small collection has limited knowledge and cannot reliably write about everything. Mixing packs gives it more patterns, but also more ways to wander off topic."}),i.jsx("div",{className:"packs",role:"group","aria-label":"Sentence packs",children:ot.map(p=>i.jsxs("label",{className:"pack"+(a.some(w=>w.id===p.id)?" on":""),children:[i.jsx("input",{type:"checkbox",checked:a.some(w=>w.id===p.id),onChange:()=>y(p)}),i.jsxs("span",{children:[i.jsx("b",{children:p.name}),i.jsxs("small",{children:[p.list.length," sentences"]})]})]},p.id))}),i.jsxs("div",{className:"row wrap",children:[i.jsx("button",{className:"btn ghost",onClick:()=>e.edit([...c.map(p=>p.s),...ot.flatMap(p=>p.list)]),children:"Tick all packs"}),i.jsx("button",{className:"btn ghost",onClick:()=>e.edit(c.map(p=>p.s)),children:"Clear all packs"}),i.jsx("button",{className:"btn",onClick:g,disabled:v===0,children:"Peek at 6 random sentences"})]}),i.jsx("h3",{children:"Look inside a pack"}),i.jsx("div",{className:"seg",role:"group","aria-label":"Choose a pack to read",children:ot.map(p=>i.jsx("button",{"aria-pressed":o===p.id,onClick:()=>s(o===p.id?null:p.id),children:p.name},p.id))}),o&&(()=>{const p=ot.find(w=>w.id===o);return i.jsxs("div",{className:"card",role:"region","aria-label":`Sentences in ${p.name}`,children:[i.jsxs("p",{children:[i.jsxs("b",{children:[p.name,": ",p.list.length," sentences"]})," ",a.some(w=>w.id===p.id)?"(ticked, so the model will learn from these)":"(not ticked yet)"]}),i.jsx("ol",{className:"slist",style:{maxHeight:280},children:p.list.map(w=>i.jsx("li",{children:w},w))})]})})(),t.length>0&&i.jsx("ul",{className:"peek","aria-label":"Sample training sentences",children:t.map(p=>i.jsxs("li",{children:[i.jsx("button",{className:"btn ghost","aria-expanded":r===p,onClick:()=>l(r===p?null:p),children:p}),r===p&&i.jsxs("p",{className:"ctxline",children:[i.jsx("span",{className:"muted",children:"Words the model reads:"}),Js(p).flat().map((w,z)=>i.jsx("span",{className:"chip",children:w},z)),i.jsx("span",{className:"chip blank",children:"end"})]})]},p))}),c.length>0&&i.jsxs(i.Fragment,{children:[i.jsxs("h3",{children:["Your own sentences (",c.length,")"]}),i.jsx("div",{className:"sgrid",children:c.map(({s:p,i:w})=>i.jsxs("div",{className:"scard",children:[i.jsx("input",{"aria-label":`Your sentence ${w+1}`,value:p,onChange:z=>x(w,z.target.value),maxLength:100}),i.jsx("button",{className:"x","aria-label":`Remove sentence ${p}`,onClick:()=>e.edit(e.sentences.filter((z,f)=>f!==w)),children:"Remove"})]},w))})]}),i.jsx($c,{S:e,id:"add-learn"}),i.jsxs("div",{className:"row",children:[i.jsx("button",{className:"btn primary big",onClick:e.train,children:"Train My Model"}),e.model&&!e.stale&&i.jsxs("span",{className:"note good inline",children:["✓ Trained on ",e.model.sentences," sentences"]})]}),i.jsx(cr,{S:e})]})}function ga({S:e,label:t,presets:n,onRan:r}){var x;const[l,o]=L.useState(n[0]),[s,a]=L.useState(null),[u,c]=L.useState(null),v=hn(l),y=()=>{var z;if(!e.model||e.stale)return;const p=nr(e.model,v),w={prompt:l,p,top:(z=p.candidates[0])==null?void 0:z.word};c(s),a(w),e.setInsp({title:`Context ${t}`,prediction:p,chosen:w.top,mode:"Most common"}),r(v.join(" "))},g=s&&s.prompt===l;return i.jsxs("section",{className:"card","aria-label":`Prompt ${t}`,children:[i.jsxs("h3",{children:["Prompt ",t]}),i.jsx("div",{className:"row wrap",children:n.map(p=>i.jsxs("button",{className:"btn ghost",onClick:()=>o(p),children:[p," …"]},p))}),i.jsx("label",{htmlFor:`ctx-${t}`,children:"Or type your own start"}),i.jsx("input",{id:`ctx-${t}`,value:l,onChange:p=>o(p.target.value),maxLength:60}),i.jsx(ei,{words:v,n:g?s.p.contextLength:((x=e.model)==null?void 0:x.order)??2}),i.jsx("button",{className:"btn primary",onClick:y,disabled:!e.model||e.stale,children:"Predict next word"}),s&&i.jsxs("div",{className:"result",children:[i.jsx("p",{className:"muted",children:ur(s.p)}),i.jsx(Ll,{p:s.p,chosen:s.top}),s.top&&s.top!==gt&&i.jsxs("button",{className:"btn",onClick:()=>o(s.prompt.trim()+" "+s.top),children:["Add “",s.top,"” to the prompt"]}),u&&i.jsxs("p",{className:"note",children:["Before: “",u.prompt,"” → ",i.jsx("b",{children:es(u.top??"nothing")}),". Now: “",s.prompt,"” → ",i.jsx("b",{children:es(s.top??"nothing")}),"."," ",u.top===s.top?"Same word this time. That can happen when the model's counts favour the same continuation.":"The prediction changed when the words changed."]})]})]})}function Ph({S:e}){const[t,n]=L.useState(new Set);return L.useEffect(()=>{t.size>=2&&e.markDone(2)},[t]),e.model?i.jsxs(i.Fragment,{children:[i.jsx("p",{className:"muted",children:"The model looks at a short piece of the sentence (the last two words) to find patterns it has seen before. The highlighted words are the ones it uses. Try changing one word, then predict again."}),i.jsx(cr,{S:e}),i.jsxs("div",{className:"two",children:[i.jsx(ga,{S:e,label:"A",presets:ph,onRan:r=>n(l=>new Set(l).add(r))}),i.jsx(ga,{S:e,label:"B",presets:mh,onRan:r=>n(l=>new Set(l).add(r))})]}),i.jsx("p",{children:i.jsx("b",{children:"Did changing the words change what the model predicted?"})})]}):i.jsx(ti,{S:e})}function zh({S:e}){const[t,n]=L.useState("The little"),[r,l]=L.useState("common"),[o,s]=L.useState("balanced"),[a,u]=L.useState([]),[c,v]=L.useState(new Set),y=!!e.model&&!e.stale;if(L.useEffect(()=>{y&&e.setInsp({title:"Choosing the next word",prediction:nr(e.model,hn(t)),mode:ts(r,o)})},[t,r,o,e.model,e.stale]),!e.model)return i.jsx(ti,{S:e});const g=e.model,x=hn(t),p=nr(g,x),w=z=>{const f=[];for(let h=0;h<z;h++){const m=Oc(g,x,{mode:r,temperature:rr[o],rng:zl(ni()),maxWords:10});f.push({id:Date.now()+h,mode:ts(r,o),text:bs([...x,...m.words],m.stop==="end")||"(nothing generated)"})}u(h=>[...f,...h].slice(0,12));const d=new Set(c).add(r);v(d),d.size===2&&e.markDone(3)};return i.jsxs(i.Fragment,{children:[i.jsx(cr,{S:e}),i.jsx(Fc,{mode:r,setMode:l,tk:o,setTk:s}),i.jsx("p",{className:"note",children:r==="common"?"The model chooses the word it saw most often after these words. If two words tie, the one earlier in the alphabet wins.":"The model can choose a less common word, so two attempts may produce different results. With very small training data, the results may still look similar."}),i.jsx("label",{htmlFor:"choose-prompt",children:"Starting words"}),i.jsx("input",{id:"choose-prompt",value:t,onChange:z=>n(z.target.value),maxLength:60}),i.jsxs("p",{className:"muted",children:["The model's choices for the first new word. ",ur(p)]}),i.jsx(Ll,{p,temp:r==="random"?rr[o]:void 0}),i.jsxs("div",{className:"row",children:[i.jsx("button",{className:"btn primary",onClick:()=>w(3),disabled:!y,children:"Generate 3 times"}),i.jsx("button",{className:"btn ghost",onClick:()=>u([]),children:"Clear results"})]}),c.size<2&&i.jsx("p",{className:"muted",children:"Try both ways of choosing to complete this stage."}),a.length>0&&i.jsx("ol",{className:"runs","aria-label":"Generated results",children:a.map(z=>i.jsxs("li",{children:[i.jsx("span",{className:"tag",children:z.mode})," ",z.text]},z.id))})]})}function Lh({S:e}){var h;const[t,n]=L.useState("The little robot"),[r,l]=L.useState("Short"),[o,s]=L.useState("common"),[a,u]=L.useState("balanced"),[c,v]=L.useState(null),y=e.model,g=!!y&&!e.stale,x=m=>{if(!y||m.status==="done")return m;const T=qs(y,[...m.prompt,...m.gen],{mode:o,temperature:rr[a],rng:m.rng}),C=m.n+1;if(!T.chosen)return{...m,last:T,n:C,status:"done",stop:"none"};if(T.chosen.word===gt)return{...m,last:T,n:C,status:"done",stop:"end"};const E=[...m.gen,T.chosen.word],_=E.length>=oo[r];return{...m,gen:E,last:T,n:C,status:_?"done":m.status,stop:_?"limit":void 0}},p=m=>({prompt:hn(t),gen:[],last:null,n:0,status:m,rng:zl(ni())});if(L.useEffect(()=>{if((c==null?void 0:c.status)!=="running")return;const m=setTimeout(()=>v(T=>T&&x(T)),Nh()?200:550);return()=>clearTimeout(m)},[c]),L.useEffect(()=>{var m;c!=null&&c.last&&(e.setInsp({title:`Prediction ${c.n}`,prediction:c.last.prediction,chosen:(m=c.last.chosen)==null?void 0:m.word,mode:ts(o,a),generated:c.gen.length}),c.gen.length>=2&&e.markDone(4))},[c]),!y)return i.jsx(ti,{S:e});const w=()=>{g&&(c?c.status==="paused"&&v(x(c)):v(x(p("paused"))))},z=()=>{let m=c??p("paused");for(let T=0;T<100&&m.status!=="done";T++)m=x(m);v(m)},f=c?[...c.prompt,...c.gen]:[],d=!c||c.status!=="done"?"":c.stop==="none"?"The model hasn't seen a useful pattern for these words yet. Try a different starting phrase or train it with more examples.":c.stop==="stopped"?"Generation stopped. Start again, or step through one word at a time.":"Your model has finished generating text. Try changing the prompt and see what happens.";return i.jsxs(i.Fragment,{children:[i.jsx(cr,{S:e}),i.jsxs("div",{className:"controls",children:[i.jsx("div",{className:"seg",role:"group","aria-label":"How long should the text be?",children:Object.keys(oo).map(m=>i.jsxs("button",{"aria-pressed":r===m,onClick:()=>l(m),children:[m," (",oo[m]," words)"]},m))}),i.jsx(Fc,{mode:o,setMode:s,tk:a,setTk:u})]}),i.jsxs("form",{className:"promptbox",onSubmit:m=>{m.preventDefault(),g&&v(p("running"))},children:[i.jsx("label",{htmlFor:"gen-prompt",children:"Starting words"}),i.jsxs("div",{className:"row",children:[i.jsx("input",{id:"gen-prompt",value:t,onChange:m=>n(m.target.value),placeholder:"Start a sentence, such as: The little robot ...",maxLength:60}),i.jsx("button",{className:"btn primary",type:"submit",disabled:!g,children:"Generate Text"})]})]}),i.jsxs("div",{className:"row wrap",children:[i.jsx("button",{className:"btn",onClick:w,disabled:!g||(c==null?void 0:c.status)==="running"||(c==null?void 0:c.status)==="done",children:"Next word"}),i.jsx("button",{className:"btn",onClick:()=>v(m=>m&&{...m,status:"paused"}),disabled:(c==null?void 0:c.status)!=="running",children:"Pause"}),i.jsx("button",{className:"btn",onClick:()=>v(m=>m&&{...m,status:"running"}),disabled:(c==null?void 0:c.status)!=="paused",children:"Continue"}),i.jsx("button",{className:"btn",onClick:z,disabled:!g||(c==null?void 0:c.status)==="running"||(c==null?void 0:c.status)==="done",children:"Finish"}),i.jsx("button",{className:"btn",onClick:()=>v(m=>m&&{...m,status:"done",stop:"stopped"}),disabled:!c||c.status==="done",children:"Stop"}),i.jsx("button",{className:"btn ghost",onClick:()=>{v(null),e.setInsp(null)},children:"Clear"})]}),i.jsxs("div",{className:"chat","aria-live":"polite",children:[c&&i.jsxs("div",{className:"bubble user",children:[i.jsx("span",{className:"who",children:"You"}),t.trim()||"(empty start)"]}),c&&i.jsxs("div",{className:"bubble bot",children:[i.jsx("span",{className:"who",children:"Output from your tiny local text model (not ChatGPT)"}),i.jsx(ei,{words:f,n:2,genFrom:c.prompt.length}),c.last&&i.jsxs(i.Fragment,{children:[i.jsxs("p",{className:"muted",children:["Prediction ",c.n,": ",ur(c.last.prediction)]}),i.jsx(Ll,{p:c.last.prediction,chosen:(h=c.last.chosen)==null?void 0:h.word,temp:o==="random"?rr[a]:void 0})]}),c.status==="done"&&f.length>0&&i.jsxs("p",{className:"final",children:["“",bs(f,c.stop==="end"),"”"]}),d&&i.jsx("p",{className:"note good",children:d})]}),!c&&i.jsx("p",{className:"muted",children:"Press Generate Text to watch the model add one word at a time, or use Next word to go step by step."})]})]})}function Mh({S:e}){const[t,n]=L.useState("The little"),[r,l]=L.useState([]),o=!!e.model&&!e.stale,s=e.model?e.stale?"Needs retraining":`Trained on ${e.trainedLabel}`:"Not trained yet",a=()=>{var y;if(!e.model||e.stale||!e.trainedKey)return;const u=hn(t),c=Oc(e.model,u,{mode:"common",temperature:1,rng:zl(1),maxWords:12}),v=[{id:Date.now(),label:e.trainedLabel,n:e.model.sentences,prompt:t,key:e.trainedKey,text:bs([...u,...c.words],c.stop==="end")||"(nothing generated)"},...r].slice(0,8);l(v),c.steps[0]&&e.setInsp({title:"First prediction",prediction:c.steps[0].prediction,chosen:(y=c.steps[0].chosen)==null?void 0:y.word,mode:"Most common"}),new Set(v.map(g=>g.key)).size>=2&&e.markDone(5)};return i.jsxs(i.Fragment,{children:[i.jsx("p",{className:"muted",children:"Pick one pack (you can mix packs in the Learn stage), train, and generate with the same starting words. Then switch collections, retrain and generate again. Different training text produces different word patterns, but the model does not “know” the topic like a person does."}),i.jsx("div",{className:"seg",role:"group","aria-label":"Training collection",children:ot.map(u=>i.jsx("button",{"aria-pressed":e.label===u.name,onClick:()=>{e.edit([...u.list]),e.say(`Loaded ${u.name} (${u.list.length} sentences). Train the model to learn from them.`)},children:u.name},u.id))}),i.jsxs("ul",{className:"status",children:[i.jsxs("li",{children:["Collection: ",i.jsx("b",{children:e.label})]}),i.jsxs("li",{children:["Training sentences: ",i.jsx("b",{children:e.sentences.filter(u=>u.trim()).length})]}),i.jsxs("li",{children:["Model: ",i.jsx("b",{children:s})]})]}),i.jsxs("details",{children:[i.jsx("summary",{children:"Look at the example sentences"}),i.jsx("ul",{className:"slist",children:e.sentences.map((u,c)=>i.jsx("li",{children:u},c))})]}),i.jsx(cr,{S:e}),i.jsxs("div",{className:"row wrap",children:[i.jsx("button",{className:"btn primary",onClick:e.train,children:"Train My Model"}),i.jsx("label",{htmlFor:"exp-prompt",className:"inl",children:"Starting words"}),i.jsx("input",{id:"exp-prompt",value:t,onChange:u=>n(u.target.value),maxLength:60}),i.jsx("button",{className:"btn primary",onClick:a,disabled:!o,children:"Generate with this model"})]}),!e.model&&i.jsx("p",{className:"note warn",children:"First, teach the model using some example sentences."}),r.length>0&&i.jsxs(i.Fragment,{children:[i.jsx("h3",{children:"Compare results"}),i.jsx("ol",{className:"runs",children:r.map(u=>i.jsxs("li",{children:[i.jsxs("span",{className:"tag",children:[u.label," · ",u.n," sentences"]})," “",u.prompt,"” → ",u.text]},u.id))}),i.jsx("button",{className:"btn ghost",onClick:()=>l([]),children:"Clear comparison"})]}),i.jsx("h3",{children:"Add a sentence"}),i.jsx("p",{className:"muted",children:"A new example only changes predictions where its words overlap with your starting words, so the effect is not guaranteed."}),i.jsx($c,{S:e,id:"add-exp"})]})}const Ih=[{q:"Why did the model choose that word?",a:1,opts:["It understood the meaning like a person.","It had seen that word follow those words in its examples.","It looked up the answer online."]},{q:"What changed when you changed the starting phrase?",a:0,opts:["The words used as context changed, so the possible next words could change.","Nothing can ever change.","The model got tired."]},{q:"Why might the model generate something that does not make sense?",a:2,opts:["It always checks every fact.","It has read every book.","It follows word patterns from a small set of examples and does not check meaning or facts."]}];function Rh({S:e}){const[t,n]=L.useState([null,null,null]);return i.jsxs(i.Fragment,{children:[i.jsx("h3",{children:"What did you discover?"}),i.jsxs("ul",{className:"learned",children:[i.jsx("li",{children:"A model learns patterns from example text."}),i.jsx("li",{children:"Context changes possible continuations."}),i.jsx("li",{children:"The model chooses from possible next words."}),i.jsx("li",{children:"Repeated predictions create longer text."}),i.jsx("li",{children:"Different training examples can change the output."})]}),Ih.map((r,l)=>i.jsxs("fieldset",{className:"q",children:[i.jsxs("legend",{children:[l+1,". ",r.q]}),r.opts.map((o,s)=>i.jsx("button",{className:"opt","aria-pressed":t[l]===s,onClick:()=>n(t.map((a,u)=>u===l?s:a)),children:o},s)),t[l]!==null&&i.jsxs("p",{className:"note "+(t[l]===r.a?"good":"warn"),role:"status",children:[t[l]===r.a?"Yes! ":"Have another look. ","A simple word-pattern model uses the examples it has seen. It does not understand meaning, so it can write sentences that sound odd."]})]},l)),i.jsx("p",{className:"muted",children:"Remember: this tiny model counts word patterns. ChatGPT uses a much larger kind of model, so this lab shows the basic idea only."}),i.jsx("button",{className:"btn",onClick:()=>e.go(0),children:"Explore again"})]})}const Oh=[Eh,_h,Ph,zh,Lh,Mh],va=e=>e.map(t=>t.trim()).filter(Boolean).join(`
-`);class Dh extends L.Component{constructor(){super(...arguments),this.state={err:!1}}static getDerivedStateFromError(){return{err:!0}}componentDidCatch(t){}render(){return this.state.err?i.jsxs("div",{className:"note warn",role:"alert",children:[i.jsx("p",{children:"Something went wrong while preparing the model. Try resetting the experiment. Your other learning stages should remain available."}),i.jsx("button",{className:"btn",onClick:()=>{this.props.onReset(),this.setState({err:!1})},children:"Reset experiment"})]}):this.props.children}}function Fh(){return i.jsxs("svg",{width:"28",height:"28",viewBox:"0 0 32 32","aria-hidden":"true",children:[i.jsx("rect",{width:"32",height:"32",rx:"8",fill:"#0B7A5D"}),i.jsx("path",{d:"M8 12h16M8 17h10M8 22h6",stroke:"#fff",strokeWidth:"3",strokeLinecap:"round"})]})}function $h({model:e,stale:t,label:n,count:r,insp:l}){const o=l==null?void 0:l.prediction;return i.jsxs("aside",{className:"inspector","aria-label":"Inside the Model",children:[i.jsx("h2",{children:"Inside the Model"}),i.jsxs("dl",{children:[i.jsx("dt",{children:"Model status"}),i.jsx("dd",{children:e?t?"Needs retraining":`Trained on ${n}`:"Not trained yet"}),i.jsx("dt",{children:"Training sentences"}),i.jsx("dd",{children:e&&!t?e.sentences:`${r}${e?" (model has not learned the changes yet)":" (not trained yet)"}`}),e&&i.jsxs(i.Fragment,{children:[i.jsx("dt",{children:"Words observed"}),i.jsxs("dd",{children:[e.tokens," (",e.vocabSize," different words)"]})]}),i.jsx("dt",{children:"Model type"}),i.jsx("dd",{children:"Trigram: looks at the last 2 words, then 1 word, then overall word counts if it has to."})]}),l&&o?i.jsxs(i.Fragment,{children:[i.jsx("h3",{children:l.title}),i.jsxs("dl",{children:[i.jsx("dt",{children:"Context used"}),i.jsx("dd",{children:o.context.length?`“${o.context.join(" ")}”`:"start of a sentence"}),i.jsx("dt",{children:"Used a shorter context?"}),i.jsx("dd",{children:o.kind==="exact"?"No":o.kind==="none"?"No match found":`Yes, ${o.contextLength} word${o.contextLength===1?"":"s"}`}),l.mode&&i.jsxs(i.Fragment,{children:[i.jsx("dt",{children:"How it chooses"}),i.jsx("dd",{children:l.mode})]}),l.generated!==void 0&&i.jsxs(i.Fragment,{children:[i.jsx("dt",{children:"Words generated"}),i.jsx("dd",{children:l.generated})]})]}),i.jsx("p",{className:"muted",children:ur(o)}),i.jsx(Ll,{p:o,chosen:l.chosen})]}):i.jsx("p",{className:"muted",children:"Try an activity to see which words the model looked at and which words it could pick."}),i.jsxs("details",{children:[i.jsx("summary",{children:"About this model"}),i.jsx("p",{children:"This model counts which words followed other words in the training sentences. The percentages are those counts divided by the total (observed frequencies). It is not a neural network and does not understand meaning. Its percentages are not the confidence scores of a large model like ChatGPT."})]})]})}function Ah(){const[e,t]=L.useState("welcome"),[n,r]=L.useState([...$n]),[l,o]=L.useState(null),[s,a]=L.useState(null),[u,c]=L.useState(""),[v,y]=L.useState(new Set),[g,x]=L.useState(null),[p,w]=L.useState(""),[z,f]=L.useState(0),[d,h]=L.useState(!1),[m,T]=L.useState(()=>typeof window>"u"||window.innerWidth>=1100),C=L.useRef(null),E=Lc(n),_=new Set(E.flatMap(S=>S.list)),A=(E.length?E.map(S=>S.name).join(" + "):"No packs")+(n.some(S=>S.trim()&&!_.has(S))?" + your sentences":""),M=!!l&&s!==va(n),fe=S=>y(P=>P.has(S)?P:new Set(P).add(S)),ie=S=>{t(S),w(""),x(null),h(!1)};L.useEffect(()=>{var S,P;(P=(S=C.current)==null?void 0:S.scrollTo)==null||P.call(S,{top:0})},[e]);const xt=()=>{const S=wh(n);if(!S.ok)return w(S.message??""),!1;try{const P=Ic(S.clean);return o(P),a(va(n)),c(A),w(`Training complete! Your model read ${P.sentences} sentences and learned patterns from ${P.tokens} words.`),fe(1),!0}catch{return w("Something went wrong while preparing the model. Try resetting the experiment. Your other learning stages should remain available."),!1}},Ft=()=>{r([...$n]),o(null),a(null),c(""),x(null),w(""),f(S=>S+1)},dr={sentences:n,label:A,model:l,trainedKey:s,trainedLabel:u,stale:M,train:xt,done:v,markDone:fe,setInsp:x,say:w,go:ie,edit:S=>r(S),restore:()=>{r([...$n]),w(l?"Original sentences restored. Train the model again to learn from them.":"Original sentences restored.")}},Q=typeof e=="number"?e:-1,$t=Q>=0?Oh[Q]:null,j=n.filter(S=>S.trim()).length;return i.jsxs("div",{className:"app"+(m?"":" noinsp"),children:[i.jsx("button",{className:"menu btn","aria-expanded":d,onClick:()=>h(!d),children:"Menu"}),i.jsxs("nav",{className:"sidebar"+(d?" open":""),"aria-label":"Learning stages",children:[i.jsxs("div",{className:"brand",children:[i.jsx(Fh,{}),i.jsx("span",{children:"Inside the Text Machine"})]}),i.jsx("button",{className:"btn primary wide",onClick:()=>{Ft(),ie(1)},children:"+ New Experiment"}),i.jsx("ol",{className:"stages",children:Lr.map((S,P)=>i.jsx("li",{children:i.jsxs("button",{className:"navbtn"+(e===P?" current":""),"aria-current":e===P?"step":void 0,onClick:()=>ie(P),children:[i.jsx("span",{className:"num",children:v.has(P)?"✓":P+1}),i.jsxs("span",{children:[S.name,i.jsx("small",{children:e===P?"Current":v.has(P)?"Done":"To do"})]})]})},S.name))}),i.jsxs("label",{className:"prog",children:["Progress: ",v.size," of 6 stages",i.jsx("progress",{max:6,value:v.size})]}),i.jsxs("button",{className:"navbtn",onClick:()=>ie("reflect"),"aria-current":e==="reflect"?"step":void 0,children:[i.jsx("span",{className:"num",children:"★"}),i.jsx("span",{children:"What did you discover?"})]}),i.jsxs("details",{className:"learnbox",children:[i.jsx("summary",{children:"What am I learning?"}),i.jsx("p",{children:Q>=0?Lr[Q].learn:"How a computer can decide which word comes next."})]}),i.jsx("button",{className:"btn ghost wide",onClick:()=>{Ft(),y(new Set),ie("welcome")},children:"Reset everything"})]}),i.jsx("main",{className:"workspace",ref:C,tabIndex:-1,children:i.jsxs("div",{className:"inner",children:[i.jsx("div",{className:"topbar",children:i.jsxs("button",{className:"btn ghost","aria-expanded":m,onClick:()=>T(!m),children:[m?"Hide":"Show"," Inside the Model"]})}),i.jsxs(Dh,{onReset:()=>{Ft(),ie(e)},children:[e!=="welcome"&&i.jsxs("header",{children:[i.jsx("p",{className:"eyebrow",children:Q>=0?`Stage ${Q+1} of 6`:"Wrap up"}),i.jsx("h1",{children:Q>=0?Lr[Q].name:"What did you discover?"}),Q>=0&&i.jsx("p",{className:"lead",children:Lr[Q].goal})]}),i.jsx("div",{className:"status-msg",role:"status","aria-live":"polite",children:p&&i.jsx("p",{className:"note"+(p===Zs||/wrong|first|Add at least|needs? at least/i.test(p)?" warn":" good"),children:p})}),e==="welcome"&&i.jsx(Ch,{onStart:()=>ie(0)}),$t&&i.jsx($t,{S:dr},`${Q}-${z}`),e==="reflect"&&i.jsx(Rh,{S:dr}),e!=="welcome"&&i.jsxs("footer",{className:"pager",children:[i.jsx("button",{className:"btn",onClick:()=>ie(Q>0?Q-1:e==="reflect"?5:"welcome"),children:"Back"}),Q>=0&&i.jsx("button",{className:"btn primary",onClick:()=>ie(Q<5?Q+1:"reflect"),children:Q<5?"Next":"Finish and reflect"})]})]},z)]})}),m&&i.jsx($h,{model:l,stale:M,label:u,count:j,insp:g})]})}zc(document.getElementById("root")).render(i.jsx(L.StrictMode,{children:i.jsx(Ah,{})}));
+`)},{id:"home",name:"Home and daily life",list:Ut(`
+My mother opened the window.
+My mother made the bed.
+My mother watered the plants.
+My mother locked the front door.
+My mother folded the clean clothes.
+My mother read the newspaper.
+My father washed the dishes.
+My father swept the kitchen floor.
+My father fed the cat.
+My father repaired the old chair.
+My father packed a lunch.
+My father closed the curtains.
+My sister tidied her room.
+My sister brushed her hair.
+My sister charged her phone.
+My sister laid the table.
+My sister hung up her coat.
+My sister watched the news.
+My brother made his bed.
+My brother took out the rubbish.
+My brother cleaned his shoes.
+My brother switched off the light.
+My brother fed the dog.
+My brother washed the car.
+My grandmother knitted a warm scarf.
+My grandmother planted some flowers.
+My grandmother made a pot of tea.
+My grandmother wrote a long letter.
+My grandmother sat in the garden.
+My grandmother told a family story.
+My grandfather repaired the garden gate.
+My grandfather read a long letter.
+My grandfather fed the birds.
+My grandfather sat by the window.
+My grandfather watered the roses.
+My grandfather polished the old clock.
+Our neighbour trimmed the hedge.
+Our neighbour painted the fence.
+Our neighbour collected the post.
+Our neighbour walked the dog.
+Our neighbour swept the front path.
+Our neighbour borrowed a ladder.
+The family cleaned the house together.
+The family planned the weekly shopping.
+The family sat down for breakfast.
+The family watched a film at home.
+The family moved into a new house.
+The family tidied the garden.
+I washed my hands.
+I made my bed.
+I locked the door.
+I packed my bag.
+I switched off the light.
+I opened the curtains.
+We cleaned the kitchen.
+We washed the windows.
+We sorted the recycling.
+We set the alarm.
+We shared the housework.
+We made a shopping list.
+The washing machine stopped with a quiet beep.
+The washing machine washed the dirty clothes.
+The washing machine filled with warm water.
+The washing machine needed a small repair.
+The kettle boiled the water.
+The kettle switched itself off.
+The kettle made a soft noise.
+The kettle stood beside the sink.
+The alarm clock rang early in the morning.
+The alarm clock woke the whole house.
+The alarm clock showed the wrong time.
+The alarm clock stood beside the bed.
+My aunt hung a new picture.
+My aunt baked bread at home.
+My aunt arranged the books.
+My aunt called the family.
+The child put away the toys.
+The child learned to tie a shoelace.
+The child helped to lay the table.
+The child drew a picture of the house.
+`)},{id:"work",name:"Work and professions",list:Ut(`
+The doctor listened to the patient.
+The doctor wrote a short report.
+The doctor checked the test results.
+The doctor explained the treatment.
+The doctor answered the telephone.
+The doctor arrived at the clinic early.
+The nurse checked the patient chart.
+The nurse measured the temperature.
+The nurse prepared the medicine.
+The nurse comforted the patient.
+The nurse washed their hands.
+The nurse recorded the results.
+The farmer ploughed the large field.
+The farmer fed the cattle.
+The farmer harvested the wheat.
+The farmer mended the wooden fence.
+The farmer sold fresh vegetables.
+The farmer checked the weather forecast.
+The builder measured the wall.
+The builder laid the bricks.
+The builder repaired the roof.
+The builder read the building plan.
+The builder mixed the cement.
+The builder wore a safety helmet.
+The firefighter put out the fire.
+The firefighter climbed the long ladder.
+The firefighter checked the fire engine.
+The firefighter rescued the small kitten.
+The firefighter wore a heavy helmet.
+The firefighter answered the emergency call.
+The librarian sorted the returned books.
+The librarian helped a visitor.
+The librarian stamped the library card.
+The librarian arranged the shelves.
+The librarian opened the reading room.
+The librarian recommended a good book.
+The shopkeeper opened the shop early.
+The shopkeeper counted the money.
+The shopkeeper arranged the fresh fruit.
+The shopkeeper served the next customer.
+The shopkeeper ordered more stock.
+The shopkeeper closed the shop at night.
+The manager organised a team meeting.
+The manager approved the new plan.
+The manager reviewed the monthly budget.
+The manager sent a short email.
+The manager welcomed the new employee.
+The manager thanked the whole team.
+The postal worker delivered the parcel.
+The postal worker sorted the morning letters.
+The postal worker knocked on the door.
+The postal worker walked along the street.
+The postal worker collected a signature.
+The postal worker carried a heavy bag.
+The gardener trimmed the tall hedge.
+The gardener planted young trees.
+The gardener watered the lawn.
+The gardener pulled out the weeds.
+The gardener swept up the leaves.
+The gardener sharpened the tools.
+The mechanic repaired the engine.
+The mechanic changed the flat tyre.
+The mechanic tested the brakes.
+The mechanic ordered a spare part.
+The mechanic cleaned the workshop.
+The mechanic explained the fault.
+The electrician replaced the broken switch.
+The electrician tested the wiring.
+The electrician installed a new lamp.
+The electrician turned off the power.
+The electrician carried a tool bag.
+The electrician checked the safety certificate.
+The team met in the morning.
+The team finished the project on time.
+The team shared the work fairly.
+The team solved a difficult problem.
+The team presented the final report.
+The team agreed on a new plan.
+`)},{id:"science",name:"Science",list:Ut(`
+The scientist recorded the results.
+The scientist repeated the experiment.
+The scientist tested a new idea.
+The scientist wrote a research report.
+The scientist observed a small change.
+The scientist asked a careful question.
+The researcher collected the data.
+The researcher compared two samples.
+The researcher measured the temperature.
+The researcher checked the figures.
+The researcher published the findings.
+The researcher planned the next test.
+Water boils when it is heated.
+Water freezes into solid ice.
+Water flows down the hill.
+Water turns into steam.
+Water dissolves a spoonful of salt.
+Water covers much of the earth.
+Ice melts in the warm sun.
+Ice floats on water.
+Ice forms on cold nights.
+Ice keeps the drink cold.
+The magnet attracted the iron nail.
+The magnet picked up the paper clips.
+The magnet pulled the metal pin.
+The magnet had two different poles.
+The microscope showed a tiny cell.
+The microscope made the sample look larger.
+The microscope stood on the laboratory bench.
+The microscope revealed a fine detail.
+A plant needs light to grow.
+A plant takes in water through its roots.
+A plant makes food in its leaves.
+A plant releases oxygen into the air.
+A plant grows from a small seed.
+A plant bends towards the light.
+The human heart pumps blood around the body.
+The human heart beats faster during exercise.
+The human heart is a strong muscle.
+The human heart works throughout the night.
+Light travels very quickly.
+Light passes through clear glass.
+Light reflects from a mirror.
+Light helps plants to grow.
+Sound travels through the air.
+Sound bounces off a hard wall.
+Sound becomes quieter with distance.
+Sound is made by vibration.
+The experiment produced a clear result.
+The experiment took almost an hour.
+The experiment supported the first idea.
+The experiment was repeated three times.
+The experiment needed careful measurement.
+The students measured the length of the table.
+The students mixed the two liquids.
+The students drew a simple diagram.
+The students discussed the results.
+The students wore safety glasses.
+The students recorded the time.
+Gravity pulls objects towards the ground.
+Gravity keeps the moon in orbit.
+Gravity makes a dropped ball fall.
+Gravity holds the oceans in place.
+The astronomer observed a distant star.
+The astronomer recorded the movement of the planets.
+The astronomer used a large telescope.
+The astronomer explained the phases of the moon.
+The thermometer showed a rise in temperature.
+The thermometer measured the warm water.
+The thermometer gave an accurate reading.
+The compass pointed to the north.
+The compass helped the walkers.
+The compass contains a small magnet.
+Electricity flows through metal wires.
+Electricity powers the lamp.
+Electricity must be used with care.
+`)},{id:"nature",name:"Nature",list:Ut(`
+The river flows through the valley.
+The river runs towards the sea.
+The river rose after heavy rain.
+The river passes under the old bridge.
+The river provides water for the farm.
+The river froze during the cold winter.
+The forest was quiet in the morning.
+The forest covers the steep hillside.
+The forest shelters many wild animals.
+The forest turned golden in autumn.
+The forest smelled fresh after the rain.
+The old oak tree stands beside the path.
+The old oak tree dropped its brown leaves.
+The old oak tree provides shade in summer.
+The old oak tree has deep strong roots.
+The old oak tree is home to a family of birds.
+The mountain rose above the clouds.
+The mountain was covered in fresh snow.
+The mountain cast a long shadow.
+The mountain attracted many walkers.
+The meadow was full of wild flowers.
+The meadow lay beside the stream.
+The meadow turned green in spring.
+The meadow attracted many bees.
+The bee visited a yellow flower.
+The bee collected sweet nectar.
+The bee returned to the hive.
+The bee flew across the meadow.
+The bee carried pollen on its legs.
+The butterfly rested on a leaf.
+The butterfly opened its bright wings.
+The butterfly fluttered over the garden.
+The butterfly landed on a purple flower.
+The squirrel buried a small acorn.
+The squirrel climbed the tall tree.
+The squirrel gathered food for winter.
+The squirrel ran along the branch.
+The squirrel watched from a safe distance.
+The fox crossed the quiet field.
+The fox returned to its den.
+The fox hunted during the night.
+The fox hid behind the hedge.
+The hedgehog searched for food.
+The hedgehog curled into a tight ball.
+The hedgehog slept under a pile of leaves.
+The hedgehog crossed the dark garden.
+The owl called in the night.
+The owl watched from a high branch.
+The owl flew silently over the field.
+The owl caught a small mouse.
+The seeds fell onto the soft soil.
+The seeds travelled on the wind.
+The seeds began to grow in spring.
+The seeds were carried by birds.
+Spring brings longer days.
+Spring follows the cold winter.
+Spring is a season of new growth.
+Spring fills the trees with blossom.
+The lake reflected the blue sky.
+The lake was calm at dawn.
+The lake attracted many birds.
+The lake froze around the edges.
+The deer stood among the trees.
+The deer drank from the stream.
+The deer grazed in the meadow.
+The deer listened for any sound.
+The frost covered the grass.
+The frost sparkled in the morning light.
+The frost disappeared by midday.
+Autumn brings cooler weather.
+Autumn colours the leaves red.
+Autumn is a time for harvest.
+The rainbow appeared after the shower.
+The rainbow stretched across the valley.
+The rainbow showed seven colours.
+The frog sat beside the pond.
+The frog jumped into the water.
+The frog hid among the reeds.
+`)},{id:"travel",name:"Travel and transport",list:Ut(`
+The train arrived at the station.
+The train left the platform on time.
+The train travelled through a long tunnel.
+The train carried many passengers.
+The train stopped at every village.
+The train was delayed by heavy snow.
+The bus waited at the stop.
+The bus turned into the main road.
+The bus carried the passengers home.
+The bus arrived a few minutes late.
+The bus stopped near the library.
+The aeroplane took off from the runway.
+The aeroplane landed safely at the airport.
+The aeroplane flew above the clouds.
+The aeroplane carried the travellers abroad.
+The aeroplane circled over the city.
+The ferry crossed the narrow channel.
+The ferry left the harbour at noon.
+The ferry carried cars and passengers.
+The ferry arrived at the island.
+The cyclist rode along the canal.
+The cyclist wore a bright helmet.
+The cyclist stopped at the red light.
+The cyclist climbed the steep hill.
+The cyclist locked the bicycle outside.
+The driver checked the mirrors.
+The driver followed the road signs.
+The driver parked beside the station.
+The driver slowed down near the school.
+The driver fastened the seat belt.
+The passenger bought a single ticket.
+The passenger found an empty seat.
+The passenger looked at the timetable.
+The passenger carried a small suitcase.
+The passenger thanked the driver.
+The traveller packed a light suitcase.
+The traveller read the local map.
+The traveller booked a room for the night.
+The traveller asked for directions.
+The traveller showed the passport.
+The traveller sent a postcard home.
+The guide led the group through the old town.
+The guide described the ancient castle.
+The guide pointed to the city wall.
+The guide answered every question.
+The car stopped at the crossing.
+The car needed more fuel.
+The car turned left at the corner.
+The car waited in the long queue.
+We caught the early train.
+We visited a new city.
+We walked across the old bridge.
+We waited at the bus stop.
+We booked our tickets online.
+We returned home in the evening.
+The airport was busy in the morning.
+The airport had a long queue.
+The airport displayed the departure times.
+The airport opened a new terminal.
+The road led to a quiet village.
+The road was closed for repairs.
+The road passed through green fields.
+The road became icy overnight.
+The pilot checked the instruments.
+The pilot welcomed the passengers.
+The pilot prepared for landing.
+The pilot reported a short delay.
+The map showed the quickest route.
+The map marked the railway station.
+The map helped us to find the hotel.
+The lorry delivered fresh goods.
+The lorry travelled along the motorway.
+The lorry unloaded at the warehouse.
+The taxi waited outside the hotel.
+The taxi took us to the airport.
+The taxi arrived within minutes.
+The captain announced the arrival time.
+The captain thanked the passengers.
+`)},{id:"health",name:"Sport and health",list:Ut(`
+The runner stretched before the race.
+The runner crossed the finishing line.
+The runner drank a bottle of water.
+The runner improved with regular practice.
+The runner ran around the park.
+The swimmer dived into the pool.
+The swimmer swam ten lengths.
+The swimmer practised every morning.
+The swimmer wore a blue cap.
+The swimmer rested after the race.
+The player passed the ball.
+The player scored a late goal.
+The player tied their boots.
+The player listened to the coach.
+The player joined the local club.
+The coach encouraged the whole team.
+The coach explained the rules clearly.
+The coach planned the training session.
+The coach praised a good effort.
+The coach blew the whistle.
+The referee stopped the match.
+The referee checked the time.
+The referee awarded a free kick.
+The referee kept the game fair.
+The team won the final match.
+The team lost by a single point.
+The team practised twice a week.
+The team celebrated the victory.
+Regular exercise strengthens the muscles.
+Regular exercise improves the mood.
+Regular exercise helps people to sleep well.
+Regular exercise supports a healthy heart.
+Fresh fruit contains useful vitamins.
+Fresh fruit makes a healthy snack.
+Fresh fruit is part of a balanced diet.
+A good night of sleep helps the body to recover.
+A good night of sleep improves concentration.
+A good night of sleep supports a strong memory.
+Clean water keeps the body healthy.
+Clean water helps after exercise.
+Clean water is important every day.
+The dentist examined my teeth.
+The dentist recommended regular brushing.
+The dentist filled a small cavity.
+The dentist gave clear advice.
+I go for a walk every day.
+I stretch before exercise.
+I try to eat more vegetables.
+I drink water with my meals.
+I rest when I am tired.
+I enjoy a gentle bicycle ride.
+We joined a yoga class.
+We played tennis on Saturday.
+We walked up the hill.
+We warmed up before the game.
+We cheered for our team.
+We shared a healthy lunch.
+The walkers followed the marked trail.
+The walkers wore strong boots.
+The walkers paused to enjoy the view.
+The walkers returned before dark.
+The doctor advised regular exercise.
+The doctor advised a balanced diet.
+The doctor advised plenty of rest.
+The doctor advised drinking more water.
+The climber checked the safety rope.
+The climber reached the summit.
+The climber rested on a flat rock.
+The climber planned a safe route.
+Walking is a gentle form of exercise.
+Walking helps to clear the mind.
+Walking requires very little equipment.
+The physiotherapist demonstrated a gentle stretch.
+The physiotherapist checked the injured knee.
+The physiotherapist suggested a short walk.
+`)},{id:"arts",name:"Arts and music",list:Ut(`
+The artist painted a quiet landscape.
+The artist mixed two bright colours.
+The artist sketched the old church.
+The artist cleaned the paint brushes.
+The artist opened a small exhibition.
+The artist signed the finished picture.
+The musician tuned the violin.
+The musician played a gentle melody.
+The musician practised for the concert.
+The musician wrote a new song.
+The musician carried the guitar case.
+The singer learned the words by heart.
+The singer sang a familiar song.
+The singer thanked the audience.
+The singer rehearsed with the choir.
+The orchestra performed in the town hall.
+The orchestra followed the conductor.
+The orchestra played a famous piece.
+The orchestra received warm applause.
+The dancer practised the new steps.
+The dancer moved with great care.
+The dancer danced across the stage.
+The dancer wore a red costume.
+The actor memorised a long speech.
+The actor stepped onto the stage.
+The actor played the leading role.
+The actor bowed to the audience.
+The writer finished the first chapter.
+The writer described a distant island.
+The writer revised the opening line.
+The writer wrote a short poem.
+The writer kept a small notebook.
+The photographer took a portrait of the family.
+The photographer waited for better light.
+The photographer printed a large photograph.
+The photographer visited the gallery.
+The potter shaped the soft clay.
+The potter made a small bowl.
+The potter painted the finished jug.
+The potter placed the pot in the kiln.
+The audience listened in silence.
+The audience clapped at the end.
+The audience waited for the curtain to rise.
+The audience enjoyed the performance.
+The museum displayed an ancient vase.
+The museum opened a new gallery.
+The museum welcomed many visitors.
+The museum preserved old paintings.
+The piano stood beside the window.
+The piano needed careful tuning.
+The piano filled the room with music.
+We visited the art gallery.
+We attended an evening concert.
+We made a colourful poster.
+We learned a simple tune.
+We watched the school play.
+We listened to the radio.
+The sculptor carved a block of stone.
+The sculptor polished the finished figure.
+The sculptor studied the model closely.
+The sculptor displayed a new work.
+The choir sang in perfect harmony.
+The choir practised every week.
+The choir performed at the festival.
+The choir followed the music carefully.
+The poem described a winter morning.
+The poem used simple words.
+The poem was read aloud.
+The poem ended with a question.
+The drummer kept a steady rhythm.
+The drummer practised a new pattern.
+The drummer joined the band.
+The weaver chose a soft thread.
+The weaver created a bright pattern.
+The weaver worked at the loom.
+`)},{id:"technology",name:"Technology",list:Ut(`
+The computer started after a short delay.
+The computer stored the important files.
+The computer needed a software update.
+The computer displayed an error message.
+The computer connected to the network.
+The laptop ran out of power.
+The laptop lay open on the desk.
+The laptop saved the document automatically.
+The laptop had a bright screen.
+The phone received a new message.
+The phone showed the current time.
+The phone played a short tune.
+The phone needed to be charged.
+The printer printed ten copies.
+The printer ran out of paper.
+The printer stopped in the middle of the page.
+The printer needed more ink.
+The programmer wrote a few lines of code.
+The programmer fixed a small error.
+The programmer tested the new program.
+The programmer saved a copy of the work.
+The user typed a password.
+The user opened a new window.
+The user searched for a file.
+The user changed the settings.
+The user checked the spelling.
+The website loaded very quickly.
+The website asked for permission.
+The website displayed the opening hours.
+The website offered a simple form.
+The program followed the instructions.
+The program sorted the list of names.
+The program counted every word.
+The program produced a short report.
+A strong password protects personal information.
+A strong password should be kept private.
+A strong password is difficult to guess.
+The internet connects computers around the world.
+The internet helps people to share information.
+The internet contains both facts and mistakes.
+The model learned from example sentences.
+The model predicted the next word.
+The model counted common word patterns.
+The model made a simple mistake.
+The model needed more training data.
+The satellite signal reached the small village.
+The satellite signal was weak during the storm.
+The satellite signal guided the driver home.
+I saved my work.
+I checked my messages.
+I restarted the computer.
+I backed up my photographs.
+I asked for help with the settings.
+I switched off the screen.
+The engineer designed a safer bridge.
+The engineer tested the new device.
+The engineer updated the control system.
+The engineer checked the electrical circuit.
+The robot vacuum cleaned the living room floor.
+The robot vacuum returned to its charging point.
+The robot vacuum avoided the table legs.
+The smart speaker answered a simple question.
+The smart speaker played the morning news.
+The smart speaker set a timer.
+The camera saved the photograph.
+The camera focused on the subject.
+The camera needed a new battery.
+The network stopped working for an hour.
+The network connected every office computer.
+The network was protected by a password.
+An email arrived in the inbox.
+An email included a short attachment.
+An email requested a prompt reply.
+`)}],$n=["The cat sat on the mat.","The cat sat on the chair.","The cat chased the mouse.","The cat drank the milk.","The dog chased the ball.","The dog ate its dinner.","The dog sat on the mat.","The dog ran across the garden.","The bird flew over the garden.","The bird flew into the tree.","The bird sat in the tree.","The bird sang a happy song.","The little rabbit hopped into the garden.","The little rabbit found a carrot.","The little rabbit ate the carrot.","The little robot opened the door.","The little robot picked up the box.","The little robot found a ball.","The robot opened the door.","The robot picked up the box.","The robot walked across the room.","The boat sailed across the lake.","The boat sailed across the sea.","The boat sailed across the river.","The fish swam across the lake.","The fish swam in the sea.","I put the book on the table.","I put the cup on the table.","I put the book on the shelf.","She put the book on the table.","The cup sat on the table.","She opened the door.","She opened the book.","She opened the box.","He read the book.","He kicked the ball.","The girl ate a red apple.","The boy found a shiny coin.","The sun rose over the sea.","The moon shone over the garden.","The frog jumped into the river.","The mouse ran into the box."],fa=new Set,ha=e=>e.filter(t=>fa.has(t)?!1:(fa.add(t),!0)),ot=[{id:"starter",name:"Starter mix",list:ha($n)},...fh.map(e=>({...e,list:ha(e.list)}))];ot.find(e=>e.id==="animals").list;ot.find(e=>e.id==="robots").list;const Lc=e=>{const t=new Set(e);return ot.filter(n=>n.list.every(r=>t.has(r)))},hh=["The little robot found a carrot.","The cat sat on the box.","The dog chased the mouse."],pa=[{prompt:"The cat sat on the",options:[{w:"mat",note:'A very common ending. "The cat sat on the mat" is a familiar sentence.'},{w:"moon",note:"An imaginative choice, although sentences about cats on the moon are rare."},{w:"chair",note:"This fits well, because cats often sit on chairs."},{w:"river",note:"This would be an unusual sentence, because cats usually avoid water."}]},{prompt:"The bird flew into the",options:[{w:"tree",note:"A likely choice. Birds often fly into trees."},{w:"sky",note:'A reasonable choice, although we more often say "up into the sky".'},{w:"window",note:"This can happen. It is a sensible, if less expected, ending."},{w:"pizza",note:"This is very unlikely to appear in ordinary writing."}]},{prompt:"She opened the",options:[{w:"door",note:"A very common ending. Doors are opened all the time."},{w:"book",note:"Opening a book is also very common in writing."},{w:"box",note:"A sensible choice, because boxes are often opened."},{w:"ocean",note:"An ocean cannot really be opened, although a story could describe it."}]},{prompt:"The boat sailed across the",options:[{w:"sea",note:"A very common choice. Boats and seas are often mentioned together."},{w:"lake",note:"That works too. Boats sail on lakes."},{w:"river",note:"A reasonable choice. Boats also travel on rivers."},{w:"desert",note:"This is unexpected, because a boat cannot normally sail in a desert."}]}],ph=["I put the book on the","The little rabbit","She opened the"],mh=["The boat sailed across the","The little robot","The bird flew into the"],gh=["stupid","idiot","hate","kill","dumb","shut up"];function Mc(e){const t=e.toLowerCase();return!gh.some(n=>new RegExp("\\b"+n+"\\b").test(t))}const Zs="Please use respectful language. Your text stays on this device.",Lr=[{name:"Predict",goal:"Guess the next word the way a person would.",learn:"People use meaning and experience to guess what comes next."},{name:"Learn",goal:"See the example sentences a tiny model learns from, then train it.",learn:"A text model learns word patterns from the examples it is given."},{name:"Context",goal:"Find out how the words already written change the prediction.",learn:"The model looks at the last few words to find patterns it has seen."},{name:"Choose",goal:"Compare picking the most common word with picking with a little randomness.",learn:"A model can have several possible next words and has to choose one."},{name:"Generate",goal:"Build a sentence one word at a time.",learn:"Repeating one prediction after another makes longer text."},{name:"Experiment",goal:"Change the training sentences and compare what the model writes.",learn:"Different examples can lead to different generated text."}],bo="<s>",gt="</s>",vh=2,yh=3;function hn(e){return e.toLowerCase().match(/[a-z0-9]+(?:'[a-z]+)?/g)??[]}function Js(e){return e.split(/[.!?]+/).map(hn).filter(t=>t.length>0)}function wh(e){const t=e.map(n=>n.trim()).filter(Boolean);return t.length===0?{ok:!1,clean:t,message:"Add at least one example sentence first."}:t.some(n=>Js(n).some(r=>r.length>=2))?{ok:!0,clean:t}:{ok:!1,clean:t,message:"Each example needs at least two words so the model can find a pattern."}}function xh(e,t,n){let r=e.get(t);r||e.set(t,r=new Map),r.set(n,(r.get(n)??0)+1)}function Ic(e,t=vh){const n=e.flatMap(Js);if(n.length===0)throw new Error("No usable sentences to learn from.");const r=Array.from({length:t+1},()=>new Map),l=new Set;let o=0;for(const s of n){s.forEach(u=>l.add(u)),o+=s.length;const a=[...Array(t).fill(bo),...s,gt];for(let u=t;u<a.length;u++)for(let c=0;c<=t;c++)xh(r[c],a.slice(u-c,u).join(" "),a[u])}return{order:t,tables:r,sentences:n.length,tokens:o,vocabSize:l.size}}function kh(e){let t=0;return e.forEach(r=>t+=r),{candidates:[...e.entries()].map(([r,l])=>({word:r,count:l,prob:l/t})).sort((r,l)=>l.count-r.count||r.word.localeCompare(l.word)),total:t}}function nr(e,t){const n=[...Array(e.order).fill(bo),...t];for(let r=e.order;r>=0;r--){const l=n.slice(n.length-r);let o=e.tables[r].get(l.join(" ")),s=!1;if(o&&t.length<yh&&o.has(gt)&&o.size>1&&(o=new Map([...o].filter(([a])=>a!==gt)),s=!0),o&&o.size>0){const{candidates:a,total:u}=kh(o),c=r===e.order?"exact":r===0?"unigram":"backoff";return{candidates:a,total:u,contextLength:r,context:l.filter(v=>v!==bo),kind:c,endHeld:s}}}return{candidates:[],total:0,contextLength:0,context:[],kind:"none",endHeld:!1}}function Th(e){return e[0]}function Rc(e,t){if(!Number.isFinite(t)||t<=0)return e.map((l,o)=>o===0?1:0);const n=e.map(l=>Math.pow(l.prob,1/t)),r=n.reduce((l,o)=>l+o,0);return!(r>0)||!Number.isFinite(r)?e.map((l,o)=>o===0?1:0):n.map(l=>l/r)}function Sh(e,t,n){if(e.length===0)return;const r=Rc(e,t);let l=n();for(let o=0;o<e.length;o++)if(l-=r[o],l<0)return e[o];return e[e.length-1]}function zl(e){let t=e>>>0;return()=>{t=t+1831565813>>>0;let n=t;return n=Math.imul(n^n>>>15,n|1),n^=n+Math.imul(n^n>>>7,n|61),((n^n>>>14)>>>0)/4294967296}}function qs(e,t,n){const r=nr(e,t),l=n.mode==="common"?Th(r.candidates):Sh(r.candidates,n.temperature,n.rng);return{context:r.context,prediction:r,chosen:l}}function Oc(e,t,n){const r=[],l=[];let o="limit";for(let s=0;s<n.maxWords;s++){const a=qs(e,[...t,...l],n);if(r.push(a),!a.chosen){o="none";break}if(a.chosen.word===gt){o="end";break}l.push(a.chosen.word)}return{steps:r,words:l,stop:o}}function bs(e,t){if(e.length===0)return"";const n=e.join(" ");return n[0].toUpperCase()+n.slice(1)+(t?".":"")}const es=e=>e===gt?"(end of sentence)":e,ma=e=>`${Math.round(e*100)}%`;function ur(e){return jh(e)+(e.endHeld?" A sentence needs at least 3 words, so the model is not allowed to stop yet.":"")}function jh(e){const t=e.context.length?`"${e.context.join(" ")}"`:"the start of a sentence";switch(e.kind){case"exact":return`The model looked at ${t} and found it in its training sentences.`;case"backoff":return`The model has not seen those last two words together, so it used a shorter piece: ${t}.`;case"unigram":return"The model has not seen these words before, so it can only pick words by how common they are overall. That is a weak guess.";default:return"The model hasn't seen a useful pattern for these words yet. Try a different starting phrase or train it with more examples."}}function Ll({p:e,chosen:t,temp:n}){if(e.candidates.length===0)return i.jsx("p",{className:"note warn",children:ur(e)});const r=e.candidates.slice(0,8),l=n!==void 0&&n!==1?Rc(e.candidates,n):null;return i.jsxs("ul",{className:"bars","aria-label":"Possible next words",children:[r.map((o,s)=>i.jsxs("li",{className:o.word===t?"chosen":"",children:[i.jsxs("span",{className:"bw",children:[es(o.word),o.word===t?" ✓ chosen":""]}),i.jsx("span",{className:"track","aria-hidden":"true",children:i.jsx("span",{style:{width:`${Math.max(3,o.prob*100)}%`}})}),i.jsxs("span",{className:"bn",children:["seen ",o.count," of ",e.total," times · ",ma(o.prob),l?` · chance with this setting ${ma(l[s])}`:""]})]},o.word)),e.candidates.length>r.length&&i.jsxs("li",{className:"more",children:["…and ",e.candidates.length-r.length," more words"]})]})}function ei({words:e,n:t,genFrom:n,extra:r}){const l=Math.min(t,e.length);return i.jsxs("p",{className:"ctxline","aria-label":`Text so far: ${e.join(" ")}. Words used as context: ${e.slice(e.length-l).join(" ")}`,children:[e.map((o,s)=>i.jsx("span",{className:`chip${s>=e.length-l?" ctx":""}${n!==void 0&&s>=n?" gen":""}`,children:o},s)),i.jsx("span",{className:"chip blank",children:"…"}),r]})}function ti({S:e}){return i.jsxs("div",{className:"note warn",children:[i.jsx("p",{children:"First, teach the model using some example sentences."}),i.jsx("button",{className:"btn",onClick:()=>e.go(1),children:"Go to Learn"})]})}function cr({S:e}){return e.stale?i.jsxs("div",{className:"note warn",role:"alert",children:[i.jsx("p",{children:"You changed the examples. Train the model again so it can learn from the updated sentences."}),i.jsx("button",{className:"btn",onClick:e.train,children:"Train again"})]}):null}const rr={predictable:.5,balanced:1,varied:2},Dc={predictable:"More predictable",balanced:"Balanced",varied:"More varied"},oo={Short:8,Medium:16,Long:24},ni=()=>Math.floor(Math.random()*2**31),Nh=()=>{var e;return typeof window<"u"&&!!((e=window.matchMedia)!=null&&e.call(window,"(prefers-reduced-motion: reduce)").matches)},ts=(e,t)=>e==="common"?"Most common":`Different choices (${Dc[t].toLowerCase()})`;function Fc({mode:e,setMode:t,tk:n,setTk:r}){return i.jsxs("div",{className:"controls",children:[i.jsxs("div",{role:"group","aria-label":"How should the model choose?",className:"seg",children:[i.jsx("button",{"aria-pressed":e==="common",onClick:()=>t("common"),children:"Choose the Most Common"}),i.jsx("button",{"aria-pressed":e==="random",onClick:()=>t("random"),children:"Try Different Choices"})]}),e==="random"&&i.jsx("div",{role:"group","aria-label":"How much randomness?",className:"seg",children:Object.keys(rr).map(l=>i.jsx("button",{"aria-pressed":n===l,onClick:()=>r(l),children:Dc[l]},l))})]})}function Ch({onStart:e}){const t=L.useMemo(()=>Ic($n),[]),[n,r]=L.useState([]),[l]=L.useState(ni),o=L.useMemo(()=>zl(l),[l]),s=["the","little"],a=L.useMemo(()=>nr(t,[...s,...n]),[t,n]),u=()=>{const c=qs(t,[...s,...n],{mode:"random",temperature:1,rng:o});c.chosen&&c.chosen.word!==gt&&r([...n,c.chosen.word])};return i.jsxs("div",{className:"welcome",children:[i.jsx("h1",{children:"Inside the Text Machine"}),i.jsx("p",{className:"lead",children:"Part 2 of AI Lab. Your chatbot looked up answers in your notes. Now discover how a computer can write new sentences, one word at a time."}),i.jsxs("div",{className:"trio",children:[i.jsxs("div",{className:"card",children:[i.jsx("h3",{children:"Learn from examples"}),i.jsx("p",{children:"Computers can find patterns in lots of text."})]}),i.jsxs("div",{className:"card",children:[i.jsx("h3",{children:"Predict what comes next"}),i.jsx("p",{children:"The words already written help the model choose what to add."})]}),i.jsxs("div",{className:"card",children:[i.jsx("h3",{children:"Create something new"}),i.jsx("p",{children:"Try your own starting phrase and watch the sentence grow."})]})]}),i.jsx("button",{className:"btn primary big",onClick:e,children:"Start exploring"}),i.jsxs("div",{className:"card preview",children:[i.jsx("h3",{children:"Quick peek"}),i.jsx(ei,{words:[...s,...n],n:2,genFrom:2}),i.jsx("p",{className:"muted",children:"The model looks at the last two words and picks a word it has seen after them."}),n.length<5?i.jsx("button",{className:"btn",onClick:u,disabled:a.candidates.length===0,children:"Add a word"}):i.jsxs(i.Fragment,{children:[i.jsx("p",{children:"That is the main idea. Start exploring to train a model and try your own words."}),i.jsx("button",{className:"btn ghost",onClick:()=>r([]),children:"Try again"})]})]}),i.jsx("p",{className:"note small",children:"This lab uses a tiny text model that runs on this device. It helps demonstrate text-generation ideas; it is not the same model used by ChatGPT."})]})}function Eh({S:e}){var a;const[t,n]=L.useState(0),[r,l]=L.useState(null),o=pa[t],s=(a=o.options.find(u=>u.w===r))==null?void 0:a.note;return i.jsxs(i.Fragment,{children:[i.jsxs("p",{className:"bigsentence",children:[o.prompt," ",i.jsx("span",{className:"chip blank",children:"…"})]}),i.jsx("p",{children:i.jsx("b",{children:"What do you think comes next?"})}),i.jsx("div",{className:"cards",role:"group","aria-label":"Choose a word",children:o.options.map(u=>i.jsx("button",{className:"wordcard","aria-pressed":r===u.w,onClick:()=>{l(u.w),e.markDone(0)},children:u.w},u.w))}),r&&i.jsxs("div",{className:"note good",role:"status",children:[i.jsxs("p",{children:[i.jsxs("b",{children:["You chose “",r,"”."]})," ",s]}),i.jsx("p",{children:"More than one word can fit. A computer model can learn which words usually follow from lots of example sentences."}),i.jsx("button",{className:"btn",onClick:()=>{n((t+1)%pa.length),l(null)},children:"Try another example"})]}),e.done.has(0)&&i.jsx("p",{className:"callout",children:"People use experience and meaning to guess what comes next. A text model learns patterns from the text it has seen."})]})}function $c({S:e,id:t}){const[n,r]=L.useState(""),l=o=>{const s=o.trim();if(s){if(!Mc(s)){e.say(Zs);return}e.edit([...e.sentences,s]),r(""),e.say(e.model?"You added a new example. Train the model again so it can learn from the updated sentences.":"Example added. Now train the model.")}};return i.jsxs("div",{className:"add",children:[i.jsxs("form",{onSubmit:o=>{o.preventDefault(),l(n)},children:[i.jsx("label",{htmlFor:t,children:"Add your own sentence"}),i.jsxs("div",{className:"row",children:[i.jsx("input",{id:t,value:n,onChange:o=>r(o.target.value),placeholder:"The gardener watered the young plants.",maxLength:100}),i.jsx("button",{className:"btn",type:"submit",children:"Add sentence"})]})]}),i.jsxs("div",{className:"row wrap",children:[i.jsx("span",{className:"muted",children:"Or add one of these:"}),hh.map(o=>i.jsx("button",{className:"btn ghost",onClick:()=>l(o),children:o},o))]}),i.jsx("button",{className:"btn ghost",onClick:e.restore,children:"Restore original sentences"})]})}function _h({S:e}){const[t,n]=L.useState([]),[r,l]=L.useState(null),[o,s]=L.useState(null),a=Lc(e.sentences),u=new Set(a.flatMap(p=>p.list)),c=e.sentences.map((p,w)=>({s:p,i:w})).filter(p=>!u.has(p.s)),v=e.sentences.filter(p=>p.trim()).length,y=p=>{if(a.some(w=>w.id===p.id)){const w=new Set(p.list);e.edit(e.sentences.filter(z=>!w.has(z)))}else{const w=new Set(e.sentences);e.edit([...e.sentences,...p.list.filter(z=>!w.has(z))])}n([]),l(null)},g=()=>{const p=e.sentences.filter(w=>w.trim());for(let w=p.length-1;w>0;w--){const z=Math.floor(Math.random()*(w+1));[p[w],p[z]]=[p[z],p[w]]}n(p.slice(0,6)),l(null)},x=(p,w)=>{if(!Mc(w)){e.say(Zs);return}const z=[...e.sentences];z[p]=w,e.edit(z)};return i.jsxs(i.Fragment,{children:[i.jsxs("p",{children:[i.jsxs("b",{children:["Training sentences: ",v]}),". These sentences are the examples our tiny model can learn from. Tick the packs you want it to read."]}),i.jsx("p",{className:"muted",children:"A model trained on a small collection has limited knowledge and cannot reliably write about everything. Mixing packs gives it more patterns, but also more ways to wander off topic."}),i.jsx("div",{className:"packs",role:"group","aria-label":"Sentence packs",children:ot.map(p=>i.jsxs("label",{className:"pack"+(a.some(w=>w.id===p.id)?" on":""),children:[i.jsx("input",{type:"checkbox",checked:a.some(w=>w.id===p.id),onChange:()=>y(p)}),i.jsxs("span",{children:[i.jsx("b",{children:p.name}),i.jsxs("small",{children:[p.list.length," sentences"]})]})]},p.id))}),i.jsxs("div",{className:"row wrap",children:[i.jsx("button",{className:"btn ghost",onClick:()=>e.edit([...c.map(p=>p.s),...ot.flatMap(p=>p.list)]),children:"Tick all packs"}),i.jsx("button",{className:"btn ghost",onClick:()=>e.edit(c.map(p=>p.s)),children:"Clear all packs"}),i.jsx("button",{className:"btn",onClick:g,disabled:v===0,children:"Peek at 6 random sentences"})]}),i.jsx("h3",{children:"Look inside a pack"}),i.jsx("div",{className:"seg",role:"group","aria-label":"Choose a pack to read",children:ot.map(p=>i.jsx("button",{"aria-pressed":o===p.id,onClick:()=>s(o===p.id?null:p.id),children:p.name},p.id))}),o&&(()=>{const p=ot.find(w=>w.id===o);return i.jsxs("div",{className:"card",role:"region","aria-label":`Sentences in ${p.name}`,children:[i.jsxs("p",{children:[i.jsxs("b",{children:[p.name,": ",p.list.length," sentences"]})," ",a.some(w=>w.id===p.id)?"(ticked, so the model will learn from these)":"(not ticked yet)"]}),i.jsx("ol",{className:"slist",style:{maxHeight:280},children:p.list.map(w=>i.jsx("li",{children:w},w))})]})})(),t.length>0&&i.jsx("ul",{className:"peek","aria-label":"Sample training sentences",children:t.map(p=>i.jsxs("li",{children:[i.jsx("button",{className:"btn ghost","aria-expanded":r===p,onClick:()=>l(r===p?null:p),children:p}),r===p&&i.jsxs("p",{className:"ctxline",children:[i.jsx("span",{className:"muted",children:"Words the model reads:"}),Js(p).flat().map((w,z)=>i.jsx("span",{className:"chip",children:w},z)),i.jsx("span",{className:"chip blank",children:"end"})]})]},p))}),c.length>0&&i.jsxs(i.Fragment,{children:[i.jsxs("h3",{children:["Your own sentences (",c.length,")"]}),i.jsx("div",{className:"sgrid",children:c.map(({s:p,i:w})=>i.jsxs("div",{className:"scard",children:[i.jsx("input",{"aria-label":`Your sentence ${w+1}`,value:p,onChange:z=>x(w,z.target.value),maxLength:100}),i.jsx("button",{className:"x","aria-label":`Remove sentence ${p}`,onClick:()=>e.edit(e.sentences.filter((z,f)=>f!==w)),children:"Remove"})]},w))})]}),i.jsx($c,{S:e,id:"add-learn"}),i.jsxs("div",{className:"row",children:[i.jsx("button",{className:"btn primary big",onClick:e.train,children:"Train My Model"}),e.model&&!e.stale&&i.jsxs("span",{className:"note good inline",children:["✓ Trained on ",e.model.sentences," sentences"]})]}),i.jsx(cr,{S:e})]})}function ga({S:e,label:t,presets:n,onRan:r}){var x;const[l,o]=L.useState(n[0]),[s,a]=L.useState(null),[u,c]=L.useState(null),v=hn(l),y=()=>{var z;if(!e.model||e.stale)return;const p=nr(e.model,v),w={prompt:l,p,top:(z=p.candidates[0])==null?void 0:z.word};c(s),a(w),e.setInsp({title:`Context ${t}`,prediction:p,chosen:w.top,mode:"Most common"}),r(v.join(" "))},g=s&&s.prompt===l;return i.jsxs("section",{className:"card","aria-label":`Prompt ${t}`,children:[i.jsxs("h3",{children:["Prompt ",t]}),i.jsx("div",{className:"row wrap",children:n.map(p=>i.jsxs("button",{className:"btn ghost",onClick:()=>o(p),children:[p," …"]},p))}),i.jsx("label",{htmlFor:`ctx-${t}`,children:"Or type your own start"}),i.jsx("input",{id:`ctx-${t}`,value:l,onChange:p=>o(p.target.value),maxLength:60}),i.jsx(ei,{words:v,n:g?s.p.contextLength:((x=e.model)==null?void 0:x.order)??2}),i.jsx("button",{className:"btn primary",onClick:y,disabled:!e.model||e.stale,children:"Predict next word"}),s&&i.jsxs("div",{className:"result",children:[i.jsx("p",{className:"muted",children:ur(s.p)}),i.jsx(Ll,{p:s.p,chosen:s.top}),s.top&&s.top!==gt&&i.jsxs("button",{className:"btn",onClick:()=>o(s.prompt.trim()+" "+s.top),children:["Add “",s.top,"” to the prompt"]}),u&&i.jsxs("p",{className:"note",children:["Before: “",u.prompt,"” → ",i.jsx("b",{children:es(u.top??"nothing")}),". Now: “",s.prompt,"” → ",i.jsx("b",{children:es(s.top??"nothing")}),"."," ",u.top===s.top?"Same word this time. That can happen when the model's counts favour the same continuation.":"The prediction changed when the words changed."]})]})]})}function Ph({S:e}){const[t,n]=L.useState(new Set);return L.useEffect(()=>{t.size>=2&&e.markDone(2)},[t]),e.model?i.jsxs(i.Fragment,{children:[i.jsx("p",{className:"muted",children:"The model looks at a short piece of the sentence (the last two words) to find patterns it has seen before. The highlighted words are the ones it uses. Try changing one word, then predict again."}),i.jsx(cr,{S:e}),i.jsxs("div",{className:"two",children:[i.jsx(ga,{S:e,label:"A",presets:ph,onRan:r=>n(l=>new Set(l).add(r))}),i.jsx(ga,{S:e,label:"B",presets:mh,onRan:r=>n(l=>new Set(l).add(r))})]}),i.jsx("p",{children:i.jsx("b",{children:"Did changing the words change what the model predicted?"})})]}):i.jsx(ti,{S:e})}function zh({S:e}){const[t,n]=L.useState("The little"),[r,l]=L.useState("common"),[o,s]=L.useState("balanced"),[a,u]=L.useState([]),[c,v]=L.useState(new Set),y=!!e.model&&!e.stale;if(L.useEffect(()=>{y&&e.setInsp({title:"Choosing the next word",prediction:nr(e.model,hn(t)),mode:ts(r,o)})},[t,r,o,e.model,e.stale]),!e.model)return i.jsx(ti,{S:e});const g=e.model,x=hn(t),p=nr(g,x),w=z=>{const f=[];for(let h=0;h<z;h++){const m=Oc(g,x,{mode:r,temperature:rr[o],rng:zl(ni()),maxWords:10});f.push({id:Date.now()+h,mode:ts(r,o),text:bs([...x,...m.words],m.stop==="end")||"(nothing generated)"})}u(h=>[...f,...h].slice(0,12));const d=new Set(c).add(r);v(d),d.size===2&&e.markDone(3)};return i.jsxs(i.Fragment,{children:[i.jsx(cr,{S:e}),i.jsx(Fc,{mode:r,setMode:l,tk:o,setTk:s}),i.jsx("p",{className:"note",children:r==="common"?"The model chooses the word it saw most often after these words. If two words tie, the one earlier in the alphabet wins.":"The model can choose a less common word, so two attempts may produce different results. With very small training data, the results may still look similar."}),i.jsx("label",{htmlFor:"choose-prompt",children:"Starting words"}),i.jsx("input",{id:"choose-prompt",value:t,onChange:z=>n(z.target.value),maxLength:60}),i.jsxs("p",{className:"muted",children:["The model's choices for the first new word. ",ur(p)]}),i.jsx(Ll,{p,temp:r==="random"?rr[o]:void 0}),i.jsxs("div",{className:"row",children:[i.jsx("button",{className:"btn primary",onClick:()=>w(3),disabled:!y,children:"Generate 3 times"}),i.jsx("button",{className:"btn ghost",onClick:()=>u([]),children:"Clear results"})]}),c.size<2&&i.jsx("p",{className:"muted",children:"Try both ways of choosing to complete this stage."}),a.length>0&&i.jsx("ol",{className:"runs","aria-label":"Generated results",children:a.map(z=>i.jsxs("li",{children:[i.jsx("span",{className:"tag",children:z.mode})," ",z.text]},z.id))})]})}function Lh({S:e}){var h;const[t,n]=L.useState("The little robot"),[r,l]=L.useState("Short"),[o,s]=L.useState("common"),[a,u]=L.useState("balanced"),[c,v]=L.useState(null),y=e.model,g=!!y&&!e.stale,x=m=>{if(!y||m.status==="done")return m;const T=qs(y,[...m.prompt,...m.gen],{mode:o,temperature:rr[a],rng:m.rng}),C=m.n+1;if(!T.chosen)return{...m,last:T,n:C,status:"done",stop:"none"};if(T.chosen.word===gt)return{...m,last:T,n:C,status:"done",stop:"end"};const E=[...m.gen,T.chosen.word],_=E.length>=oo[r];return{...m,gen:E,last:T,n:C,status:_?"done":m.status,stop:_?"limit":void 0}},p=m=>({prompt:hn(t),gen:[],last:null,n:0,status:m,rng:zl(ni())});if(L.useEffect(()=>{if((c==null?void 0:c.status)!=="running")return;const m=setTimeout(()=>v(T=>T&&x(T)),Nh()?200:550);return()=>clearTimeout(m)},[c]),L.useEffect(()=>{var m;c!=null&&c.last&&(e.setInsp({title:`Prediction ${c.n}`,prediction:c.last.prediction,chosen:(m=c.last.chosen)==null?void 0:m.word,mode:ts(o,a),generated:c.gen.length}),c.gen.length>=2&&e.markDone(4))},[c]),!y)return i.jsx(ti,{S:e});const w=()=>{g&&(c?c.status==="paused"&&v(x(c)):v(x(p("paused"))))},z=()=>{let m=c??p("paused");for(let T=0;T<100&&m.status!=="done";T++)m=x(m);v(m)},f=c?[...c.prompt,...c.gen]:[],d=!c||c.status!=="done"?"":c.stop==="none"?"The model hasn't seen a useful pattern for these words yet. Try a different starting phrase or train it with more examples.":c.stop==="stopped"?"Generation stopped. Start again, or step through one word at a time.":"Your model has finished generating text. Try changing the prompt and see what happens.";return i.jsxs(i.Fragment,{children:[i.jsx(cr,{S:e}),i.jsxs("div",{className:"controls",children:[i.jsx("div",{className:"seg",role:"group","aria-label":"How long should the text be?",children:Object.keys(oo).map(m=>i.jsxs("button",{"aria-pressed":r===m,onClick:()=>l(m),children:[m," (",oo[m]," words)"]},m))}),i.jsx(Fc,{mode:o,setMode:s,tk:a,setTk:u})]}),i.jsxs("form",{className:"promptbox",onSubmit:m=>{m.preventDefault(),g&&v(p("running"))},children:[i.jsx("label",{htmlFor:"gen-prompt",children:"Starting words"}),i.jsxs("div",{className:"row",children:[i.jsx("input",{id:"gen-prompt",value:t,onChange:m=>n(m.target.value),placeholder:"Start a sentence, such as: The little robot ...",maxLength:60}),i.jsx("button",{className:"btn primary",type:"submit",disabled:!g,children:"Generate Text"})]})]}),i.jsxs("div",{className:"row wrap",children:[i.jsx("button",{className:"btn",onClick:w,disabled:!g||(c==null?void 0:c.status)==="running"||(c==null?void 0:c.status)==="done",children:"Next word"}),i.jsx("button",{className:"btn",onClick:()=>v(m=>m&&{...m,status:"paused"}),disabled:(c==null?void 0:c.status)!=="running",children:"Pause"}),i.jsx("button",{className:"btn",onClick:()=>v(m=>m&&{...m,status:"running"}),disabled:(c==null?void 0:c.status)!=="paused",children:"Continue"}),i.jsx("button",{className:"btn",onClick:z,disabled:!g||(c==null?void 0:c.status)==="running"||(c==null?void 0:c.status)==="done",children:"Finish"}),i.jsx("button",{className:"btn",onClick:()=>v(m=>m&&{...m,status:"done",stop:"stopped"}),disabled:!c||c.status==="done",children:"Stop"}),i.jsx("button",{className:"btn ghost",onClick:()=>{v(null),e.setInsp(null)},children:"Clear"})]}),i.jsxs("div",{className:"chat","aria-live":"polite",children:[c&&i.jsxs("div",{className:"bubble user",children:[i.jsx("span",{className:"who",children:"You"}),t.trim()||"(empty start)"]}),c&&i.jsxs("div",{className:"bubble bot",children:[i.jsx("span",{className:"who",children:"Output from your tiny local text model (not ChatGPT)"}),i.jsx(ei,{words:f,n:2,genFrom:c.prompt.length}),c.last&&i.jsxs(i.Fragment,{children:[i.jsxs("p",{className:"muted",children:["Prediction ",c.n,": ",ur(c.last.prediction)]}),i.jsx(Ll,{p:c.last.prediction,chosen:(h=c.last.chosen)==null?void 0:h.word,temp:o==="random"?rr[a]:void 0})]}),c.status==="done"&&f.length>0&&i.jsxs("p",{className:"final",children:["“",bs(f,c.stop==="end"),"”"]}),d&&i.jsx("p",{className:"note good",children:d})]}),!c&&i.jsx("p",{className:"muted",children:"Press Generate Text to watch the model add one word at a time, or use Next word to go step by step."})]})]})}function Mh({S:e}){const[t,n]=L.useState("The"),[r,l]=L.useState([]),o=!!e.model&&!e.stale,s=e.model?e.stale?"Needs retraining":`Trained on ${e.trainedLabel}`:"Not trained yet",a=()=>{var y;if(!e.model||e.stale||!e.trainedKey)return;const u=hn(t),c=Oc(e.model,u,{mode:"common",temperature:1,rng:zl(1),maxWords:12}),v=[{id:Date.now(),label:e.trainedLabel,n:e.model.sentences,prompt:t,key:e.trainedKey,text:bs([...u,...c.words],c.stop==="end")||"(nothing generated)"},...r].slice(0,8);l(v),c.steps[0]&&e.setInsp({title:"First prediction",prediction:c.steps[0].prediction,chosen:(y=c.steps[0].chosen)==null?void 0:y.word,mode:"Most common"}),new Set(v.map(g=>g.key)).size>=2&&e.markDone(5)};return i.jsxs(i.Fragment,{children:[i.jsx("p",{className:"muted",children:"Pick one pack (you can mix packs in the Learn stage), train, and generate with the same starting words. Then switch collections, retrain and generate again. Different training text produces different word patterns, but the model does not “know” the topic like a person does."}),i.jsx("div",{className:"seg",role:"group","aria-label":"Training collection",children:ot.map(u=>i.jsx("button",{"aria-pressed":e.label===u.name,onClick:()=>{e.edit([...u.list]),e.say(`Loaded ${u.name} (${u.list.length} sentences). Train the model to learn from them.`)},children:u.name},u.id))}),i.jsxs("ul",{className:"status",children:[i.jsxs("li",{children:["Collection: ",i.jsx("b",{children:e.label})]}),i.jsxs("li",{children:["Training sentences: ",i.jsx("b",{children:e.sentences.filter(u=>u.trim()).length})]}),i.jsxs("li",{children:["Model: ",i.jsx("b",{children:s})]})]}),i.jsxs("details",{children:[i.jsx("summary",{children:"Look at the example sentences"}),i.jsx("ul",{className:"slist",children:e.sentences.map((u,c)=>i.jsx("li",{children:u},c))})]}),i.jsx(cr,{S:e}),i.jsxs("div",{className:"row wrap",children:[i.jsx("button",{className:"btn primary",onClick:e.train,children:"Train My Model"}),i.jsx("label",{htmlFor:"exp-prompt",className:"inl",children:"Starting words"}),i.jsx("input",{id:"exp-prompt",value:t,onChange:u=>n(u.target.value),maxLength:60}),i.jsx("button",{className:"btn primary",onClick:a,disabled:!o,children:"Generate with this model"})]}),!e.model&&i.jsx("p",{className:"note warn",children:"First, teach the model using some example sentences."}),r.length>0&&i.jsxs(i.Fragment,{children:[i.jsx("h3",{children:"Compare results"}),i.jsx("ol",{className:"runs",children:r.map(u=>i.jsxs("li",{children:[i.jsxs("span",{className:"tag",children:[u.label," · ",u.n," sentences"]})," “",u.prompt,"” → ",u.text]},u.id))}),i.jsx("button",{className:"btn ghost",onClick:()=>l([]),children:"Clear comparison"})]}),i.jsx("h3",{children:"Add a sentence"}),i.jsx("p",{className:"muted",children:"A new example only changes predictions where its words overlap with your starting words, so the effect is not guaranteed."}),i.jsx($c,{S:e,id:"add-exp"})]})}const Ih=[{q:"Why did the model choose that word?",a:1,opts:["It understood the meaning like a person.","It had seen that word follow those words in its examples.","It looked up the answer online."]},{q:"What changed when you changed the starting phrase?",a:0,opts:["The words used as context changed, so the possible next words could change.","Nothing can ever change.","The computer became tired."]},{q:"Why might the model generate something that does not make sense?",a:2,opts:["It always checks every fact.","It has read every book.","It follows word patterns from a small set of examples and does not check meaning or facts."]}];function Rh({S:e}){const[t,n]=L.useState([null,null,null]);return i.jsxs(i.Fragment,{children:[i.jsx("h3",{children:"What did you discover?"}),i.jsxs("ul",{className:"learned",children:[i.jsx("li",{children:"A model learns patterns from example text."}),i.jsx("li",{children:"Context changes possible continuations."}),i.jsx("li",{children:"The model chooses from possible next words."}),i.jsx("li",{children:"Repeated predictions create longer text."}),i.jsx("li",{children:"Different training examples can change the output."})]}),Ih.map((r,l)=>i.jsxs("fieldset",{className:"q",children:[i.jsxs("legend",{children:[l+1,". ",r.q]}),r.opts.map((o,s)=>i.jsx("button",{className:"opt","aria-pressed":t[l]===s,onClick:()=>n(t.map((a,u)=>u===l?s:a)),children:o},s)),t[l]!==null&&i.jsxs("p",{className:"note "+(t[l]===r.a?"good":"warn"),role:"status",children:[t[l]===r.a?"Correct. ":"Not quite. ","A simple word-pattern model uses the examples it has seen. It does not understand meaning, so it can write sentences that sound odd."]})]},l)),i.jsx("p",{className:"muted",children:"Remember: this tiny model counts word patterns. ChatGPT uses a much larger kind of model, so this lab shows the basic idea only."}),i.jsx("button",{className:"btn",onClick:()=>e.go(0),children:"Explore again"})]})}const Oh=[Eh,_h,Ph,zh,Lh,Mh],va=e=>e.map(t=>t.trim()).filter(Boolean).join(`
+`);class Dh extends L.Component{constructor(){super(...arguments),this.state={err:!1}}static getDerivedStateFromError(){return{err:!0}}componentDidCatch(t){}render(){return this.state.err?i.jsxs("div",{className:"note warn",role:"alert",children:[i.jsx("p",{children:"Something went wrong while preparing the model. Try resetting the experiment. Your other learning stages should remain available."}),i.jsx("button",{className:"btn",onClick:()=>{this.props.onReset(),this.setState({err:!1})},children:"Reset experiment"})]}):this.props.children}}function Fh(){return i.jsxs("svg",{width:"28",height:"28",viewBox:"0 0 32 32","aria-hidden":"true",children:[i.jsx("rect",{width:"32",height:"32",rx:"8",fill:"#0B7A5D"}),i.jsx("path",{d:"M8 12h16M8 17h10M8 22h6",stroke:"#fff",strokeWidth:"3",strokeLinecap:"round"})]})}function $h({model:e,stale:t,label:n,count:r,insp:l}){const o=l==null?void 0:l.prediction;return i.jsxs("aside",{className:"inspector","aria-label":"Inside the Model",children:[i.jsx("h2",{children:"Inside the Model"}),i.jsxs("dl",{children:[i.jsx("dt",{children:"Model status"}),i.jsx("dd",{children:e?t?"Needs retraining":`Trained on ${n}`:"Not trained yet"}),i.jsx("dt",{children:"Training sentences"}),i.jsx("dd",{children:e&&!t?e.sentences:`${r}${e?" (model has not learned the changes yet)":" (not trained yet)"}`}),e&&i.jsxs(i.Fragment,{children:[i.jsx("dt",{children:"Words observed"}),i.jsxs("dd",{children:[e.tokens," (",e.vocabSize," different words)"]})]}),i.jsx("dt",{children:"Model type"}),i.jsx("dd",{children:"Word-pattern model: it looks at the last 2 words. If it has not seen them, it looks at 1 word, then at how common each word is."})]}),l&&o?i.jsxs(i.Fragment,{children:[i.jsx("h3",{children:l.title}),i.jsxs("dl",{children:[i.jsx("dt",{children:"Context used"}),i.jsx("dd",{children:o.context.length?`“${o.context.join(" ")}”`:"start of a sentence"}),i.jsx("dt",{children:"Used a shorter context?"}),i.jsx("dd",{children:o.kind==="exact"?"No":o.kind==="none"?"No match found":`Yes, ${o.contextLength} word${o.contextLength===1?"":"s"}`}),l.mode&&i.jsxs(i.Fragment,{children:[i.jsx("dt",{children:"How it chooses"}),i.jsx("dd",{children:l.mode})]}),l.generated!==void 0&&i.jsxs(i.Fragment,{children:[i.jsx("dt",{children:"Words generated"}),i.jsx("dd",{children:l.generated})]})]}),i.jsx("p",{className:"muted",children:ur(o)}),i.jsx(Ll,{p:o,chosen:l.chosen})]}):i.jsx("p",{className:"muted",children:"Try an activity to see which words the model looked at and which words it could pick."}),i.jsxs("details",{children:[i.jsx("summary",{children:"About this model"}),i.jsx("p",{children:"This model counts which words followed other words in the training sentences. The percentages are those counts divided by the total (observed frequencies). It is not a neural network and does not understand meaning. Its percentages are not the confidence scores of a large model like ChatGPT."})]})]})}function Ah(){const[e,t]=L.useState("welcome"),[n,r]=L.useState([...$n]),[l,o]=L.useState(null),[s,a]=L.useState(null),[u,c]=L.useState(""),[v,y]=L.useState(new Set),[g,x]=L.useState(null),[p,w]=L.useState(""),[z,f]=L.useState(0),[d,h]=L.useState(!1),[m,T]=L.useState(()=>typeof window>"u"||window.innerWidth>=1100),C=L.useRef(null),E=Lc(n),_=new Set(E.flatMap(S=>S.list)),A=(E.length?E.map(S=>S.name).join(" + "):"No packs")+(n.some(S=>S.trim()&&!_.has(S))?" + your sentences":""),M=!!l&&s!==va(n),fe=S=>y(P=>P.has(S)?P:new Set(P).add(S)),ie=S=>{t(S),w(""),x(null),h(!1)};L.useEffect(()=>{var S,P;(P=(S=C.current)==null?void 0:S.scrollTo)==null||P.call(S,{top:0})},[e]);const xt=()=>{const S=wh(n);if(!S.ok)return w(S.message??""),!1;try{const P=Ic(S.clean);return o(P),a(va(n)),c(A),w(`Training complete! Your model read ${P.sentences} sentences and learned patterns from ${P.tokens} words.`),fe(1),!0}catch{return w("Something went wrong while preparing the model. Try resetting the experiment. Your other learning stages should remain available."),!1}},Ft=()=>{r([...$n]),o(null),a(null),c(""),x(null),w(""),f(S=>S+1)},dr={sentences:n,label:A,model:l,trainedKey:s,trainedLabel:u,stale:M,train:xt,done:v,markDone:fe,setInsp:x,say:w,go:ie,edit:S=>r(S),restore:()=>{r([...$n]),w(l?"Original sentences restored. Train the model again to learn from them.":"Original sentences restored.")}},Q=typeof e=="number"?e:-1,$t=Q>=0?Oh[Q]:null,j=n.filter(S=>S.trim()).length;return i.jsxs("div",{className:"app"+(m?"":" noinsp"),children:[i.jsx("button",{className:"menu btn","aria-expanded":d,onClick:()=>h(!d),children:"Menu"}),i.jsxs("nav",{className:"sidebar"+(d?" open":""),"aria-label":"Learning stages",children:[i.jsxs("div",{className:"brand",children:[i.jsx(Fh,{}),i.jsx("span",{children:"Inside the Text Machine"})]}),i.jsx("button",{className:"btn primary wide",onClick:()=>{Ft(),ie(1)},children:"+ New Experiment"}),i.jsx("ol",{className:"stages",children:Lr.map((S,P)=>i.jsx("li",{children:i.jsxs("button",{className:"navbtn"+(e===P?" current":""),"aria-current":e===P?"step":void 0,onClick:()=>ie(P),children:[i.jsx("span",{className:"num",children:v.has(P)?"✓":P+1}),i.jsxs("span",{children:[S.name,i.jsx("small",{children:e===P?"Current":v.has(P)?"Done":"To do"})]})]})},S.name))}),i.jsxs("label",{className:"prog",children:["Progress: ",v.size," of 6 stages",i.jsx("progress",{max:6,value:v.size})]}),i.jsxs("button",{className:"navbtn",onClick:()=>ie("reflect"),"aria-current":e==="reflect"?"step":void 0,children:[i.jsx("span",{className:"num",children:"★"}),i.jsx("span",{children:"What did you discover?"})]}),i.jsxs("details",{className:"learnbox",children:[i.jsx("summary",{children:"What am I learning?"}),i.jsx("p",{children:Q>=0?Lr[Q].learn:"How a computer can decide which word comes next."})]}),i.jsx("button",{className:"btn ghost wide",onClick:()=>{Ft(),y(new Set),ie("welcome")},children:"Reset everything"})]}),i.jsx("main",{className:"workspace",ref:C,tabIndex:-1,children:i.jsxs("div",{className:"inner",children:[i.jsx("div",{className:"topbar",children:i.jsxs("button",{className:"btn ghost","aria-expanded":m,onClick:()=>T(!m),children:[m?"Hide":"Show"," Inside the Model"]})}),i.jsxs(Dh,{onReset:()=>{Ft(),ie(e)},children:[e!=="welcome"&&i.jsxs("header",{children:[i.jsx("p",{className:"eyebrow",children:Q>=0?`Stage ${Q+1} of 6`:"Wrap up"}),i.jsx("h1",{children:Q>=0?Lr[Q].name:"What did you discover?"}),Q>=0&&i.jsx("p",{className:"lead",children:Lr[Q].goal})]}),i.jsx("div",{className:"status-msg",role:"status","aria-live":"polite",children:p&&i.jsx("p",{className:"note"+(p===Zs||/wrong|first|Add at least|needs? at least/i.test(p)?" warn":" good"),children:p})}),e==="welcome"&&i.jsx(Ch,{onStart:()=>ie(0)}),$t&&i.jsx($t,{S:dr},`${Q}-${z}`),e==="reflect"&&i.jsx(Rh,{S:dr}),e!=="welcome"&&i.jsxs("footer",{className:"pager",children:[i.jsx("button",{className:"btn",onClick:()=>ie(Q>0?Q-1:e==="reflect"?5:"welcome"),children:"Back"}),Q>=0&&i.jsx("button",{className:"btn primary",onClick:()=>ie(Q<5?Q+1:"reflect"),children:Q<5?"Next":"Finish and reflect"})]})]},z)]})}),m&&i.jsx($h,{model:l,stale:M,label:u,count:j,insp:g})]})}zc(document.getElementById("root")).render(i.jsx(L.StrictMode,{children:i.jsx(Ah,{})}));

@@ -1,0 +1,31 @@
+/* Turing design tokens. Copy this file to reuse the identity in another lab. */
+:root{
+  /* Parent brand: Turing Education. Used only by the signature. */
+  --te-blue:#4361EE;
+
+  /* Product identity: Turing Play */
+  --tp-purple-deep:#32127A;
+  --tp-purple:#5426B5;
+  --tp-purple-accent:#8955E8;
+  --tp-purple-light:#B78AFF;
+  --tp-lavender:#F2EDFC;
+  --tp-bg:#F7F7FA;
+  --tp-card:#FFFFFF;
+  --tp-text:#292638;
+  --tp-text-secondary:#777383;          /* large text, or small text on white */
+  --tp-text-secondary-strong:#625E70;   /* small text on lavender or the page background */
+  --tp-border:#E7E3ED;
+
+  /* Not part of the brand palette: needed to show "correct / done" */
+  --tp-success:#1D7F5C;
+  --tp-success-surface:#E9F7F1;
+
+  --tp-radius-lg:20px;
+  --tp-radius-md:14px;
+  --tp-radius-sm:10px;
+  --tp-shadow:0 1px 2px rgba(41,38,56,.05), 0 8px 24px rgba(50,18,122,.07);
+  --tp-font:'Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@font-face{font-family:'Lexend';font-weight:400;font-display:swap;src:url(../assets/fonts/lexend-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Lexend';font-weight:500 700;font-display:swap;src:url(../assets/fonts/lexend-latin-600-normal.woff2) format('woff2');}
+@font-face{font-family:'Lexend';font-weight:800 900;font-display:swap;src:url(../assets/fonts/lexend-latin-800-normal.woff2) format('woff2');}
