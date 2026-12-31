@@ -1,4 +1,4 @@
-import {describe,it,expect} from 'vitest';import{trainKnn,trainTree,distance}from'../src/ml/classifiers';import{evaluate}from'../src/ml/evaluation';import{FEATURE_KEYS,type Category,type Creature,type CreatureFeatures,type Example,type ModelSnapshot}from'../src/ml/types';
+import {describe,it,expect} from 'vitest';import{trainKnn,trainTree,distance}from'../src/learning/classifiers';import{evaluate}from'../src/learning/evaluation';import{FEATURE_KEYS,type Category,type Creature,type CreatureFeatures,type Example,type ModelSnapshot}from'../src/learning/types';
 const cats:Category[]=[{id:'a',name:'A',colour:'#000'},{id:'b',name:'B',colour:'#fff'}];
 const feat=(colour:string,eyes='two'):CreatureFeatures=>({colour,eyes,antennae:'none',horns:'none',tail:'none',pattern:'plain',body:'round',limbs:'four'});
 const ex=(id:string,label:string,f:CreatureFeatures):Example=>({id,label,creature:{id,name:id,features:f}});

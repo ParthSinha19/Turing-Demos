@@ -1,4 +1,4 @@
-import type {Creature,CreatureFeatures} from '../ml/types';
+import type {Creature,CreatureFeatures} from '../learning/types';
 const colours:Record<string,string>={violet:'#9b8be8',mint:'#7bcdb2',coral:'#f48c79',sky:'#83c9ed',gold:'#f2c75c',berry:'#e57fb1'};
 export function CreatureArt({creature,size=128}:{creature:Creature|{name:string;features:CreatureFeatures};size?:number}){const f=creature.features;const fill=colours[f.colour]||'#9b8be8';const eyeCount=Number(f.eyes==='one'?1:f.eyes==='two'?2:3);const eyeXs=eyeCount===1?[100]:eyeCount===2?[77,123]:[62,100,138];return <svg className="creature-art" width={size} height={size} viewBox="0 0 200 200" role="img" aria-label={`${creature.name}, ${f.colour} ${f.body} creature with ${f.eyes} eyes`}>
  <ellipse cx="100" cy="173" rx="52" ry="8" fill="#27304b" opacity=".08"/>

@@ -1,0 +1,20 @@
+@font-face{font-family:"Lexend";font-weight:400;font-display:swap;src:url("./fonts/lexend-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Lexend";font-weight:600;font-display:swap;src:url("./fonts/lexend-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Lexend";font-weight:800;font-display:swap;src:url("./fonts/lexend-latin-800-normal.woff2") format("woff2")}
+@font-face{font-family:"Atkinson";font-weight:400;font-display:swap;src:url("./fonts/atkinson-400.woff2") format("woff2")}
+@font-face{font-family:"Atkinson";font-weight:700;font-display:swap;src:url("./fonts/atkinson-700.woff2") format("woff2")}
+:root{
+  --te-blue:#4361EE;
+  --play-purple-deep:#32127A;
+  --play-purple:#5426B5;
+  --play-purple-light:#B78AFF;
+  --play-lavender:#F2EDFC;
+  --night:#1A0F3D;
+  --lamp:#FFC857;
+  --clue:#2EC4B6;
+  --ink:#292638;
+  --ink-soft:#625E6F;
+  --font-head:"Lexend",ui-rounded,system-ui,sans-serif;
+  --font-body:"Atkinson",system-ui,sans-serif;
+  --tap:44px;
+}
