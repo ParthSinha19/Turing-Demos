@@ -223,12 +223,7 @@
   background-image:
     radial-gradient(circle at 18% 12%, oklch(0.99 0.015 90 / 0.75), transparent 55%),
     radial-gradient(circle at 85% 88%, oklch(0.88 0.05 78 / 0.45), transparent 50%),
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 27px,
-      oklch(0.76 0.045 76 / 0.14) 28px
-    );
+    repeating-linear-gradient(0deg, transparent, transparent 27px, oklch(0.76 0.045 76 / 0.14) 28px);
   color: var(--ink);
 }
 
@@ -331,7 +326,10 @@
     0 3px 0 var(--wood-dark),
     0 5px 12px oklch(0.22 0.04 52 / 0.24),
     inset 0 1px 0 oklch(0.85 0.09 148 / 0.5);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.15s ease;
 }
 
 .wd-btn:hover:not(:disabled) {
@@ -555,7 +553,9 @@
   font-size: 16px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.15s ease;
 }
 
 .wd-close-btn:hover {
@@ -602,7 +602,10 @@
   color: var(--ink);
   cursor: pointer;
   box-shadow: 0 3px 0 oklch(0.76 0.045 75 / 0.7);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.15s ease;
 }
 
 .wd-animal-chip-undiscovered {
@@ -719,7 +722,9 @@
   cursor: grab;
   font-family: var(--font-sans);
   color: var(--ink);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .wd-footprint-draggable.holding {
@@ -1014,7 +1019,9 @@
   border-radius: 13px;
   background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
   color: var(--parchment);
-  box-shadow: 0 3px 0 oklch(0.2 0.04 50 / 0.9), 0 5px 12px oklch(0.2 0.04 50 / 0.3);
+  box-shadow:
+    0 3px 0 oklch(0.2 0.04 50 / 0.9),
+    0 5px 12px oklch(0.2 0.04 50 / 0.3);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1104,7 +1111,9 @@
   align-items: center;
   justify-content: center;
   opacity: 1;
-  transition: opacity 0.52s ease, transform 0.52s ease;
+  transition:
+    opacity 0.52s ease,
+    transform 0.52s ease;
   font-family: var(--font-sans);
 }
 
@@ -1135,7 +1144,12 @@
   height: min(42vw, 360px);
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle, oklch(0.97 0.09 85 / 0.95) 0%, oklch(0.9 0.1 80 / 0.55) 35%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    oklch(0.97 0.09 85 / 0.95) 0%,
+    oklch(0.9 0.1 80 / 0.55) 35%,
+    transparent 70%
+  );
   filter: blur(1px);
 }
 
@@ -1156,7 +1170,19 @@
   width: 46px;
   height: 92px;
   background: var(--wood-dark);
-  clip-path: polygon(50% 0%, 85% 38%, 68% 38%, 96% 72%, 72% 72%, 100% 100%, 0% 100%, 28% 72%, 4% 72%, 32% 38%, 15% 38%);
+  clip-path: polygon(
+    50% 0%,
+    85% 38%,
+    68% 38%,
+    96% 72%,
+    72% 72%,
+    100% 100%,
+    0% 100%,
+    28% 72%,
+    4% 72%,
+    32% 38%,
+    15% 38%
+  );
   opacity: 0.92;
 }
 
@@ -1179,11 +1205,24 @@
 }
 
 @keyframes wd-firefly-float {
-  0% { opacity: 0; transform: translate(0, 0); }
-  15% { opacity: 0.9; }
-  50% { transform: translate(14px, -22px); opacity: 0.5; }
-  85% { opacity: 0.85; }
-  100% { opacity: 0; transform: translate(-10px, -40px); }
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(14px, -22px);
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-10px, -40px);
+  }
 }
 
 .wd-intro-sound-toggle {
@@ -1218,15 +1257,23 @@
   padding: 30px 32px 34px;
   border-radius: var(--radius-3xl);
   background: oklch(0.99 0.015 90 / 0.92);
-  box-shadow: 0 18px 50px oklch(0.2 0.05 150 / 0.35), 0 2px 0 oklch(1 0 0 / 0.5) inset;
+  box-shadow:
+    0 18px 50px oklch(0.2 0.05 150 / 0.35),
+    0 2px 0 oklch(1 0 0 / 0.5) inset;
   border: 3px solid var(--brass);
   text-align: center;
   animation: wd-intro-rise 0.7s ease both;
 }
 
 @keyframes wd-intro-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .wd-intro-badge {
@@ -1297,8 +1344,17 @@
 }
 
 @keyframes wd-intro-play-pulse {
-  0%, 100% { box-shadow: 0 4px 0 oklch(0.55 0.1 78), 0 0 0 0 oklch(0.75 0.14 78 / 0.5); }
-  50% { box-shadow: 0 4px 0 oklch(0.55 0.1 78), 0 0 0 9px oklch(0.75 0.14 78 / 0); }
+  0%,
+  100% {
+    box-shadow:
+      0 4px 0 oklch(0.55 0.1 78),
+      0 0 0 0 oklch(0.75 0.14 78 / 0.5);
+  }
+  50% {
+    box-shadow:
+      0 4px 0 oklch(0.55 0.1 78),
+      0 0 0 9px oklch(0.75 0.14 78 / 0);
+  }
 }
 
 .wd-intro-resume-note {
@@ -1318,7 +1374,10 @@
   .wd-intro-content {
     padding: 22px 18px 26px;
   }
-  .wd-intro-hill-back { width: 90vw; height: 60vw; }
+  .wd-intro-hill-back {
+    width: 90vw;
+    height: 60vw;
+  }
 }
 
 /* ============================================================
@@ -1405,7 +1464,10 @@
   color: var(--ink);
   cursor: grab;
   box-shadow: 0 2px 0 oklch(0.4 0.07 56 / 0.35);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
   user-select: none;
   touch-action: none;
 }
@@ -1453,7 +1515,9 @@
   flex-direction: column;
   gap: 6px;
   background: var(--parchment);
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .wd-dnd-zone-label {
@@ -1525,7 +1589,230 @@
 }
 
 @keyframes wd-burst-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Dialogue dock: one fixed home for conversations ---------- */
+.wd-speech-card.wd-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 68px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 24px));
+  max-height: 38vh;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+button.wd-prompt-chip {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---------- First-case tutorial ---------- */
+.wd-tutorial {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  top: 76px;
+  width: min(270px, calc(100vw - 32px));
+  padding: 10px 14px 12px;
+  background: var(--parchment);
+  border: 2px solid var(--brass);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px oklch(0.2 0.04 50 / 0.28);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: auto;
+}
+
+.wd-tutorial-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-display);
+}
+
+.wd-tutorial-head button {
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.wd-tutorial p {
+  margin: 4px 0 8px;
+}
+
+.wd-tutorial-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.wd-tutorial-dots span {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.wd-tutorial-dots span.done {
+  background: var(--forest);
+}
+
+.wd-intro-links {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wd-intro-links a {
+  text-decoration: underline;
+}
+
+/* Keep the signature badge clear of the field counters and movement pad. */
+.turing-badge {
+  left: max(8px, env(safe-area-inset-left));
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .wd-speech-card.wd-dock {
+    left: auto;
+    right: 10px;
+    bottom: 76px;
+    transform: none;
+    width: min(420px, calc(100vw - 184px));
+    min-width: 180px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wd-tutorial {
+    top: 158px;
+    width: min(220px, calc(100vw - 24px));
+    left: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 520px) {
+  .wd-tutorial {
+    width: 220px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+.wd-dnd-zone-items button {
+  cursor: pointer;
+}
+
+/* Narrow screens: give the signature badge and sound button their own space. */
+@media (max-width: 900px) {
+  .wd-hud-bottom {
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wd-intro {
+    padding-top: 64px;
+  }
+}
+
+/* Short screens can scroll to the rest of the title card instead of clipping it. */
+.wd-intro {
+  overflow: hidden auto;
+  align-items: safe center;
+}
+
+.wd-intro-content {
+  margin-block: 12px;
+}
+
+/* Landscape phones: a one-row top bar, and the tutorial beside the movement pad. */
+@media (max-height: 520px) {
+  .wd-brand-plaque,
+  .wd-hud-bottom .wd-hud-hint {
+    display: none;
+  }
+
+  .wd-hud .wd-btn,
+  .wd-hud .wd-brass-badge,
+  .wd-hud .wd-biome-pill {
+    font-size: 11.5px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+
+  .wd-hud-group {
+    gap: 5px;
+  }
+
+  .wd-tutorial {
+    top: 62px;
+    width: 180px;
+  }
+
+  /* Short screen with a mouse or trackpad: keep Oliver right of the tutorial card. */
+  @media (max-height: 520px) and (min-width: 600px) and (hover: hover) {
+    .wd-speech-card.wd-dock {
+      left: auto;
+      right: 10px;
+      bottom: 40px;
+      transform: none;
+      width: min(520px, calc(100vw - 220px));
+      max-height: 52vh;
+    }
+  }
+}
+
+@media (max-height: 520px) and (pointer: coarse) and (hover: none) {
+  .wd-tutorial {
+    left: 172px;
+  }
+
+  .wd-speech-card.wd-dock {
+    bottom: 40px;
+    width: min(380px, calc(100vw - 384px));
+    max-height: calc(100vh - 110px);
+  }
+}
+
+/* Oliver's "What do I do?" help inside a case */
+.wd-coach {
+  margin: 0 0 10px;
+}
+.wd-coach > button {
+  padding: 6px 14px;
+  border: 2px solid #c99a3f;
+  border-radius: 999px;
+  background: #fff6dc;
+  color: #2b1d12;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.wd-coach > div {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff6dc;
+  color: #2b1d12;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.wd-coach ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  list-style: decimal;
 }

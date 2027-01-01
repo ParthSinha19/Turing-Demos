@@ -6,7 +6,7 @@ import {
   ArrowUp,
   BookOpen,
   Compass,
-  Home,
+  HelpCircle,
   Search,
   Sparkles,
   PawPrint,
@@ -15,6 +15,11 @@ import { useGameStore } from "../state/useGameStore";
 import { ANIMALS } from "../data/animals";
 import { BIOME_LABELS } from "../game/world/terrain";
 import { Journal } from "../journal/Journal";
+import { useTutorialStore } from "../state/useTutorialStore";
+import { useWorldUi } from "../state/useWorldUi";
+import { DialogueDock } from "./DialogueDock";
+import { LabelDeclutter } from "./LabelDeclutter";
+import { Tutorial } from "./Tutorial";
 
 const TOTAL_ACTIVITIES = 9;
 
@@ -24,10 +29,16 @@ export function HUD() {
   const currentHabitat = useGameStore((s) => s.currentHabitat);
   const reducedEffects = useGameStore((s) => s.reducedEffects);
   const toggleReducedEffects = useGameStore((s) => s.toggleReducedEffects);
-  const closeActivity = useGameStore((s) => s.closeActivity);
-  const scene = useGameStore((s) => s.scene);
+  const setPanelOpen = useWorldUi((s) => s.setPanelOpen);
+  const restartTutorial = useTutorialStore((s) => s.restart);
   const [journalOpen, setJournalOpen] = useState(false);
   const closeJournal = useCallback(() => setJournalOpen(false), []);
+
+  // The detective shouldn't wander off while the journal covers the view.
+  useEffect(() => {
+    setPanelOpen(journalOpen);
+    return () => setPanelOpen(false);
+  }, [journalOpen, setPanelOpen]);
 
   return (
     <div className="wd-hud">
@@ -65,15 +76,16 @@ export function HUD() {
             <Sparkles className="h-4 w-4 text-brass-light" />
             <span>{reducedEffects ? "Effects: Low" : "Effects: High"}</span>
           </button>
-          {scene.kind !== "sanctuary" && (
-            <button className="wd-btn" onClick={closeActivity}>
-              <Home className="h-4 w-4" />
-              <span>Back to Exploring</span>
-            </button>
-          )}
+          <button className="wd-btn wd-btn-wood" onClick={restartTutorial}>
+            <HelpCircle className="h-4 w-4 text-brass-light" />
+            <span>How to play</span>
+          </button>
         </div>
       </div>
 
+      <Tutorial />
+      <DialogueDock />
+      <LabelDeclutter />
       <TouchMovementPad />
 
       <div className="wd-hud-bottom">

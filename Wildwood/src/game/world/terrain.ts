@@ -243,6 +243,7 @@ export function getPathStones(): PathStone[] {
   });
 
   // Ring of stones around the Research Centre plaza
+  const trail = stones.length;
   for (let i = 0; i < 20; i++) {
     const a = (i / 20) * Math.PI * 2;
     const r = 9.2 + (i % 2) * 0.55;
@@ -258,7 +259,14 @@ export function getPathStones(): PathStone[] {
       shade: shades[i % shades.length]!,
     });
   }
-  return stones;
+  // Where a trail crosses the ring, keep the ring stone so two never intersect.
+  const ring = stones.slice(trail);
+  return [
+    ...stones
+      .slice(0, trail)
+      .filter((s) => ring.every((r) => Math.hypot(s.x - r.x, s.z - r.z) > 1.4)),
+    ...ring,
+  ];
 }
 
 /** Subtle painterly brush-stroke canvas texture so terrain feels warm & storybook. */

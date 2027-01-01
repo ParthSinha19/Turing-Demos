@@ -53,7 +53,14 @@ export function SpotTheSimilarity() {
   const placeAnimal = (zone: "match" | "nomatch", id: string) => {
     if (feedback === "correct") return;
     setPlacements((prev) => ({ ...prev, [id]: zone }));
+    setFeedback("idle");
     clear();
+  };
+
+  const takeBack = (id: string) => {
+    if (feedback === "correct") return;
+    setPlacements((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => k !== id)));
+    setFeedback("idle");
   };
 
   const allPlaced = challenge.options.every((o) => placements[o.animal.id]);
@@ -117,6 +124,13 @@ export function SpotTheSimilarity() {
         <div
           className={`wd-dnd-zone ${hoverZone === "match" ? "hover" : ""}`}
           onClick={() => place((id) => placeAnimal("match", id))}
+          role="button"
+          tabIndex={0}
+          aria-label="Put the chosen animal in the den"
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " "))
+              place((id) => placeAnimal("match", id));
+          }}
           {...matchDrop}
         >
           <span className="wd-dnd-zone-label">🏡 Matches the rule</span>
@@ -124,20 +138,33 @@ export function SpotTheSimilarity() {
             {challenge.options
               .filter((o) => placements[o.animal.id] === "match")
               .map(({ animal }) => (
-                <span
+                <button
+                  type="button"
                   key={animal.id}
                   className="wd-animal-chip"
                   style={{ borderLeftColor: animal.color }}
+                  aria-label={`Take back ${animal.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    takeBack(animal.id);
+                  }}
                 >
                   <span className="wd-chip-swatch" style={{ background: animal.color }} />
                   <span>{animal.name}</span>
-                </span>
+                </button>
               ))}
           </div>
         </div>
         <div
           className={`wd-dnd-zone ${hoverZone === "nomatch" ? "hover" : ""}`}
           onClick={() => place((id) => placeAnimal("nomatch", id))}
+          role="button"
+          tabIndex={0}
+          aria-label="Put the chosen animal in the basket"
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " "))
+              place((id) => placeAnimal("nomatch", id));
+          }}
           {...nomatchDrop}
         >
           <span className="wd-dnd-zone-label">🧺 Doesn&apos;t match</span>
@@ -145,14 +172,20 @@ export function SpotTheSimilarity() {
             {challenge.options
               .filter((o) => placements[o.animal.id] === "nomatch")
               .map(({ animal }) => (
-                <span
+                <button
+                  type="button"
                   key={animal.id}
                   className="wd-animal-chip"
                   style={{ borderLeftColor: animal.color }}
+                  aria-label={`Take back ${animal.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    takeBack(animal.id);
+                  }}
                 >
                   <span className="wd-chip-swatch" style={{ background: animal.color }} />
                   <span>{animal.name}</span>
-                </span>
+                </button>
               ))}
           </div>
         </div>
@@ -160,7 +193,7 @@ export function SpotTheSimilarity() {
       <p className="wd-dnd-hint">
         {holding
           ? "Now tap or drop it into a den or basket above."
-          : "Drag each animal into a den or basket, or tap one then tap the zone."}
+          : "Drag each animal into a den or basket, or tap one then tap the zone. Tap a sorted animal to take it back."}
       </p>
 
       <FeedbackBanner

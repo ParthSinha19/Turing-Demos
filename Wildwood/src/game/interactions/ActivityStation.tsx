@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useGameStore, type ActivityId } from "../../state/useGameStore";
+import { GroundShade } from "../world/shapes";
 
 /**
  * Handcrafted storybook wooden field-research pedestal with brass trim,
@@ -25,6 +26,7 @@ export function ActivityStation({
   const [near, setNear] = useState(false);
   const [inRange, setInRange] = useState(false);
   const nearRef = useRef(false);
+  const labelRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef(false);
   const openActivity = useGameStore((s) => s.openActivity);
   const completed = useGameStore((s) => s.completedActivities.includes(activity));
@@ -45,7 +47,8 @@ export function ActivityStation({
       nearRef.current = isNear;
       setNear(isNear);
     }
-    const isInRange = d < 18;
+    const isInRange = d < 13;
+    if (labelRef.current) labelRef.current.dataset["distance"] = d.toFixed(2);
     if (isInRange !== rangeRef.current) {
       rangeRef.current = isInRange;
       setInRange(isInRange);
@@ -61,6 +64,7 @@ export function ActivityStation({
         openActivity(activity);
       }}
     >
+      <GroundShade r={1.35} />
       {/* Stone & carved timber pedestal base */}
       <mesh position={[0, 0.12, 0]} receiveShadow castShadow>
         <cylinderGeometry args={[0.92, 1.05, 0.24, 8]} />
@@ -100,6 +104,8 @@ export function ActivityStation({
       {/* Keep <Html> mounted to avoid React 19 + Drei synchronous root unmount warnings */}
       <Html center position={[0, 2.35, 0]} zIndexRange={[5, 0]}>
         <div
+          ref={labelRef}
+          data-wd-label
           className="flex flex-col items-center gap-1.5"
           style={{ display: modalOpen || !inRange ? "none" : "flex" }}
         >

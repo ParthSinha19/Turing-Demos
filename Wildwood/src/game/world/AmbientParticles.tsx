@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { getSoftDot } from "./shapes";
 import { HABITAT_CENTERS } from "./terrain";
 
 /**
@@ -131,6 +132,7 @@ export function AmbientParticles({ reducedEffects }: { reducedEffects: boolean }
         <>
           <points ref={pollenRef} geometry={pollenGeo}>
             <pointsMaterial
+              map={getSoftDot()}
               size={0.22}
               vertexColors
               transparent
@@ -141,6 +143,7 @@ export function AmbientParticles({ reducedEffects }: { reducedEffects: boolean }
           </points>
           <points ref={snowRef} geometry={snowGeo}>
             <pointsMaterial
+              map={getSoftDot()}
               size={0.24}
               color="#ffffff"
               transparent

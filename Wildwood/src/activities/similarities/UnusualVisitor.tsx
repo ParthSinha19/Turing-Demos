@@ -40,7 +40,14 @@ export function UnusualVisitor() {
 
   const setAnswer = (key: string, answer: "shared" | "different") => {
     setChecked((prev) => ({ ...prev, [key]: answer }));
+    setFeedback("idle");
     clear();
+  };
+
+  const takeBack = (key: string) => {
+    if (feedback === "correct") return;
+    setChecked((prev) => ({ ...prev, [key]: null }));
+    setFeedback("idle");
   };
 
   const check = () => {
@@ -111,28 +118,60 @@ export function UnusualVisitor() {
         <div
           className={`wd-dnd-zone ${hoverZone === "shared" ? "hover" : ""}`}
           onClick={() => place((id) => setAnswer(id, "shared"))}
+          role="button"
+          tabIndex={0}
+          aria-label="Put the chosen feature in Same"
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " "))
+              place((id) => setAnswer(id, "shared"));
+          }}
           {...sharedDrop}
         >
           <span className="wd-dnd-zone-label">🤝 Same as {challenge.known.name}</span>
           <div className="wd-dnd-zone-items">
             {FEATURE_CHECKS.filter((f) => checked[f.key] === "shared").map((f) => (
-              <span key={f.key} className="wd-animal-chip">
+              <button
+                type="button"
+                key={f.key}
+                className="wd-animal-chip"
+                aria-label={`Take back ${f.label}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  takeBack(f.key);
+                }}
+              >
                 <span>{f.label}</span>
-              </span>
+              </button>
             ))}
           </div>
         </div>
         <div
           className={`wd-dnd-zone ${hoverZone === "different" ? "hover" : ""}`}
           onClick={() => place((id) => setAnswer(id, "different"))}
+          role="button"
+          tabIndex={0}
+          aria-label="Put the chosen feature in Different"
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " "))
+              place((id) => setAnswer(id, "different"));
+          }}
           {...differentDrop}
         >
           <span className="wd-dnd-zone-label">🔀 Different</span>
           <div className="wd-dnd-zone-items">
             {FEATURE_CHECKS.filter((f) => checked[f.key] === "different").map((f) => (
-              <span key={f.key} className="wd-animal-chip">
+              <button
+                type="button"
+                key={f.key}
+                className="wd-animal-chip"
+                aria-label={`Take back ${f.label}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  takeBack(f.key);
+                }}
+              >
                 <span>{f.label}</span>
-              </span>
+              </button>
             ))}
           </div>
         </div>
@@ -140,7 +179,7 @@ export function UnusualVisitor() {
       <p className="wd-dnd-hint">
         {holding
           ? "Now tap or drop it into a column above."
-          : "Drag each feature chip, or tap one then tap a column."}
+          : "Drag each feature chip, or tap one then tap a column. Tap a sorted chip to take it back."}
       </p>
 
       {allAnswered && feedback !== "correct" && (

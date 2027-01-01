@@ -32,6 +32,10 @@ function useAmbientSound(enabled: boolean) {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)!;
       const ctx = new AudioCtx();
       ctxRef.current = ctx;
+      // A remembered "Sound on" starts suspended until the first tap or key.
+      const unlock = () => void ctx.resume().catch(() => {});
+      window.addEventListener("pointerdown", unlock, { once: true });
+      window.addEventListener("keydown", unlock, { once: true });
 
       const master = ctx.createGain();
       master.gain.value = 0.05;
@@ -152,7 +156,9 @@ export function Intro() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
+      // Let focused buttons and links (sound, teacher notes) do their own job.
+      const onControl = (e.target as HTMLElement | null)?.closest?.("button, a");
+      if (!onControl && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         start();
       }
@@ -249,6 +255,16 @@ export function Intro() {
           </p>
         )}
         <p className="wd-intro-kbd-hint">Press Enter or Space to begin</p>
+        <p className="wd-intro-links">
+          <a
+            href={`${import.meta.env.BASE_URL}teacher-notes.html`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Teacher notes
+          </a>
+        </p>
+        <div data-turing-slot />
       </div>
     </div>
   );

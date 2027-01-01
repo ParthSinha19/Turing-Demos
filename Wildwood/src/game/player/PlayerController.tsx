@@ -4,6 +4,10 @@ import * as THREE from "three";
 import { DetectiveAvatar } from "./DetectiveAvatar";
 import { getBiomeAt, getTerrainHeight } from "../world/terrain";
 import { useGameStore } from "../../state/useGameStore";
+import { useTutorialStore } from "../../state/useTutorialStore";
+import { useWorldUi } from "../../state/useWorldUi";
+import { clearBoom, resolveCollisions } from "../world/layout";
+import { PLAYER_START, type Circle } from "../world/sites";
 
 const WALK_SPEED = 5.4;
 const WORLD_RADIUS = 44;
@@ -18,9 +22,11 @@ const WORLD_RADIUS = 44;
 export function PlayerController({
   playerPosRef,
   obstacles = [],
+  viewBlockers = [],
 }: {
   playerPosRef: React.MutableRefObject<THREE.Vector3>;
-  obstacles?: { x: number; z: number; r: number }[];
+  obstacles?: Circle[];
+  viewBlockers?: Circle[];
 }) {
   const { camera, gl } = useThree();
   const groupRef = useRef<THREE.Group>(null);
@@ -50,9 +56,13 @@ export function PlayerController({
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
       if ((e.target as HTMLElement | null)?.isContentEditable) return;
+      // Browser shortcuts never deliver a keyup on macOS, which left keys stuck.
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) e.preventDefault();
+      const exploring = useGameStore.getState().scene.kind === "sanctuary";
+      if (exploring && key.startsWith("arrow")) e.preventDefault();
       keys.current[key] = true;
+      if (exploring && /^(w|a|s|d|arrow.*)$/.test(key)) useTutorialStore.getState().mark("move");
     };
     const up = (e: KeyboardEvent) => {
       keys.current[e.key.toLowerCase()] = false;
@@ -80,6 +90,7 @@ export function PlayerController({
       const dx = e.clientX - lastX.current;
       lastX.current = e.clientX;
       yaw.current -= dx * 0.0055;
+      if (Math.abs(dx) > 2) useTutorialStore.getState().mark("look");
     };
 
     el.addEventListener("pointerdown", pd);
@@ -101,7 +112,8 @@ export function PlayerController({
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const p = playerPosRef.current;
-    const isModalOpen = useGameStore.getState().scene.kind !== "sanctuary";
+    const isModalOpen =
+      useGameStore.getState().scene.kind !== "sanctuary" || useWorldUi.getState().panelOpen;
 
     // Camera forward and screen-right vectors in XZ
     forwardVec.current.set(Math.sin(yaw.current), 0, Math.cos(yaw.current));
@@ -126,17 +138,15 @@ export function PlayerController({
       const step = WALK_SPEED * dt;
       const nextX = p.x + moveVec.current.x * step;
       const nextZ = p.z + moveVec.current.z * step;
-      const insideBounds = Math.hypot(nextX, nextZ) < WORLD_RADIUS;
-      const blocked =
-        !insideBounds || obstacles.some((o) => Math.hypot(nextX - o.x, nextZ - o.z) < o.r);
-
-      if (!blocked) {
-        p.x = nextX;
-        p.z = nextZ;
-        speedRef.current += (1 - speedRef.current) * Math.min(1, dt * 10);
-      } else {
-        speedRef.current *= Math.exp(-10 * dt);
+      const [x, z] = resolveCollisions(nextX, nextZ, obstacles);
+      const moved = Math.hypot(x - p.x, z - p.z);
+      if (Math.hypot(x, z) < WORLD_RADIUS) {
+        p.x = x;
+        p.z = z;
       }
+      // Only swing the legs if the detective is really getting somewhere.
+      const target = moved > step * 0.25 ? 1 : 0;
+      speedRef.current += (target - speedRef.current) * Math.min(1, dt * 10);
     } else {
       speedRef.current *= Math.exp(-10 * dt);
     }
@@ -156,17 +166,20 @@ export function PlayerController({
     }
 
     // Smooth camera follow behind and slightly above the young detective
-    camTargetVec.current.set(
-      p.x - Math.sin(yaw.current) * 6.8,
-      p.y + 4.1,
-      p.z - Math.cos(yaw.current) * 6.8,
-    );
+    const backX = -Math.sin(yaw.current);
+    const backZ = -Math.cos(yaw.current);
+    const boom = clearBoom(p.x, p.z, backX, backZ, viewBlockers, 6.8);
+    camTargetVec.current.set(p.x + backX * boom, p.y + 4.1, p.z + backZ * boom);
     camera.position.lerp(camTargetVec.current, 1 - Math.exp(-6.5 * dt));
     camera.lookAt(p.x, p.y + 1.25, p.z);
   });
 
   return (
-    <group ref={groupRef} position={[0, getTerrainHeight(0, 8), 8]} rotation={[0, Math.PI, 0]}>
+    <group
+      ref={groupRef}
+      position={[PLAYER_START[0], getTerrainHeight(...PLAYER_START), PLAYER_START[1]]}
+      rotation={[0, Math.PI, 0]}
+    >
       <DetectiveAvatar speedRef={speedRef} />
     </group>
   );

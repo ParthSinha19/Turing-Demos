@@ -9,7 +9,7 @@ import { ANIMALS, type Animal } from "../../data/animals";
 import { sample } from "../../utils/random";
 import { useGameStore } from "../../state/useGameStore";
 
-type ClueKey = "legs" | "covering" | "habitat" | "diet";
+type ClueKey = "legs" | "covering" | "habitat" | "diet" | "movement" | "size" | "toes";
 
 interface Clue {
   key: ClueKey;
@@ -18,18 +18,18 @@ interface Clue {
   test: (a: Animal) => boolean;
 }
 
-function cluesFor(target: Animal): Clue[] {
+export function cluesFor(target: Animal): Clue[] {
   const primaryHabitat = target.habitat[0] ?? "woodland";
   return [
     {
       key: "legs",
-      label: `Has ${target.legs} legs`,
+      label: target.legs === 0 ? "Has no legs" : `Has ${target.legs} legs`,
       value: String(target.legs),
       test: (a) => a.legs === target.legs,
     },
     {
       key: "covering",
-      label: `Has ${target.covering}`,
+      label: `Has ${target.covering.replace("-", " ")}`,
       value: target.covering,
       test: (a) => a.covering === target.covering,
     },
@@ -45,6 +45,29 @@ function cluesFor(target: Animal): Clue[] {
       value: target.diet,
       test: (a) => a.diet === target.diet,
     },
+    {
+      key: "movement",
+      label: `Gets around by ${target.movement.join(" and ")}`,
+      value: target.movement.join("+"),
+      test: (a) => a.movement.join("+") === target.movement.join("+"),
+    },
+    {
+      key: "size",
+      label: `Is ${target.size} sized`,
+      value: target.size,
+      test: (a) => a.size === target.size,
+    },
+    // Some animals (zebra and giraffe) only differ by their tracks.
+    ...(target.footprint
+      ? [
+          {
+            key: "toes" as const,
+            label: `Footprint shows ${target.footprint.toes} ${target.footprint.toes === 1 ? "toe" : "toes"}`,
+            value: String(target.footprint.toes),
+            test: (a: Animal) => a.footprint?.toes === target.footprint?.toes,
+          },
+        ]
+      : []),
   ];
 }
 

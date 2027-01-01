@@ -1,5 +1,5 @@
-import { Suspense, useCallback, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { World } from "../game/world/World";
@@ -11,6 +11,8 @@ import { useGameStore } from "../state/useGameStore";
 
 export const Route = createFileRoute("/")({
   ssr: false,
+  // The prerendered shell wraps this route in Suspense; hydration must do the same.
+  wrapInSuspense: true,
   head: () => ({
     meta: [
       { title: "Wild Detectives — Cozy Storybook Wildlife Sanctuary" },
@@ -29,13 +31,23 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: WildDetectivesGame,
+  // The prerendered shell is empty, so the first browser render must be too.
+  component: () => (
+    <ClientOnly>
+      <WildDetectivesGame />
+    </ClientOnly>
+  ),
 });
 
 function WildDetectivesGame() {
   const scene = useGameStore((s) => s.scene);
   const [ready, setReady] = useState(false);
   const handleReady = useCallback(() => setReady(true), []);
+
+  // Turing Education signature: browser only, so loaded after hydration.
+  useEffect(() => {
+    void import("../turing-brand.js");
+  }, []);
 
   return (
     <GameErrorBoundary>

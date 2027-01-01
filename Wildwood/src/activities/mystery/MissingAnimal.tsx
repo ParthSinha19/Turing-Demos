@@ -12,12 +12,32 @@ import { useGameStore } from "../../state/useGameStore";
 
 const MAX_ROUNDS = 5;
 
-type Rule = { key: string; label: string; test: (a: Animal) => boolean };
+type Rule = { key: string; label: string; not: string; test: (a: Animal) => boolean };
 const RULES: Rule[] = [
-  { key: "feathers-vs-fur", label: "all have feathers", test: (a) => a.covering === "feathers" },
-  { key: "herb-vs-carn", label: "are all herbivores", test: (a) => a.diet === "herbivore" },
-  { key: "water-vs-land", label: "can all swim", test: (a) => a.movement.includes("swimming") },
-  { key: "legs", label: "all have four legs", test: (a) => a.legs === 4 },
+  {
+    key: "feathers-vs-fur",
+    label: "all have feathers",
+    not: "doesn't have feathers",
+    test: (a) => a.covering === "feathers",
+  },
+  {
+    key: "herb-vs-carn",
+    label: "are all herbivores",
+    not: "isn't a herbivore",
+    test: (a) => a.diet === "herbivore",
+  },
+  {
+    key: "water-vs-land",
+    label: "can all swim",
+    not: "can't swim",
+    test: (a) => a.movement.includes("swimming"),
+  },
+  {
+    key: "legs",
+    label: "all have four legs",
+    not: "doesn't have four legs",
+    test: (a) => a.legs === 4,
+  },
 ];
 
 function buildChallenge(round: number) {
@@ -63,7 +83,7 @@ export function MissingAnimal() {
   const explainText =
     feedback === "incorrect"
       ? revealed
-        ? `Check each animal against the rule: "${challenge.rule.label}". Three of them fit — one doesn't.`
+        ? `Check each animal against the rule: "${challenge.rule.label}". All but one of them fit.`
         : "Compare each animal one at a time against the rule above."
       : "";
 
@@ -92,7 +112,7 @@ export function MissingAnimal() {
       </div>
       <FeedbackBanner
         state={feedback}
-        correctMsg={`Right — ${challenge.oddOne.name} doesn't ${challenge.rule.label.replace("all ", "")}.`}
+        correctMsg={`Right — ${challenge.oddOne.name} ${challenge.rule.not}.`}
         {...(explainText ? { explain: explainText } : {})}
       />
       {feedback === "correct" && (

@@ -19,11 +19,11 @@ const STEPS = [
   },
   {
     title: "Prepare labelled training data",
-    text: "Every example needs a correct label before the scanner can learn from it. Head to the Training Data tab and check the labels look right.",
+    text: "Every example needs a correct label before the scanner can learn from it. At the Wildlife Scanner, open the Training Data tab and check the labels look right.",
   },
   {
     title: "Train the scanner",
-    text: "The scanner is 'trained' simply by having good labelled examples to compare against — go to the Test tab and run a scan to see it in action.",
+    text: "The scanner is 'trained' simply by having good labelled examples to compare against — in the scanner's Test tab, run a scan to see it in action.",
   },
   {
     title: "Test on unfamiliar animals",

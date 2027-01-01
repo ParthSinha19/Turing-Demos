@@ -36,9 +36,9 @@ export function HiddenPattern() {
   const fp = t.footprint!;
 
   const clues = [
-    `Footprint: ${fp.toes} toes, ${fp.shape} shape, about ${fp.sizeCm}cm long.`,
+    `Footprint: ${fp.toes} ${fp.toes === 1 ? "toe" : "toes"}, ${fp.shape} shape, about ${fp.sizeCm}cm long.`,
     `Habitat: lives in the ${t.habitat.join(" or ")}.`,
-    `Appearance: ${t.covering}, ${t.size} sized, moves by ${t.movement.join(" and ")}.`,
+    `Appearance: ${t.covering.replace("-", " ")}, ${t.size} sized, moves by ${t.movement.join(" and ")}.`,
     `Diet: ${t.diet}.`,
   ];
 

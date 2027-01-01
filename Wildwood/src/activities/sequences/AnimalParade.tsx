@@ -11,7 +11,7 @@ import { sample, shuffle } from "../../utils/random";
 import { useGameStore } from "../../state/useGameStore";
 import { usePickPlace } from "../../hooks/usePickPlace";
 
-function buildChallenge(level: number) {
+export function buildChallenge(level: number) {
   if (level <= 1) {
     const [a, b] = sample(ANIMALS, 2);
     const first = a!;
@@ -95,12 +95,18 @@ function buildChallenge(level: number) {
     level,
     options: shuffle(
       sample(
-        ANIMALS.filter((x) => x.id !== answer.id),
+        ANIMALS.filter((x) => !(x.diet === answer.diet && x.covering === answer.covering)),
         3,
       ).concat(answer),
     ),
     ruleHint: "Two things are changing together: diet AND body covering. Find what repeats.",
   };
+}
+
+/** Dark lettering on pale animals (polar bear, arctic fox), pale lettering on the rest. */
+function readableOn(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r! + 0.587 * g! + 0.114 * b! > 150 ? { color: "#2b1d12", textShadow: "none" } : {};
 }
 
 export function AnimalParade() {
@@ -109,7 +115,7 @@ export function AnimalParade() {
   const [feedback, setFeedback] = useState<"idle" | "correct" | "incorrect">("idle");
   const [attempts, setAttempts] = useState(0);
   const completeActivity = useGameStore((s) => s.completeActivity);
-  const { holding, hoverZone, pick, dragProps, dropProps, place } = usePickPlace();
+  const { holding, hoverZone, pick, clear, dragProps, dropProps, place } = usePickPlace();
 
   const answer = (animalId: string) => {
     if (feedback === "correct") return;
@@ -131,11 +137,12 @@ export function AnimalParade() {
     setChallenge(buildChallenge(newLevel));
     setFeedback("idle");
     setAttempts(0);
+    clear();
   };
 
   const explainText =
     feedback === "incorrect"
-      ? attempts >= 1
+      ? attempts >= 2
         ? (challenge.ruleHint ?? "Look at which animal repeats and in what order.")
         : "Try comparing each animal in the row — what repeats?"
       : "";
@@ -155,7 +162,11 @@ export function AnimalParade() {
       </p>
       <div className="wd-parade-row">
         {challenge.pattern.map((a, i) => (
-          <div key={i} className="wd-parade-item" style={{ background: a.color }}>
+          <div
+            key={i}
+            className="wd-parade-item"
+            style={{ background: a.color, ...readableOn(a.color) }}
+          >
             {a.name}
           </div>
         ))}

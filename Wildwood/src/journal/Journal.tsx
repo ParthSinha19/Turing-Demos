@@ -124,6 +124,16 @@ export function Journal({ onClose }: { onClose: () => void }) {
               <p className="text-sm text-ink-soft">Nothing unlocked yet.</p>
             )}
           </div>
+          <p className="wd-intro-links">
+            <a
+              href={`${import.meta.env.BASE_URL}teacher-notes.html`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Teacher notes
+            </a>
+          </p>
+          <div data-turing-slot />
         </div>
       </div>
     </div>

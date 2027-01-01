@@ -1,59 +1,15 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { useGameStore } from "../state/useGameStore";
-import { ACTIVITY_META, ACTIVITY_ORDER } from "../data/activityMeta";
-
-type Topic = "mystery" | "tips" | "about" | null;
-
-/** Picks Oliver's greeting based on how far through the investigation the player is. */
-function useOliverGreeting() {
-  const completed = useGameStore((s) => s.completedActivities);
-  const scannerTrained = useGameStore((s) => s.scannerTrained);
-
-  return useMemo(() => {
-    const done = new Set(completed);
-    const restored = done.has("restore-mission");
-    const nextUp = ACTIVITY_ORDER.find((id) => !done.has(id));
-
-    if (restored) {
-      return "You did it — the Wildlife Scanner is purring away again! The whole sanctuary owes you one, detective.";
-    }
-    if (scannerTrained && !done.has("restore-mission")) {
-      return "The scanner's trained up nicely — head back and let's put it to work restoring the sanctuary's records!";
-    }
-    if (completed.length === 0) {
-      return "Welcome, detective! Our scanner's gone wonky — explore the sanctuary, meet the animals, and let's investigate some patterns together.";
-    }
-    if (completed.length >= 7) {
-      return "You've cracked every pattern puzzle in the sanctuary! Time to put that scanner through its paces.";
-    }
-    if (nextUp) {
-      return `Great progress, detective — ${completed.length} case${completed.length === 1 ? "" : "s"} solved! Why not try ${ACTIVITY_META[nextUp].title} next?`;
-    }
-    return "Keep exploring, detective — there's always another clue in the woods.";
-  }, [completed, scannerTrained]);
-}
-
-function useOliverTip() {
-  const completed = useGameStore((s) => s.completedActivities);
-  return useMemo(() => {
-    const done = new Set(completed);
-    const nextUp = ACTIVITY_ORDER.find((id) => !done.has(id));
-    if (!nextUp)
-      return "You've tried everything — go give a few animals a visit, they love a chat!";
-    const meta = ACTIVITY_META[nextUp];
-    return `Look for the ${meta.icon} marker to find ${meta.title} — it's the next unsolved case waiting for you.`;
-  }, [completed]);
-}
+import { useWorldUi } from "../state/useWorldUi";
 
 /**
  * Oliver the Detective Owl — perched on a carved wooden stump near the Research Centre.
  * Detailed storybook owl with feathery ear tufts, heart-shaped facial disc, big golden eyes,
  * round brass spectacles, miniature deerstalker detective hat, crimson bow tie,
- * and warm parchment speech bubble. His dialogue is contextual to the player's progress,
- * and he offers a short menu of follow-up topics once approached.
+ * His words appear in the on-screen dialogue dock (components/DialogueDock).
  */
 export function Oliver({
   position,
@@ -66,15 +22,13 @@ export function Oliver({
   const owlRef = useRef<THREE.Group>(null);
   const leftWingRef = useRef<THREE.Mesh>(null);
   const rightWingRef = useRef<THREE.Mesh>(null);
-  const [near, setNear] = useState(false);
-  const [talking, setTalking] = useState(false);
-  const [topic, setTopic] = useState<Topic>(null);
+  const near = useWorldUi((s) => s.nearOliver);
+  const setNear = useWorldUi((s) => s.setNearOliver);
+  const labelRef = useRef<HTMLDivElement>(null);
   const nearRef = useRef(false);
   const reactUntilRef = useRef(0);
   const modalOpen = useGameStore((s) => s.scene.kind !== "sanctuary");
   const registerOliverGreeting = useGameStore((s) => s.registerOliverGreeting);
-  const greeting = useOliverGreeting();
-  const tip = useOliverTip();
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -94,6 +48,7 @@ export function Oliver({
     const p = getPlayerPos();
     if (!p) return;
     const d = Math.hypot(p.x - position[0], p.z - position[2]);
+    if (labelRef.current) labelRef.current.dataset["distance"] = d.toFixed(2);
     const isNear = d < 4.0;
     if (isNear !== nearRef.current) {
       nearRef.current = isNear;
@@ -102,20 +57,9 @@ export function Oliver({
         // A little startled flutter + head-snap the moment the player arrives.
         reactUntilRef.current = t + 0.5;
         registerOliverGreeting();
-      } else {
-        setTalking(false);
-        setTopic(null);
       }
     }
   });
-
-  const topicLine: Record<Exclude<Topic, null>, string> = {
-    mystery:
-      "Here's the case: the Wildlife Scanner used to recognise every animal in the sanctuary by sight. Now it's guessing wrong constantly. I think it forgot how to spot patterns — footprints, features, families — so we're re-teaching it, one investigation at a time.",
-    tips: tip,
-    about:
-      "Me? I'm just an old owl with sharp eyes and a love of a good mystery. I've watched over this sanctuary for years — ask any fox or otter, they'll vouch for me. Mostly.",
-  };
 
   return (
     <group position={position} rotation={[0, -0.35, 0]}>
@@ -130,16 +74,7 @@ export function Oliver({
       </mesh>
 
       {/* Oliver the Detective Owl */}
-      <group
-        ref={owlRef}
-        position={[0, 0.68, 0]}
-        scale={1.18}
-        onClick={(e) => {
-          e.stopPropagation();
-          setTalking((v) => !v);
-          setTopic(null);
-        }}
-      >
+      <group ref={owlRef} position={[0, 0.68, 0]} scale={1.18}>
         {/* Talons */}
         {[-0.14, 0.14].map((tx, i) => (
           <mesh key={i} position={[tx, 0.05, 0.08]}>
@@ -269,38 +204,15 @@ export function Oliver({
       </group>
 
       {/* Keep <Html> mounted to avoid React 19 + Drei synchronous root unmount warnings */}
-      <Html center position={[0.25, 3.1, 0]} zIndexRange={[12, 6]}>
+      <Html center position={[0, 2.5, 0]} zIndexRange={[5, 0]}>
         <div
-          className="wd-speech-card"
-          style={{ display: !modalOpen && (near || talking) ? "block" : "none" }}
+          ref={labelRef}
+          data-wd-label
+          className="wd-station-label"
+          style={{ display: modalOpen || near ? "none" : "flex" }}
         >
-          <strong>Oliver the Detective Owl</strong>
-          <p>{topic ? topicLine[topic] : greeting}</p>
-          {talking && (
-            <div className="wd-dialogue-options">
-              <button
-                type="button"
-                className={`wd-dialogue-chip ${topic === "mystery" ? "active" : ""}`}
-                onClick={() => setTopic("mystery")}
-              >
-                What&apos;s the mystery?
-              </button>
-              <button
-                type="button"
-                className={`wd-dialogue-chip ${topic === "tips" ? "active" : ""}`}
-                onClick={() => setTopic("tips")}
-              >
-                Any tips?
-              </button>
-              <button
-                type="button"
-                className={`wd-dialogue-chip ${topic === "about" ? "active" : ""}`}
-                onClick={() => setTopic("about")}
-              >
-                Tell me about yourself
-              </button>
-            </div>
-          )}
+          <span>🦉</span>
+          <span>Oliver</span>
         </div>
       </Html>
     </group>

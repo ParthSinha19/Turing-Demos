@@ -1,11 +1,14 @@
 import { memo, useEffect, useMemo, useRef } from "react";
-import { Environment, Lightformer, Sky, ContactShadows } from "@react-three/drei";
+import { GuideArrow } from "./GuideArrow";
+import { Environment, Lightformer, Sky } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { PlayerController } from "../player/PlayerController";
 import { TerrainMesh } from "./TerrainMesh";
 import { ResearchCentre } from "./ResearchCentre";
-import { BiomeProps, habitatObstacles } from "./BiomeProps";
+import { BiomeProps } from "./BiomeProps";
+import { getObstacles } from "./layout";
+import { LODGE, OLIVER_SITE, PLAYER_START, STATION_SITES } from "./sites";
 import { AmbientParticles } from "./AmbientParticles";
 import { HABITAT_CENTERS, getTerrainHeight } from "./terrain";
 import { getAnimalSpawnPositions } from "./spawn";
@@ -17,7 +20,9 @@ import { ACTIVITY_META } from "../../data/activityMeta";
 import { useGameStore, type ActivityId } from "../../state/useGameStore";
 
 export const World = memo(function World({ onSceneReady }: { onSceneReady?: () => void }) {
-  const playerPos = useRef(new THREE.Vector3(0, getTerrainHeight(0, 8), 8));
+  const playerPos = useRef(
+    new THREE.Vector3(PLAYER_START[0], getTerrainHeight(...PLAYER_START), PLAYER_START[1]),
+  );
   const reducedEffects = useGameStore((s) => s.reducedEffects);
   const signaledReady = useRef(false);
 
@@ -58,13 +63,9 @@ export const World = memo(function World({ onSceneReady }: { onSceneReady?: () =
     };
   }, []);
 
-  const obstacles = useMemo(() => {
-    const lodge = [{ x: 0, z: 0, r: 4.35 }];
-    const biomeObs = (Object.entries(HABITAT_CENTERS) as [Habitat, [number, number]][]).flatMap(
-      ([h, c]) => habitatObstacles(c, 15, h),
-    );
-    return [...lodge, ...biomeObs];
-  }, []);
+  const obstacles = useMemo(() => getObstacles(), []);
+  // Only the lodge pushes the camera in; trees turn see-through instead (BiomeProps).
+  const viewBlockers = useMemo(() => [LODGE], []);
 
   const getPlayerPos = () => playerPos.current;
   const stationPos = (x: number, z: number): [number, number, number] => [
@@ -123,15 +124,15 @@ export const World = memo(function World({ onSceneReady }: { onSceneReady?: () =
       <ResearchCentre />
 
       {/* Biome-specific flora, trees, boulders, wildflowers & ponds */}
-      {(Object.entries(HABITAT_CENTERS) as [Habitat, [number, number]][]).map(([h, center]) => (
-        <BiomeProps key={h} habitat={h} center={center} radius={15} />
+      {(Object.keys(HABITAT_CENTERS) as Habitat[]).map((h) => (
+        <BiomeProps key={h} habitat={h} getPlayerPos={getPlayerPos} />
       ))}
 
       {/* Floating ambient particles (pollen, fireflies, snow) & drifting clouds */}
       <AmbientParticles reducedEffects={reducedEffects} />
 
       {/* Sanctuary animals placed cleanly on terrain */}
-      {(Object.entries(HABITAT_CENTERS) as [Habitat, [number, number]][]).map(([h, center]) => {
+      {(Object.entries(HABITAT_CENTERS) as [Habitat, [number, number]][]).map(([h]) => {
         const animals = animalsByPrimaryHabitat(h);
         const positions = getAnimalSpawnPositions(h, animals.length);
         return animals.map((animal, i) => {
@@ -148,82 +149,25 @@ export const World = memo(function World({ onSceneReady }: { onSceneReady?: () =
       })}
 
       {/* Oliver the Detective Owl */}
-      <Oliver position={stationPos(2.0, 5.2)} getPlayerPos={getPlayerPos} />
+      <Oliver position={stationPos(...OLIVER_SITE)} getPlayerPos={getPlayerPos} />
 
-      {/* Phase 1 intro activities, at the Research Centre */}
-      <ActivityStation
-        position={stationPos(-5.2, 1.5)}
-        activity="spot-similarity"
-        title={ACTIVITY_META["spot-similarity"].title}
-        icon={ACTIVITY_META["spot-similarity"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-      <ActivityStation
-        position={stationPos(5.2, 1.5)}
-        activity="animal-parade"
-        title={ACTIVITY_META["animal-parade"].title}
-        icon={ACTIVITY_META["animal-parade"].icon}
-        getPlayerPos={getPlayerPos}
-      />
+      {(Object.keys(STATION_SITES) as ActivityId[]).map((id) => (
+        <ActivityStation
+          key={id}
+          position={stationPos(...STATION_SITES[id])}
+          activity={id}
+          title={ACTIVITY_META[id].title}
+          icon={ACTIVITY_META[id].icon}
+          getPlayerPos={getPlayerPos}
+        />
+      ))}
 
-      {/* Phase 3: the Wildlife Scanner and final mission, behind the Research Centre */}
-      <ActivityStation
-        position={stationPos(-3.2, -5.8)}
-        activity="wildlife-scanner"
-        title={ACTIVITY_META["wildlife-scanner"].title}
-        icon={ACTIVITY_META["wildlife-scanner"].icon}
-        getPlayerPos={getPlayerPos}
+      <GuideArrow getPlayerPos={getPlayerPos} />
+      <PlayerController
+        playerPosRef={playerPos}
+        obstacles={obstacles}
+        viewBlockers={viewBlockers}
       />
-      <ActivityStation
-        position={stationPos(3.2, -5.8)}
-        activity="restore-mission"
-        title={ACTIVITY_META["restore-mission"].title}
-        icon={ACTIVITY_META["restore-mission"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-
-      {/* Phase 2 activities, distributed in habitats */}
-      <ActivityStation
-        position={stationPos(HABITAT_CENTERS.woodland[0], HABITAT_CENTERS.woodland[1] + 9.5)}
-        activity="missing-animal"
-        title={ACTIVITY_META["missing-animal"].title}
-        icon={ACTIVITY_META["missing-animal"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-      <ActivityStation
-        position={stationPos(HABITAT_CENTERS.woodland[0] + 9.5, HABITAT_CENTERS.woodland[1])}
-        activity="forest-footprints"
-        title={ACTIVITY_META["forest-footprints"].title}
-        icon={ACTIVITY_META["forest-footprints"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-      <ActivityStation
-        position={stationPos(HABITAT_CENTERS.arctic[0], HABITAT_CENTERS.arctic[1] + 9.5)}
-        activity="mystery-animal"
-        title={ACTIVITY_META["mystery-animal"].title}
-        icon={ACTIVITY_META["mystery-animal"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-      <ActivityStation
-        position={stationPos(HABITAT_CENTERS.rainforest[0] + 9.5, HABITAT_CENTERS.rainforest[1])}
-        activity="unusual-visitor"
-        title={ACTIVITY_META["unusual-visitor"].title}
-        icon={ACTIVITY_META["unusual-visitor"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-      <ActivityStation
-        position={stationPos(HABITAT_CENTERS.grassland[0], HABITAT_CENTERS.grassland[1] - 9.5)}
-        activity="hidden-pattern"
-        title={ACTIVITY_META["hidden-pattern"].title}
-        icon={ACTIVITY_META["hidden-pattern"].icon}
-        getPlayerPos={getPlayerPos}
-      />
-
-      {!reducedEffects && (
-        <ContactShadows position={[0, 0.02, 0]} opacity={0.32} blur={2.4} far={12} />
-      )}
-
-      <PlayerController playerPosRef={playerPos} obstacles={obstacles} />
     </>
   );
 });

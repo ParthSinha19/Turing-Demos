@@ -1,78 +1,31 @@
-import { useMemo } from "react";
+import { useRef, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import type { Habitat } from "../../data/animals";
-import { getPathDistance, getPondCenter, getTerrainHeight } from "./terrain";
+import { blocksView, PROPS, type PlacedProp } from "./layout";
+import { GroundShade, Limb } from "./shapes";
+import { getPondCenter, getTerrainHeight } from "./terrain";
 
-// Deterministic LCG so flora layout is 100% stable between renders and matches obstacles
-function createRng(seed: number) {
-  let s = Math.abs(Math.floor(seed)) || 1;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-}
-
-interface PlacedProp {
-  x: number;
-  y: number;
-  z: number;
-  scale: number;
-  rot: number;
-  variant: number;
-  blocksPlayer: boolean;
-}
-
-function generateBiomeLayout(
-  habitat: Habitat,
-  center: [number, number],
-  radius: number,
-): PlacedProp[] {
-  const rand = createRng(center[0] * 31 + center[1] * 17 + habitat.length * 13);
-  const [pondX, pondZ] = getPondCenter(habitat);
-  const items: PlacedProp[] = [];
-
-  // Major trees / landmarks around the clearing ring (never on paths or center pond)
-  for (let i = 0; i < 18; i++) {
-    const angle = (i / 18) * Math.PI * 2 + (rand() - 0.5) * 0.25;
-    const dist = 7.5 + rand() * (radius - 2.5);
-    const x = center[0] + Math.cos(angle) * dist;
-    const z = center[1] + Math.sin(angle) * dist;
-    if (getPathDistance(x, z) < 2.6 || Math.hypot(x - pondX, z - pondZ) < 4.2) continue;
-    items.push({
-      x,
-      y: getTerrainHeight(x, z),
-      z,
-      scale: 0.8 + rand() * 0.5,
-      rot: rand() * Math.PI * 2,
-      variant: i % 3,
-      blocksPlayer: true,
-    });
-  }
-
-  // Small decorative flora (flowers, toadstools, grass tufts, snowdrifts — walk-through)
-  for (let i = 0; i < 20; i++) {
-    const angle = rand() * Math.PI * 2;
-    const dist = 4.2 + rand() * (radius - 1);
-    const x = center[0] + Math.cos(angle) * dist;
-    const z = center[1] + Math.sin(angle) * dist;
-    if (getPathDistance(x, z) < 1.9 || Math.hypot(x - pondX, z - pondZ) < 3.4) continue;
-    items.push({
-      x,
-      y: getTerrainHeight(x, z),
-      z,
-      scale: 0.75 + rand() * 0.45,
-      rot: rand() * Math.PI * 2,
-      variant: 10 + (i % 3),
-      blocksPlayer: false,
-    });
-  }
-  return items;
-}
-
-/** Exported collision circles matching major trees/boulders in each habitat. */
-export function habitatObstacles(center: [number, number], radius: number, habitat: Habitat) {
-  return generateBiomeLayout(habitat, center, radius)
-    .filter((p) => p.blocksPlayer)
-    .map((p) => ({ x: p.x, z: p.z, r: 1.05 * Math.min(p.scale, 1.15) }));
+/** A rounded crown built from several overlapping leaf clumps in two or three greens. */
+function Crown({ y, size, colors }: { y: number; size: number; colors: [string, string, string] }) {
+  const clumps: [number, number, number, number, 0 | 1 | 2][] = [
+    [0, 0, 0, 1, 0],
+    [0.68, -0.3, 0.38, 0.6, 1],
+    [-0.66, -0.24, -0.3, 0.64, 2],
+    [-0.32, -0.34, 0.62, 0.52, 1],
+    [0.34, -0.2, -0.64, 0.56, 2],
+    [0.1, 0.62, 0.08, 0.58, 1],
+  ];
+  return (
+    <group position={[0, y, 0]}>
+      {clumps.map(([cx, cy, cz, r, c], i) => (
+        <mesh key={i} position={[cx * size, cy * size, cz * size]} castShadow receiveShadow>
+          <icosahedronGeometry args={[r * size, 1]} />
+          <meshStandardMaterial color={colors[c]} roughness={0.9} flatShading />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 function WoodlandTree({ variant }: { variant: number }) {
@@ -103,22 +56,10 @@ function WoodlandTree({ variant }: { variant: number }) {
     // Cozy storybook rounded oak
     return (
       <group>
-        <mesh position={[0, 1.0, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.22, 0.34, 2.0, 7]} />
-          <meshStandardMaterial color="#69452a" roughness={0.95} />
-        </mesh>
-        <mesh position={[0, 2.45, 0]} castShadow>
-          <dodecahedronGeometry args={[1.18, 1]} />
-          <meshStandardMaterial color="#4a8240" roughness={0.88} />
-        </mesh>
-        <mesh position={[0.68, 2.1, 0.42]} castShadow>
-          <dodecahedronGeometry args={[0.72, 1]} />
-          <meshStandardMaterial color="#5d964b" roughness={0.88} />
-        </mesh>
-        <mesh position={[-0.65, 2.15, -0.35]} castShadow>
-          <dodecahedronGeometry args={[0.75, 1]} />
-          <meshStandardMaterial color="#3d7038" roughness={0.88} />
-        </mesh>
+        <Limb from={[0, 0, 0]} to={[0, 2.1, 0]} r0={0.34} r1={0.2} color="#69452a" />
+        <Limb from={[0, 1.35, 0]} to={[0.6, 2.15, 0.35]} r0={0.14} r1={0.08} color="#69452a" />
+        <Limb from={[0, 1.5, 0]} to={[-0.6, 2.2, -0.3]} r0={0.14} r1={0.08} color="#69452a" />
+        <Crown y={2.55} size={1.08} colors={["#4a8240", "#5d964b", "#3d7038"]} />
       </group>
     );
   }
@@ -193,66 +134,78 @@ function ArcticProp({ variant }: { variant: number }) {
   );
 }
 
+const PALM_TRUNK: [number, number, number][] = [
+  [0, 0, 0],
+  [0.08, 1.25, 0.06],
+  [0.26, 2.45, 0.2],
+  [0.52, 3.55, 0.4],
+];
+
 function RainforestProp({ variant }: { variant: number }) {
   if (variant === 0) {
     // Curved tropical palm tree with arching fronds
     return (
       <group>
-        <mesh position={[0, 0.65, 0]} rotation={[0.08, 0, 0.08]} castShadow>
-          <cylinderGeometry args={[0.18, 0.25, 1.35, 7]} />
-          <meshStandardMaterial color="#7d5634" roughness={0.92} />
-        </mesh>
-        <mesh position={[0.12, 1.9, 0.1]} rotation={[0.14, 0, 0.14]} castShadow>
-          <cylinderGeometry args={[0.15, 0.18, 1.35, 7]} />
-          <meshStandardMaterial color="#8a603b" roughness={0.92} />
-        </mesh>
-        <mesh position={[0.28, 3.05, 0.22]} rotation={[0.18, 0, 0.16]} castShadow>
-          <cylinderGeometry args={[0.12, 0.15, 1.15, 7]} />
-          <meshStandardMaterial color="#7d5634" roughness={0.92} />
-        </mesh>
-        {/* Coconuts */}
-        {[0, 2.1, 4.2].map((a, i) => (
-          <mesh key={i} position={[0.38 + Math.cos(a) * 0.18, 3.45, 0.28 + Math.sin(a) * 0.18]}>
-            <sphereGeometry args={[0.13, 7, 7]} />
-            <meshStandardMaterial color="#634022" roughness={0.9} />
-          </mesh>
+        {PALM_TRUNK.slice(1).map((to, i) => (
+          <Limb
+            key={i}
+            from={PALM_TRUNK[i]!}
+            to={to}
+            r0={0.25 - i * 0.04}
+            r1={0.21 - i * 0.04}
+            color={i % 2 ? "#8a603b" : "#7d5634"}
+          />
         ))}
-        {/* 6 arching palm fronds */}
-        {Array.from({ length: 6 }).map((_, i) => {
-          const a = (i / 6) * Math.PI * 2;
-          return (
-            <group key={i} position={[0.38, 3.62, 0.28]} rotation={[0, a, 0]}>
+        <group position={PALM_TRUNK[PALM_TRUNK.length - 1]!}>
+          {[0, 2.1, 4.2].map((a) => (
+            <mesh key={a} position={[Math.cos(a) * 0.18, -0.1, Math.sin(a) * 0.18]} castShadow>
+              <sphereGeometry args={[0.15, 8, 8]} />
+              <meshStandardMaterial color="#634022" roughness={0.9} />
+            </mesh>
+          ))}
+          {Array.from({ length: 7 }).map((_, i) => (
+            <group key={i} rotation={[0, (i / 7) * Math.PI * 2, 0]}>
+              {/* Each frond rises, then droops: two joined blades */}
               <mesh
-                position={[0.85, 0.05, 0]}
-                rotation={[0, 0, -0.35]}
-                scale={[1.6, 0.1, 0.45]}
+                position={[0.5, 0.14, 0]}
+                rotation={[0, 0, 0.28]}
+                scale={[1, 0.09, 0.4]}
                 castShadow
               >
-                <sphereGeometry args={[0.6, 7, 6]} />
-                <meshStandardMaterial color={i % 2 === 0 ? "#248f48" : "#2fa652"} roughness={0.8} />
+                <sphereGeometry args={[0.55, 8, 6]} />
+                <meshStandardMaterial color={i % 2 ? "#248f48" : "#2fa652"} roughness={0.8} />
+              </mesh>
+              <mesh
+                position={[1.28, 0.04, 0]}
+                rotation={[0, 0, -0.5]}
+                scale={[1, 0.09, 0.3]}
+                castShadow
+              >
+                <sphereGeometry args={[0.52, 8, 6]} />
+                <meshStandardMaterial color={i % 2 ? "#2fa652" : "#3cb860"} roughness={0.8} />
               </mesh>
             </group>
-          );
-        })}
+          ))}
+        </group>
       </group>
     );
   }
   if (variant === 1) {
-    // Broad emerald canopy tree
+    // Broad emerald canopy tree with buttress roots
     return (
       <group>
-        <mesh position={[0, 1.2, 0]} castShadow>
-          <cylinderGeometry args={[0.2, 0.32, 2.4, 7]} />
-          <meshStandardMaterial color="#5e4028" roughness={0.92} />
-        </mesh>
-        <mesh position={[0, 2.75, 0]} scale={[1.3, 0.85, 1.3]} castShadow>
-          <dodecahedronGeometry args={[1.1, 1]} />
-          <meshStandardMaterial color="#1f7a3f" roughness={0.85} />
-        </mesh>
-        <mesh position={[0.55, 3.2, -0.35]} scale={[0.9, 0.75, 0.9]} castShadow>
-          <dodecahedronGeometry args={[0.75, 1]} />
-          <meshStandardMaterial color="#2e9950" roughness={0.85} />
-        </mesh>
+        <Limb from={[0, 0, 0]} to={[0, 2.5, 0]} r0={0.3} r1={0.18} color="#5e4028" />
+        {[0, 2.1, 4.2].map((a) => (
+          <Limb
+            key={a}
+            from={[Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6]}
+            to={[0, 0.8, 0]}
+            r0={0.1}
+            r1={0.14}
+            color="#5e4028"
+          />
+        ))}
+        <Crown y={2.9} size={1.1} colors={["#1f7a3f", "#2e9950", "#17663a"]} />
       </group>
     );
   }
@@ -276,18 +229,10 @@ function GrasslandProp({ variant }: { variant: number }) {
     // Iconic flat-topped savannah acacia tree
     return (
       <group>
-        <mesh position={[0, 1.05, 0]} rotation={[0.06, 0, -0.05]} castShadow>
-          <cylinderGeometry args={[0.16, 0.28, 2.1, 7]} />
-          <meshStandardMaterial color="#785634" roughness={0.94} />
-        </mesh>
-        <mesh position={[-0.45, 2.0, 0.15]} rotation={[0, 0, 0.45]} castShadow>
-          <cylinderGeometry args={[0.09, 0.13, 1.15, 6]} />
-          <meshStandardMaterial color="#785634" roughness={0.94} />
-        </mesh>
-        <mesh position={[0.45, 2.05, -0.15]} rotation={[0, 0, -0.45]} castShadow>
-          <cylinderGeometry args={[0.09, 0.13, 1.1, 6]} />
-          <meshStandardMaterial color="#785634" roughness={0.94} />
-        </mesh>
+        <Limb from={[0, 0, 0]} to={[0, 1.6, 0]} r0={0.28} r1={0.18} color="#785634" />
+        <Limb from={[0, 1.45, 0]} to={[-0.9, 2.55, 0.15]} r0={0.15} r1={0.09} color="#785634" />
+        <Limb from={[0, 1.5, 0]} to={[0.85, 2.5, 0.3]} r0={0.14} r1={0.09} color="#785634" />
+        <Limb from={[0, 1.55, 0]} to={[0.05, 2.6, -0.2]} r0={0.13} r1={0.09} color="#785634" />
         {/* Wide flat olive-gold umbrella canopy */}
         <mesh position={[0, 2.62, 0]} scale={[2.25, 0.42, 1.85]} castShadow>
           <dodecahedronGeometry args={[0.92, 1]} />
@@ -315,20 +260,24 @@ function GrasslandProp({ variant }: { variant: number }) {
       </group>
     );
   }
-  // Tall golden savannah grass bush
+  // Tall golden savannah grass bush: a dense fan of curved-looking blades
   return (
     <group>
-      {[-0.25, 0, 0.25].map((gx, i) => (
-        <mesh
-          key={i}
-          position={[gx, 0.48, (i - 1) * 0.14]}
-          rotation={[0.12, i * 1.2, gx * 0.6]}
-          castShadow
-        >
-          <coneGeometry args={[0.22, 1.0, 5]} />
-          <meshStandardMaterial color={i === 1 ? "#d9b44a" : "#c79e3b"} roughness={0.9} />
-        </mesh>
-      ))}
+      {Array.from({ length: 22 }).map((_, i) => {
+        const a = i * 2.4;
+        const reach = 0.12 + (i % 4) * 0.09;
+        const height = 0.65 + (i % 5) * 0.13;
+        return (
+          <Limb
+            key={i}
+            from={[Math.cos(a) * reach * 0.4, 0, Math.sin(a) * reach * 0.4]}
+            to={[Math.cos(a) * reach * 1.5, height, Math.sin(a) * reach * 1.5]}
+            r0={0.045}
+            r1={0.005}
+            color={["#d9b44a", "#c79e3b", "#e6c566"][i % 3]!}
+          />
+        );
+      })}
     </group>
   );
 }
@@ -354,17 +303,24 @@ function SmallDetail({ habitat, variant }: { habitat: Habitat; variant: number }
         </group>
       );
     }
-    // Wildflower tuft
+    // Wildflower clump: three stems, each with a bloom
+    const bloom = variant === 11 ? "#f7d459" : "#f28aa8";
     return (
       <group>
-        <mesh position={[0, 0.14, 0]}>
-          <dodecahedronGeometry args={[0.24, 0]} />
-          <meshStandardMaterial color="#4e8a43" roughness={0.9} />
-        </mesh>
-        <mesh position={[0.06, 0.34, 0.04]}>
-          <sphereGeometry args={[0.08, 7, 7]} />
-          <meshStandardMaterial color={variant === 11 ? "#f7d459" : "#f28aa8"} roughness={0.7} />
-        </mesh>
+        <Leaves color="#4e8a43" />
+        {[
+          [0, 0.44, 0],
+          [0.17, 0.34, 0.08],
+          [-0.12, 0.3, -0.14],
+        ].map(([x, y, z], i) => (
+          <group key={i}>
+            <Limb from={[0, 0, 0]} to={[x!, y!, z!]} r0={0.018} r1={0.014} color="#5d964b" />
+            <mesh position={[x!, y!, z!]} scale={[1, 0.6, 1]}>
+              <icosahedronGeometry args={[0.085, 1]} />
+              <meshStandardMaterial color={bloom} roughness={0.7} />
+            </mesh>
+          </group>
+        ))}
       </group>
     );
   }
@@ -379,39 +335,52 @@ function SmallDetail({ habitat, variant }: { habitat: Habitat; variant: number }
   if (habitat === "rainforest") {
     return (
       <group>
-        {[0, 1.5, 3.1, 4.6].map((a, i) => (
-          <mesh
-            key={i}
-            position={[Math.cos(a) * 0.2, 0.18, Math.sin(a) * 0.2]}
-            rotation={[0.45, a, 0]}
-          >
-            <boxGeometry args={[0.16, 0.04, 0.42]} />
-            <meshStandardMaterial color="#27994b" roughness={0.82} />
-          </mesh>
-        ))}
+        <Leaves color="#27994b" />
         {variant === 10 && (
           <mesh position={[0, 0.3, 0]}>
-            <sphereGeometry args={[0.11, 7, 7]} />
+            <icosahedronGeometry args={[0.12, 1]} />
             <meshStandardMaterial color="#ff9f2e" roughness={0.6} />
           </mesh>
         )}
       </group>
     );
   }
-  // Grassland golden grass & wildflowers
+  // Grassland: a tuft of separate golden blades, some with a seed head
   return (
     <group>
-      <mesh position={[0, 0.22, 0]}>
-        <coneGeometry args={[0.18, 0.48, 5]} />
-        <meshStandardMaterial color="#d4ae48" roughness={0.92} />
-      </mesh>
+      {[0, 1.3, 2.5, 3.8, 5].map((a, i) => (
+        <Limb
+          key={a}
+          from={[Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05]}
+          to={[Math.cos(a) * 0.22, 0.38 + (i % 2) * 0.16, Math.sin(a) * 0.22]}
+          r0={0.035}
+          r1={0.004}
+          color={i % 2 ? "#e0bc55" : "#c9a23f"}
+        />
+      ))}
       {variant === 11 && (
-        <mesh position={[0.05, 0.42, 0]}>
-          <sphereGeometry args={[0.07, 6, 6]} />
+        <mesh position={[0.02, 0.46, 0]}>
+          <sphereGeometry args={[0.07, 8, 8]} />
           <meshStandardMaterial color="#ff8c42" />
         </mesh>
       )}
     </group>
+  );
+}
+
+/** A rosette of pointed leaves lifting away from the ground. */
+function Leaves({ color }: { color: string }) {
+  return (
+    <>
+      {[0, 1.26, 2.5, 3.77, 5.03].map((a) => (
+        <group key={a} rotation={[0, a, 0]}>
+          <mesh position={[0.17, 0.1, 0]} rotation={[0, 0, 0.45]} scale={[1, 0.16, 0.45]}>
+            <icosahedronGeometry args={[0.22, 1]} />
+            <meshStandardMaterial color={color} roughness={0.82} />
+          </mesh>
+        </group>
+      ))}
+    </>
   );
 }
 
@@ -476,42 +445,71 @@ function BiomePond({ habitat }: { habitat: Habitat }) {
   );
 }
 
+/** Turns a large prop see-through while it hides the detective. */
+function SeeThrough({
+  prop,
+  getPlayerPos,
+  children,
+}: {
+  prop: PlacedProp;
+  getPlayerPos: () => THREE.Vector3 | null;
+  children: ReactNode;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const faded = useRef(false);
+
+  useFrame(({ camera }) => {
+    const p = getPlayerPos();
+    if (!p || !group.current) return;
+    const hide = blocksView(prop, camera.position.x, camera.position.z, p.x, p.z);
+    if (hide === faded.current) return;
+    faded.current = hide;
+    group.current.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const material = node.material as THREE.Material;
+      material.transparent = hide;
+      material.opacity = hide ? 0.22 : 1;
+      material.depthWrite = !hide;
+      material.needsUpdate = true;
+    });
+  });
+
+  return (
+    <group ref={group} rotation={[0, prop.rot, 0]} scale={prop.scale}>
+      {children}
+    </group>
+  );
+}
+
 export function BiomeProps({
   habitat,
-  center,
-  radius = 15,
+  getPlayerPos,
 }: {
   habitat: Habitat;
-  center: [number, number];
-  radius?: number;
+  getPlayerPos: () => THREE.Vector3 | null;
 }) {
-  const items = useMemo(
-    () => generateBiomeLayout(habitat, center, radius),
-    [habitat, center, radius],
-  );
-
   return (
     <group>
       <BiomePond habitat={habitat} />
-      {items.map((item, i) => (
-        <group
-          key={i}
-          position={[item.x, item.y, item.z]}
-          rotation={[0, item.rot, 0]}
-          scale={item.scale}
-        >
-          {item.blocksPlayer ? (
-            habitat === "woodland" ? (
-              <WoodlandTree variant={item.variant} />
-            ) : habitat === "arctic" ? (
-              <ArcticProp variant={item.variant} />
-            ) : habitat === "rainforest" ? (
-              <RainforestProp variant={item.variant} />
-            ) : (
-              <GrasslandProp variant={item.variant} />
-            )
+      {PROPS.filter((item) => item.habitat === habitat).map((item, i) => (
+        <group key={i} position={[item.x, item.y, item.z]}>
+          <GroundShade r={item.large ? item.r * 0.95 : item.r} opacity={item.large ? 0.3 : 0.2} />
+          {!item.large ? (
+            <group rotation={[0, item.rot, 0]} scale={item.scale}>
+              <SmallDetail habitat={habitat} variant={item.variant} />
+            </group>
           ) : (
-            <SmallDetail habitat={habitat} variant={item.variant} />
+            <SeeThrough prop={item} getPlayerPos={getPlayerPos}>
+              {habitat === "woodland" ? (
+                <WoodlandTree variant={item.variant} />
+              ) : habitat === "arctic" ? (
+                <ArcticProp variant={item.variant} />
+              ) : habitat === "rainforest" ? (
+                <RainforestProp variant={item.variant} />
+              ) : (
+                <GrasslandProp variant={item.variant} />
+              )}
+            </SeeThrough>
           )}
         </group>
       ))}

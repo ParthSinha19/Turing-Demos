@@ -35,7 +35,7 @@ export function ForestFootprints() {
   const [challenge, setChallenge] = useState(() => buildChallenge(1));
   const [feedback, setFeedback] = useState<"idle" | "correct" | "incorrect">("idle");
   const completeActivity = useGameStore((s) => s.completeActivity);
-  const { holding, hoverZone, pick, dragProps, dropProps, place } = usePickPlace();
+  const { holding, hoverZone, pick, clear, dragProps, dropProps, place } = usePickPlace();
   const fp = challenge.target.footprint!;
 
   const choose = (id: string) => {
@@ -54,6 +54,7 @@ export function ForestFootprints() {
     setRound(newRound);
     setChallenge(buildChallenge(newRound));
     setFeedback("idle");
+    clear();
   };
 
   const printPx = Math.max(44, Math.min(112, fp.sizeCm * 4));
@@ -103,7 +104,8 @@ export function ForestFootprints() {
       </div>
       <div className="wd-dnd-row">
         {challenge.options.map((a) => {
-          const zoneDrop = dropProps(a.id, choose);
+          // Zones answer with their own animal: the dragged item is always the print.
+          const zoneDrop = dropProps(a.id, () => choose(a.id));
           return (
             <div
               key={a.id}
@@ -118,9 +120,9 @@ export function ForestFootprints() {
               role="button"
               tabIndex={0}
               aria-label={`Place the footprint on the ${a.name}`}
-              onClick={() => place(choose)}
+              onClick={() => place(() => choose(a.id))}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") place(choose);
+                if (e.key === "Enter" || e.key === " ") place(() => choose(a.id));
               }}
               {...zoneDrop}
             >

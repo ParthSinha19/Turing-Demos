@@ -1,4 +1,3 @@
-
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // GitHub Pages deployment
@@ -36,9 +35,7 @@ export default async (env: Parameters<typeof config>[0]) => {
           p &&
           typeof p === "object" &&
           "name" in p &&
-          String((p as { name: string }).name).startsWith(
-            "@tanstack/devtools",
-          )
+          String((p as { name: string }).name).startsWith("@tanstack/devtools")
         ),
     );
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { X, Home, RefreshCw } from "lucide-react";
 import { useGameStore } from "../state/useGameStore";
+import { CaseCoach } from "./CaseCoach";
 
 export function ActivityShell({
   title,
@@ -54,6 +55,7 @@ export function ActivityShell({
             <X className="h-4 w-4" />
           </button>
         </div>
+        <CaseCoach />
         <div>{children}</div>
         {onNext && (
           <div className="wd-panel-footer">
